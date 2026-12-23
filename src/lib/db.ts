@@ -7,8 +7,9 @@ export const local = !env('VERCEL');
 export const ready = !!(url && token) || local;
 
 const mem = new Map<string, any>(), h = (k: string): Map<string, string> => mem.get(k) ?? mem.set(k, new Map()).get(k);
-// ponytail: solo los siete comandos que se usan; el resto, cuando haga falta
+// ponytail: solo los comandos que se usan; el resto, cuando haga falta
 const fake: Record<string, (...a: string[]) => unknown> = {
+  EXPIRE: () => 1,
   HINCRBY: (k, f, n) => { const v = Number(h(k).get(f) ?? 0) + Number(n); h(k).set(f, String(v)); return v; },
   HGETALL: k => [...h(k)].flat(), HGET: (k, f) => h(k).get(f) ?? null, HLEN: k => h(k).size,
   HSET: (k, f, v) => { const nuevo = !h(k).has(f); h(k).set(f, v); return +nuevo; }, HDEL: (k, f) => +h(k).delete(f),

@@ -10,7 +10,7 @@ export default defineConfig({
   // Como en Astro 5: el modo nuevo ('jsx') se come espacios entre elementos
   compressHTML: true,
   // Redirección del propio servidor: sin página intermedia
-  redirects: { '/': { status: 307, destination: '/en/' } },
+  redirects: { '/': { status: 307, destination: '/en/' }, '/guardian': { status: 307, destination: '/en/guardian/' } },
   adapter: vercel({
     webAnalytics: { enabled: true }
   }),
