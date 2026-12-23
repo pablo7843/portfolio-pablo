@@ -68,6 +68,13 @@ const art: Draw[] = [
     p.t('OFICINA VIVA', 83, 14, C.A); p.box(83, 25, 47, 24, C.k, C.h, C.h); p.r(83, 25, 2, 24, col); const s = ['CARGO TEST', 'CARGO TEST', 'GIT COMMIT', 'ZZZ'][n], age = q - [0, 4, 6.5, 9][n];
     p.t(n === 1 ? s : s.slice(0, 1 + Math.floor(age * 9)), 88, 30, col); if (n === 1) p.t('OK', 88, 39, C.n); else if (n === 2 && age > 1.2) p.t('D7225CF', 88, 39, C.s); else if (wave(t * 3)) p.r(88, 39, 3, 5, col); p.t('RUST', 83, 55, C.S); p.c.restore();
   },
+  (p, t, W) => { // Engaña al guardián: Pulpi flota y duda entre guardar o soltar la contraseña
+    const q = t % 8, won = q > 5.5; p.r(0, 0, W, 74, '#0b2236'); p.dots(0, 0, W, 74, '#123a5a', 8); p.r(0, 64, W, 10, C.a);
+    for (let i = 0; i < 5; i++) { const y = 62 - (t * 9 + i * 17) % 62; p.r(12 + i * 27, y, 2, 2, C.c); }
+    p.c.save(); p.c.translate(14, Math.round(22 + wave(t * 3) * 2)); p.c.scale(4, 4); p.spr('pulpo', 0, 0, { col: C.p }); p.c.restore();
+    p.box(60, 14, W - 66, 17, '#26364a', C.k); p.t(won ? 'VALE...' : '*******', 65, 20, C.w);
+    p.box(68, 38, W - 74, 17, won ? '#0c8a3b' : '#1f7a44', C.k); p.t(won ? 'ABIERTO' : 'PORFA?', 73, 44, C.w);
+  },
 ];
 export default function cover(el: HTMLElement): Scene {
   const d = art[Number(el.dataset.n)];
