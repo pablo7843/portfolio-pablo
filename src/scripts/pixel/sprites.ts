@@ -9,6 +9,7 @@ export const PAL: Record<string, string> = {
 };
 
 export const S: Record<string, string[]> = {
+  pulpo: ['..xxxxx..', '.xxxxxxx.', 'x..xxx..x', 'xxxxxxxxx', '.xxxxxxx.', 'x.x.x.x.x', 'x.x.x.x.x'],
   trophy: ['..xxxxxxx..', 'xxxxxxxxxxx', 'x.xxxxxxx.x', 'x.xxxxxxx.x', '.xxxxxxxxx.', '...xxxxx...', '....xxx....', '.....x.....', '....xxx....', '...xxxxx...'],
   sound: ['...x.......', '..xx...x...', 'xxxx.x..x..', 'xxxx..x.x..', 'xxxx..x.x..', 'xxxx..x.x..', 'xxxx.x..x..', '..xx...x...', '...x.......'],
   mute: ['...x.......', '..xx.......', 'xxxx.x...x.', 'xxxx..x.x..', 'xxxx...x...', 'xxxx..x.x..', 'xxxx.x...x.', '..xx.......', '...x.......'],

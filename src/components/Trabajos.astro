@@ -20,6 +20,9 @@ const techData: Record<string, { icon: string; color: string }> = {
   'docker':   { icon: `${D}/docker/docker-original.svg`,     color: '#2496ED' },
   'python':   { icon: `${D}/python/python-original.svg`,     color: '#3776AB' },
   'react':    { icon: `${D}/react/react-original.svg`,       color: '#61DAFB' },
+  'astro':    { icon: `${D}/astro/astro-original.svg`,       color: '#BC52EE' },
+  'typescript': { icon: `${D}/typescript/typescript-original.svg`, color: '#3178C6' },
+  'groq':     { icon: '', color: '#F55036' },
   'rust':     { icon: `${D}/rust/rust-original.svg`,         color: '#DEA584' },
   'tauri':    { icon: `${D}/tauri/tauri-original.svg`,       color: '#24C8DB' },
   'fastapi':  { icon: `${D}/fastapi/fastapi-original.svg`,   color: '#009688' },
@@ -42,6 +45,7 @@ interface Trabajo {
   github: string;
   accent: string;
   inDevelopment?: boolean;
+  play?: string;
 }
 
 const trabajos: Trabajo[] = [
@@ -102,6 +106,15 @@ const trabajos: Trabajo[] = [
     github: 'https://github.com/pablo7843/oficina-viva',
     accent: '#a074ff',
   },
+  {
+    title: lang === 'es' ? 'Engaña al guardián' : 'Fool the guardian',
+    description: t('projects.guardian.desc'),
+    technologies: ['Astro', 'TypeScript', 'Groq'],
+    details: t('projects.guardian.details'),
+    github: 'https://github.com/pablo7843/portfolio-pablo',
+    play: `/${lang}/guardian/`,
+    accent: '#ff4057',
+  },
 ];
 ---
 
@@ -114,7 +127,7 @@ const trabajos: Trabajo[] = [
   }</h2>
 
   <div class="trabajos-stage">
-    <Stage scene="floppies" ratio="382/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
+    <Stage scene="floppies" ratio="436/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
       labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-0${i + 1}`, data: { accent: p.accent, card: i } }))} />
   </div>
 
@@ -209,6 +222,7 @@ const trabajos: Trabajo[] = [
                 </a>
               )}
 
+              {trabajo.play && <a href={trabajo.play} class="action-link github hidden" id={`play-${index}`}>▶ {t('projects.label.play')}</a>}
               <button
                 class="back-btn"
                 data-flip={index}
@@ -510,6 +524,7 @@ const trabajos: Trabajo[] = [
 
   /* ── Back: action buttons ── */
   .back-actions {
+    flex-wrap: wrap;
     padding: 1rem 1.5rem 1.25rem;
     border-top: 1px solid rgba(128, 130, 140, 0.2);
     display: flex;
@@ -652,6 +667,7 @@ const trabajos: Trabajo[] = [
     letter-spacing: 0.5px;
   }
   @media (max-width: 420px) { .back-actions :is(.access-btn, .action-link) { flex: 1 1 auto; padding: 10px 8px; letter-spacing: 0; white-space: nowrap; } }
+  .back-btn { white-space: nowrap; }
 
   .access-btn:hover:not(:disabled) {
     background: rgba(255, 40, 40, 0.12);
@@ -683,7 +699,7 @@ const trabajos: Trabajo[] = [
     // El contenido se cambia una sola vez, con la ficha tapada
     await unseal(inner(idx), () => {
       p.textContent = p.dataset.real!; p.classList.remove('censored');
-      btn.classList.add('hidden'); $('stamp').classList.add('hidden'); $('dcls-stamp').classList.remove('hidden'); $('github').classList.remove('hidden');
+      btn.classList.add('hidden'); $('stamp').classList.add('hidden'); $('dcls-stamp').classList.remove('hidden'); $('github').classList.remove('hidden'); document.getElementById(`play-${idx}`)?.classList.remove('hidden');
     }, accent(btn), { secret: en ? 'TOP SECRET' : 'ALTO SECRETO', open: btn.dataset.open! });
     $('github').focus({ preventScroll: true });
     pf('declassified', { index: Number(idx) });

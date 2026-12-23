@@ -89,6 +89,12 @@ export const ui = {
     // Proyectos - Shrtn.io
     'projects.shrtnio.desc': 'Acortador de URLs full-stack',
     'projects.shrtnio.details': 'Acortador de URLs full-stack con sistema de usuarios, autenticación JWT y gráficos de tráfico en tiempo real. Cada usuario gestiona su propio espacio privado de links con estadísticas de clics detalladas por visita. Incluye códigos personalizados, página de perfil, soporte bilingüe ES/EN y sistema de seguridad con bcrypt + pre-hash SHA-256, rate limiting y security headers. Backend en FastAPI (Python) con SQLite y frontend en Vanilla JS con Tailwind CSS.',
+    // Proyectos - Engaña al guardián
+    'projects.guardian.desc': 'Juego: sonsácale la contraseña a una IA',
+    'projects.guardian.details': 'Un chat en pixel art con Pulpi, un pulpo que guarda una contraseña. Tienes cinco niveles para sacársela con ingenio: cada uno desconfía más. Enseña en la práctica qué es la inyección de prompts. La clave de la IA se queda en el servidor, en los niveles altos la respuesta se filtra antes de llegar al navegador y hay límites de uso por persona y por día.',
+    'projects.label.play': 'JUGAR',
+    'terminal.projects.guardian': `[Guardian.txt]\n────────────────────────────────\nJuego de inyección de prompts contra una IA\nCinco niveles · Chat en pixel art\nLímites de uso y filtro de respuestas\nTech: Astro · TypeScript · Groq · Redis`,
+
     // Proyectos - Oficina viva
     'projects.oficinaviva.desc': 'Oficina en pixel art que reacciona a tu código',
     'projects.oficinaviva.details': 'Aplicación de escritorio con una oficina isométrica en pixel art cuyo personaje reacciona a lo que programas: celebra los tests en verde, se desespera si fallan y se duerme cuando paras. También enseña los cambios de tus proyectos y permite hacer commit y subirlos a GitHub desde la propia ventana. Hecha con Rust y Tauri, y dibujada en Canvas 2D sin librerías.',
@@ -450,6 +456,12 @@ export const ui = {
     // Projects - Shrtn.io
     'projects.shrtnio.desc': 'Full-stack URL shortener',
     'projects.shrtnio.details': 'Full-stack URL shortener with user management, JWT authentication and real-time traffic charts. Each user manages their own private link space with detailed per-visit click stats. Features custom short codes, profile page, bilingual ES/EN support and security hardening with bcrypt + SHA-256 pre-hash, rate limiting and security headers. FastAPI (Python) backend with SQLite and Vanilla JS + Tailwind CSS frontend.',
+    // Projects - Fool the guardian
+    'projects.guardian.desc': 'Game: talk an AI out of its password',
+    'projects.guardian.details': 'A pixel-art chat with Pulpi, an octopus that keeps a password. You have five levels to talk it out of it, and each one trusts you less. A hands-on look at prompt injection. The AI key stays on the server, at higher levels replies are filtered before they reach the browser, and there are limits per person and per day.',
+    'projects.label.play': 'PLAY',
+    'terminal.projects.guardian': `[Guardian.txt]\n────────────────────────────────\nPrompt-injection game against an AI\nFive levels · Pixel-art chat\nUsage limits and reply filtering\nTech: Astro · TypeScript · Groq · Redis`,
+
     // Projects - Oficina viva
     'projects.oficinaviva.desc': 'Pixel-art office that reacts to your code',
     'projects.oficinaviva.details': 'Desktop app with an isometric pixel-art office whose character reacts to your coding: it celebrates green tests, despairs when they fail and falls asleep when you stop. It also shows the changes in your projects and lets you commit and push them to GitHub from the same window. Built with Rust and Tauri, and drawn on Canvas 2D with no libraries.',
