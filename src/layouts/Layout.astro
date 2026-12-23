@@ -1,21 +1,28 @@
 ---
 import '../styles/global.css'
-import '@fontsource/space-mono';
+import Px from '../components/Px.astro';
 import BootScreen from '../components/BootScreen.astro';
 
 interface Props {
   title?: string;
+  lang?: string;
+  description?: string;
+  image?: string;
 }
-const { title = 'PCdev' } = Astro.props;
+const { title = 'PC//SEC', lang = 'es', description, image } = Astro.props;
 ---
 <!doctype html>
-<html lang="en" class="dark-mode">
+<!-- Fragmento 1/4: NO · Has mirado el código fuente, buen comienzo. / You checked the source, good start. -->
+<html lang={lang} class="dark-mode">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
+		{description && image && <><meta property="og:type" content="website" /><meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} /><meta property="og:image" content={new URL(image, Astro.site).href} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={title} /><meta name="twitter:card" content="summary_large_image" /></>}
+		{description && <><meta name="description" content={description} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /></>}
 		<script is:inline>
 			// Always load at the top — don't let the browser restore a scrolled position
 			if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -32,14 +39,13 @@ const { title = 'PCdev' } = Astro.props;
 	<body>
 		<BootScreen />
 		<canvas id="particles-bg" aria-hidden="true"></canvas>
-		<div id="cursor-dot"  aria-hidden="true"></div>
-		<div id="cursor-ring" aria-hidden="true"></div>
 
 		<!-- Scroll progress terminal bar -->
 		<aside id="scroll-bar" aria-hidden="true">
 			<span id="sp-section">&gt; INICIO_</span>
 			<span id="sp-blocks"></span>
 			<span id="sp-pct">[00%]</span>
+			<span id="sp-run"><Px name="police" size={1.5} /><Px name="run1" size={1.5} /><Px name="run2" size={1.5} /></span>
 		</aside>
 
 		<slot />
@@ -52,8 +58,12 @@ const { title = 'PCdev' } = Astro.props;
 		margin: 0;
 		width: 100%;
 		height: 100%;
-		font-family: 'Space Mono', monospace;
+		font-family: var(--px);
 	}
+	/* La fuente junta letras y «ff» parece «#». Con !important porque «font:» lo restablece */
+	:global(*) { font-variant-ligatures: none !important; }
+	/* Por debajo de 16px, el iPhone amplía la página al tocar un campo */
+	@media (pointer: coarse) { :global(input, textarea, select) { font-size: max(16px, 1em) !important; } }
 
 	#particles-bg {
 		position: fixed;
@@ -62,49 +72,13 @@ const { title = 'PCdev' } = Astro.props;
 		width: 100%;
 		height: 100%;
 		z-index: 0;
+		image-rendering: pixelated;
 		pointer-events: none;
 	}
 
-	:global(body > :not(#particles-bg):not(#cursor-dot):not(#cursor-ring):not(#scroll-bar)) {
+	:global(body > :not(#particles-bg):not(#scroll-bar):not(#mw-hud):not(#extras)) {
 		position: relative;
 		z-index: 1;
-	}
-
-	/* ── Custom cursor ── */
-	@media (hover: hover) {
-		* { cursor: none !important; }
-	}
-
-	#cursor-dot,
-	#cursor-ring {
-		position: fixed;
-		top: 0;
-		left: 0;
-		pointer-events: none;
-		z-index: 999999;
-		border-radius: 50%;
-		will-change: transform;
-	}
-
-	#cursor-dot {
-		width: 6px;
-		height: 6px;
-		background: var(--primary-color, #00ff00);
-		box-shadow: 0 0 6px var(--primary-color, #00ff00);
-		transition: background 0.4s, box-shadow 0.4s;
-	}
-
-	#cursor-ring {
-		width: 28px;
-		height: 28px;
-		border: 1.5px solid var(--primary-color, #00ff00);
-		box-shadow: 0 0 8px color-mix(in srgb, var(--primary-color, #00ff00) 35%, transparent);
-		transition: border-color 0.4s, box-shadow 0.4s, background 0.4s;
-	}
-
-	/* Hide on touch devices */
-	@media (hover: none) {
-		#cursor-dot, #cursor-ring { display: none; }
 	}
 
 	/* ── Scroll progress bar ── */
@@ -118,7 +92,7 @@ const { title = 'PCdev' } = Astro.props;
 		align-items: center;
 		gap: 10px;
 		padding: 6px 20px;
-		font-family: 'Courier New', monospace;
+		font-family: var(--px);
 		font-size: 0.7rem;
 		color: var(--primary-color, #00ff00);
 		background: color-mix(in srgb, var(--bg-dark, #0a0a14) 80%, transparent);
@@ -148,6 +122,14 @@ const { title = 'PCdev' } = Astro.props;
 		white-space: nowrap;
 	}
 
+	/* Tú, corriendo por la barra según bajas, con la patrulla detrás */
+	#sp-run { position: absolute; left: 0; bottom: 100%; width: 0; height: 0; }
+	#sp-run :global(svg) { position: absolute; bottom: 0; right: -10px; }
+	#sp-run :global(svg:first-child) { right: 34px; }
+	#sp-run :global(svg:last-child), #sp-run.go :global(svg:nth-child(2)) { visibility: hidden; }
+	#sp-run.go :global(svg:last-child) { visibility: visible; }
+	#sp-run.back { scale: -1 1; }
+
 	#sp-pct {
 		white-space: nowrap;
 		font-weight: bold;
@@ -161,213 +143,40 @@ const { title = 'PCdev' } = Astro.props;
 </style>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    // ── Particle network background ──────────────────────────────────────────
-    const canvas = document.getElementById('particles-bg') as HTMLCanvasElement;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d')!;
-
-    const PARTICLE_COUNT = 90;
-    const MAX_DIST = 140;
-    const MOUSE_RADIUS = 180;
-    const SPEED = 0.4;
-
-    // Theme-aware colors
-    function getThemeColor(): { r: number; g: number; b: number } {
-      const isLight = document.documentElement.classList.contains('light-mode');
-      return isLight
-        ? { r: 31, g: 122, b: 68 }   // #1f7a44 forest green
-        : { r: 0, g: 255, b: 0 };    // #00ff00
-    }
-
-    let mouse = { x: -9999, y: -9999 };
-
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    });
-    window.addEventListener('mouseleave', () => {
-      mouse.x = -9999;
-      mouse.y = -9999;
-    });
-
-    interface Particle {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      size: number;
-    }
-
-    let particles: Particle[] = [];
-
-    function makeParticle(): Particle {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = SPEED * (0.5 + Math.random());
-      return {
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        size: 1.5 + Math.random() * 1.5,
-      };
-    }
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      for (const p of particles) {
-        if (p.x > canvas.width)  p.x = Math.random() * canvas.width;
-        if (p.y > canvas.height) p.y = Math.random() * canvas.height;
-      }
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    particles = Array.from({ length: PARTICLE_COUNT }, makeParticle);
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const { r, g, b } = getThemeColor();
-      const isLight = document.documentElement.classList.contains('light-mode');
-      const baseDotAlpha = isLight ? 0.35 : 0.55;
-      const baseLineAlpha = isLight ? 0.12 : 0.18;
-
-      // Update + draw particles
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // Bounce off edges
-        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-
-        // Mouse repulsion (subtle push away)
-        const dx = p.x - mouse.x;
-        const dy = p.y - mouse.y;
-        const distMouse = Math.sqrt(dx * dx + dy * dy);
-        if (distMouse < MOUSE_RADIUS) {
-          const force = (MOUSE_RADIUS - distMouse) / MOUSE_RADIUS;
-          p.x += (dx / distMouse) * force * 1.5;
-          p.y += (dy / distMouse) * force * 1.5;
-        }
-
-        // Draw dot
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${r},${g},${b},${baseDotAlpha})`;
-        ctx.fill();
-      }
-
-      // Draw connections between close particles
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const a = particles[i];
-          const bP = particles[j];
-          const dx = a.x - bP.x;
-          const dy = a.y - bP.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < MAX_DIST) {
-            const alpha = baseLineAlpha * (1 - dist / MAX_DIST);
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(bP.x, bP.y);
-            ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        }
-
-        // Extra connection from particle to mouse cursor
-        const p = particles[i];
-        const mx = p.x - mouse.x;
-        const my = p.y - mouse.y;
-        const distM = Math.sqrt(mx * mx + my * my);
-        if (distM < MOUSE_RADIUS) {
-          const alpha = (isLight ? 0.3 : 0.45) * (1 - distM / MOUSE_RADIUS);
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-        }
-      }
-
-      requestAnimationFrame(draw);
-    }
-
-    draw();
-  });
+  // ── Fondo: la red de nodos de siempre, ahora a 1/4 de resolución y con enlaces punteados ──
+  const cv = document.getElementById('particles-bg') as HTMLCanvasElement, ctx = cv.getContext('2d')!, Q = 4;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, mouse = { x: -999, y: -999 };
+  const size = () => { cv.width = Math.ceil(innerWidth / Q); cv.height = Math.ceil(innerHeight / Q); };
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', e => { mouse.x = e.clientX / Q; mouse.y = e.clientY / Q; }, { passive: true });
+  const nodes = Array.from({ length: innerWidth < 700 ? 26 : 60 }, (_, i) => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, a: (Math.random() - .5) * .12, b: (Math.random() - .5) * .12, big: i % 5 === 0 }));
+  const link = (ax: number, ay: number, bx: number, by: number) => { const n = Math.max(Math.abs(ax - bx), Math.abs(ay - by)) | 0; for (let i = 0; i < n; i += 3) ctx.fillRect((ax + (bx - ax) * i / n) | 0, (ay + (by - ay) * i / n) | 0, 1, 1); };
+  let before = 0;
+  const draw = (now: number) => {
+    if (!still) requestAnimationFrame(draw);
+    if (document.hidden || now - before < 48) return; before = now;
+    const rgb = document.documentElement.classList.contains('light-mode') ? '31,122,68' : '43,255,106';
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of nodes) { p.x = (p.x + p.a * 3 + cv.width) % cv.width; p.y = (p.y + p.b * 3 + cv.height) % cv.height; }
+    ctx.fillStyle = `rgba(${rgb},.16)`;
+    nodes.forEach((p, i) => { for (let j = i + 1; j < nodes.length; j++) if (Math.hypot(p.x - nodes[j].x, p.y - nodes[j].y) < 34) link(p.x, p.y, nodes[j].x, nodes[j].y); });
+    ctx.fillStyle = `rgba(${rgb},.4)`; for (const p of nodes) if (Math.hypot(p.x - mouse.x, p.y - mouse.y) < 42) link(p.x, p.y, mouse.x, mouse.y);
+    ctx.fillStyle = `rgba(${rgb},.5)`; for (const p of nodes) ctx.fillRect(p.x | 0, p.y | 0, p.big ? 2 : 1, p.big ? 2 : 1);
+  };
+  requestAnimationFrame(draw);
 </script>
 
 <script>
-// ── Custom cursor ────────────────────────────────────────────────────────────
-const initCursor = () => {
-  const dot  = document.getElementById('cursor-dot')  as HTMLDivElement | null;
-  const ring = document.getElementById('cursor-ring') as HTMLDivElement | null;
-  if (!dot || !ring) return;
+  import '../scripts/pixel/pixelate';
+</script>
 
-  let mx = -200, my = -200;
-  let rx = -200, ry = -200;
-  let targetScale = 1;
-  let currentScale = 1;
-  let rafId = 0;
-
-  window.addEventListener('mousemove', (e: MouseEvent) => {
-    mx = e.clientX;
-    my = e.clientY;
-  });
-
-  window.addEventListener('mouseleave', () => {
-    mx = -200; my = -200;
-    rx = -200; ry = -200;
-  });
-
-  const INTERACTIVES = 'a, button, [role="button"], label, input, select, .flip-btn, .access-btn, .lamp-wrap, .lang-toggle';
-
-  document.addEventListener('mouseover', (e: MouseEvent) => {
-    if ((e.target as Element | null)?.closest(INTERACTIVES)) {
-      targetScale = 1.65;
-      ring.style.background = 'color-mix(in srgb, var(--primary-color, #00ff00) 10%, transparent)';
-      ring.style.boxShadow  = '0 0 18px color-mix(in srgb, var(--primary-color, #00ff00) 55%, transparent)';
-    }
-  });
-
-  document.addEventListener('mouseout', (e: MouseEvent) => {
-    if ((e.target as Element | null)?.closest(INTERACTIVES)) {
-      targetScale = 1;
-      ring.style.background = '';
-      ring.style.boxShadow  = '';
-    }
-  });
-
-  document.addEventListener('mousedown', () => {
-    dot.style.transform = dot.style.transform.replace(/scale\([^)]*\)/, '') + ' scale(0.7)';
-  });
-  document.addEventListener('mouseup', () => {
-    dot.style.transform = dot.style.transform.replace(/ scale\([^)]*\)/, '');
-  });
-
-  function animate() {
-    currentScale += (targetScale - currentScale) * 0.14;
-
-    dot.style.transform  = `translate(${mx - 3}px, ${my - 3}px)`;
-    rx += (mx - rx) * 0.12;
-    ry += (my - ry) * 0.12;
-    ring.style.transform = `translate(${rx - 14}px, ${ry - 14}px) scale(${currentScale})`;
-
-    rafId = requestAnimationFrame(animate);
-  }
-
-  cancelAnimationFrame(rafId);
-  animate();
-};
-
-initCursor();
-document.addEventListener('astro:after-swap', initCursor);
+<script>
+// ── Título de la pestaña al irse: señal perdida ──────────────────────────────
+const tabTitle = document.title;
+document.addEventListener('visibilitychange', () => {
+  document.querySelector<HTMLLinkElement>('link[rel=icon]')!.href = document.hidden ? '/favicon-off.svg' : '/favicon.svg'; // cierra los ojos si te vas
+  document.title = document.hidden ? (document.documentElement.lang === 'es' ? '[!] SEÑAL_PERDIDA…' : '[!] SIGNAL_LOST…') : tabTitle;
+});
 </script>
 
 <script>
@@ -439,6 +248,8 @@ const initScrollBar = () => {
   const blocks  = document.getElementById('sp-blocks');
   const pct     = document.getElementById('sp-pct');
   const section = document.getElementById('sp-section');
+  const run     = document.getElementById('sp-run');
+  let lastY = 0;
   if (!bar || !blocks || !pct || !section) return;
 
   function getCurrentSection(): string {
@@ -481,6 +292,10 @@ const initScrollBar = () => {
     section.textContent  = `> ${getCurrentSection()}_`;
 
     bar.classList.toggle('sp-visible', scrolled > 60);
+    if (run) {
+      run.style.left = `${blocks.offsetLeft + ratio * Math.min(blocks.scrollWidth, blocks.offsetWidth)}px`;
+      run.classList.toggle('back', scrolled < lastY); run.classList.toggle('go', Math.floor(scrolled / 45) % 2 === 1); lastY = scrolled;
+    }
   }
 
   window.addEventListener('scroll', update, { passive: true });

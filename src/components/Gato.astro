@@ -1,0 +1,52 @@
+---
+// El gato de la guarida: te sigue, se deja acariciar y a veces se sienta en el teclado de la terminal.
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+<button type="button" id="cat" aria-label={t('cat.pet')} hidden><canvas width="22" height="20"></canvas></button>
+<style>
+  #cat { position: fixed; left: 0; top: auto; bottom: 0; z-index: 450; width: 66px; height: 60px; padding: 0; background: none; border: 0; } #cat canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+  #cat:focus-visible { outline: 3px solid var(--accent-amber-bright); }
+  @media (max-width: 768px) { #cat { width: 44px; height: 40px; } }
+</style>
+<script>
+  import { P } from '../scripts/pixel/kit';
+  import { sfx } from '../scripts/sfx';
+  const cat = document.getElementById('cat') as HTMLButtonElement, cv = cat.querySelector('canvas')!, p = new P(cv.getContext('2d')!), still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
+  const term = document.getElementById('terminal-wrapper')!, input = document.getElementById('command-input') as HTMLInputElement;
+  let off = false; try { off = localStorage.getItem('cat') === 'off'; } catch { /* sin almacenamiento */ }
+  let x = innerWidth * .7, goal = x, face = -1, pet = 0, idle = 0, keys = 0, called = false, seen = 0, prev = 0, roam = 0, pose = '';
+  const W = () => cat.offsetWidth || 66;
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && Math.abs(e.clientX - goal - W() / 2) > 90) goal = e.clientX - W() / 2 + (e.clientX > x ? -70 : 70); }, { passive: true });
+  const down = () => { keys = 0; input.placeholder = ''; cat.style.position = 'fixed'; cat.style.top = 'auto'; x = Math.min(innerWidth - W(), Math.max(0, cat.getBoundingClientRect().left)); };
+  const sit = () => { const r = input.parentElement!.getBoundingClientRect(); keys = 9; x = r.right - W() - 4; cat.style.position = 'absolute'; cat.style.top = `${r.bottom + scrollY - cat.offsetHeight + 4}px`; sfx('meow'); };
+  cat.addEventListener('click', () => { pet = 2.4; idle = 0; sfx('purr'); });
+  addEventListener('pf', e => {
+    const d = (e as CustomEvent).detail; if (d.type !== 'cat') return;
+    off = !!d.off; try { if (off) localStorage.setItem('cat', 'off'); else localStorage.removeItem('cat'); } catch { /* sin almacenamiento */ } if (!off && !still) called = true;
+  });
+  const frame = (now: number) => {
+    requestAnimationFrame(frame); if (document.hidden || now - prev < 33) return; const dt = Math.min(.1, (now - prev) / 1000); prev = now;
+    // En la portada duerme sobre las cajas: aquí sale cuando bajas
+    const out = !off && (scrollY > innerHeight * .7 || keys > 0) && !document.documentElement.classList.contains('booting'); if (cat.hidden === out) { cat.hidden = !out; if (!out && keys) down(); } if (!out) return;
+    const t = now / 1000, bar = document.getElementById('scroll-bar')!; pet = Math.max(0, pet - dt);
+    const r = term.getBoundingClientRect(), vis = r.top < innerHeight * .5 && r.bottom > innerHeight * .4 && r.bottom < innerHeight + 40; seen = vis && seen >= 0 ? seen + dt : seen;
+    if (!still && !keys && vis && document.activeElement !== input && (called || seen > 5)) { called = false; seen = -1; sit(); } else if (called && vis) { called = false; sit(); }
+    let s = 'catsit';
+    if (keys) { keys = Math.max(0, keys - dt); if (!input.value) input.placeholder = 'ñññjjjj77kkkk'.slice(0, Math.floor((9 - keys) * 2.2)); if (!keys || input.value) down(); }
+    else {
+      cat.style.bottom = `${bar.offsetHeight && bar.classList.contains('sp-visible') ? bar.offsetHeight : 0}px`;
+      if (touch && (roam -= dt) < 0) { roam = 7 + Math.random() * 6; goal = Math.random() * (innerWidth - W()); }
+      goal = Math.max(0, Math.min(innerWidth - W(), goal)); const d = goal - x;
+      if (still || pet) x = still ? innerWidth - W() - 60 : x; else if (Math.abs(d) > 6) { face = Math.sign(d); x += face * Math.min(Math.abs(d), (Math.abs(d) > 420 ? 300 : 130) * dt); idle = 0; s = Math.floor(t * (Math.abs(d) > 420 ? 13 : 8)) % 2 ? 'cat' : 'cat2'; } else idle += dt;
+      if (idle > 9 && !pet) s = 'catsleep';
+    }
+    cat.style.left = `${Math.round(x)}px`;
+    const key = `${document.documentElement.className}${s}${face}${pet ? Math.floor(pet * 10) : ''}${s === 'catsleep' ? Math.floor(t * 3) : ''}${keys ? Math.floor(t * 8) % 2 : ''}${s === 'catsit' ? +(t % 4 < .15) : ''}`; if (key === pose) return; pose = key;
+    p.c.clearRect(0, 0, 22, 20); const h = { cat: 8, cat2: 8, catsit: 9, catsleep: 5 }[s]!, y = 20 - h - (keys ? Math.floor(t * 8) % 2 : 0); p.spr(s, 5, y, { flip: s !== 'catsit' && s !== 'catsleep' && face > 0, ink: document.documentElement.classList.contains('light-mode') ? '#1b2b22' : '#4a7d63' });
+    if (s === 'catsit' && (pet || t % 4 < .15)) { p.r(6, y + 3, 1, 1, '#1f7a44'); p.r(10, y + 3, 1, 1, '#1f7a44'); }
+    if (pet) for (let i = 0; i < 3; i++) { const q = (2.4 - pet + i * .5) % 1.5, a = 3 + i * 6, b = Math.round(9 - q * 7); p.r(a, b, 1, 2, '#ff4057'); p.r(a + 2, b, 1, 2, '#ff4057'); p.r(a, b + 1, 3, 1, '#ff4057'); p.r(a + 1, b + 2, 1, 1, '#ff4057'); }
+    if (s === 'catsleep' && t % 2 < 1.3) p.t('Z', 15 + Math.floor(t % 2 * 2), 7 - Math.floor(t % 2 * 3), '#a5b5ab');
+  };
+  requestAnimationFrame(frame);
+</script>

@@ -1,0 +1,4 @@
+Contact: https://pcliment.is-a.dev/es/#contact
+Expires: 2027-12-20T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://pcliment.is-a.dev/.well-known/security.txt

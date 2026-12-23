@@ -1,5 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import Stage from './Stage.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -8,7 +9,7 @@ const rawTitle = t('tech.section.title');
 const cleanTitle = rawTitle.replace(/\s+/g, '');
 const titleParts = cleanTitle.split('_');
 
-const D = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons';
+const D = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons';
 
 const levelLabels = lang === 'es'
   ? ['Básico', 'Intermedio', 'Avanzado', 'Experto']
@@ -22,6 +23,8 @@ interface Tech {
 }
 
 interface Category {
+  id: string;
+  tag: string;
   title: string;
   accent: string;
   headerIcon: string;
@@ -30,6 +33,7 @@ interface Category {
 
 const categories: Category[] = [
   {
+    id: 'front', tag: 'FRONT-END',
     title: t('tech.cat.frontend'),
     accent: '#61DAFB',
     headerIcon: `${D}/react/react-original.svg`,
@@ -40,16 +44,32 @@ const categories: Category[] = [
     ]
   },
   {
+    id: 'back', tag: 'BACK-END',
     title: t('tech.cat.backend'),
     accent: '#8B5CF6',
     headerIcon: `${D}/python/python-original.svg`,
     techs: [
       { name: "Java / Spring",  icon: `${D}/java/java-original.svg`,      level: 3, desc: t('tech.desc.java')   },
       { name: "Python",         icon: `${D}/python/python-original.svg`,   level: 3, desc: t('tech.desc.python') },
-      { name: "NodeJS / PHP",   icon: `${D}/nodejs/nodejs-original.svg`,   level: 2, desc: t('tech.desc.node')   },
+      { name: "NodeJS / PHP",   icon: `${D}/nodejs/nodejs-original.svg`,   level: 3, desc: t('tech.desc.node')   },
     ]
   },
   {
+    id: 'ms', tag: '.NET · SQL',
+    title: t('tech.cat.ms'),
+    accent: '#DC9A2E',
+    headerIcon: `${D}/dotnetcore/dotnetcore-original.svg`,
+    techs: [
+      { name: "C# / ASP.NET",          icon: `${D}/csharp/csharp-original.svg`,                             level: 3, desc: t('tech.desc.dotnet') },
+      { name: "SQL Server / T-SQL",    icon: `${D}/microsoftsqlserver/microsoftsqlserver-original.svg`,     level: 3, desc: t('tech.desc.sql')    },
+      { name: "IIS / Windows Server",  icon: `${D}/windows11/windows11-original.svg`,                       level: 3, desc: t('tech.desc.iis')    },
+      { name: "PowerShell / GitLab",   icon: `${D}/powershell/powershell-original.svg`,                     level: 3, desc: t('tech.desc.ps')     },
+      { name: "Amazon SES / Email HTML",  icon: `${D}/amazonwebservices/amazonwebservices-original-wordmark.svg`,  level: 3, desc: t('tech.desc.ses')    },
+      { name: "SEO",                    icon: `${D}/google/google-original.svg`,                             level: 3, desc: t('tech.desc.seo')    },
+    ]
+  },
+  {
+    id: 'infra', tag: 'INFRA',
     title: t('tech.cat.infra'),
     accent: '#F97316',
     headerIcon: `${D}/docker/docker-original.svg`,
@@ -60,6 +80,7 @@ const categories: Category[] = [
     ]
   },
   {
+    id: 'sec', tag: 'PENTEST',
     title: t('tech.cat.audit'),
     accent: '#EF4444',
     headerIcon: `${D}/bash/bash-original.svg`,
@@ -79,7 +100,7 @@ const learningTechs = [
 ];
 ---
 
-<section id="tech-section">
+<section id="stack" class="tech-section">
   <div class="section-header">
     <span class="kicker">{t('tech.kicker')}</span>
     <h2 class="glitch-text">{
@@ -90,9 +111,14 @@ const learningTechs = [
     <div class="scan-line"></div>
   </div>
 
+  <div class="tech-split">
+  <div class="tech-stage">
+    <Stage scene="rack" ratio="156/196" class="stage-frame" alt={t('stage.rack.alt')} hint={t('stage.rack.hint')}
+      labels={categories.map(c => ({ id: c.id, text: c.tag, data: { accent: c.accent } }))} />
+  </div>
   <div class="tech-grid">
     {categories.map((cat) => (
-      <div class="tech-card" style={`--accent: ${cat.accent}`}>
+      <div class="tech-card" data-stage-item={`rack:${cat.id}`} style={`--neon: ${cat.accent}`}>
         <div class="card-content">
 
           <div class="card-header">
@@ -129,11 +155,12 @@ const learningTechs = [
       </div>
     ))}
   </div>
+  </div>
 
   <div class="learning-section">
     <div class="learning-header">
       <span class="pulse-dot"></span>
-      <h3>{t('tech.learning.title')}</h3>
+      <h3>{t('tech.learning.title').split('_').map((w, i) => <>{i > 0 && <>_<wbr /></>}{w}</>)}</h3>
     </div>
     <div class="learning-items">
       {learningTechs.map(tech => (
@@ -147,12 +174,12 @@ const learningTechs = [
 </section>
 
 <style>
-  #tech-section {
+  .tech-section {
     position: relative;
     padding: 80px 20px;
     max-width: 1200px;
     margin: 0 auto;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
   }
 
   /* ── Header ── */
@@ -206,10 +233,12 @@ const learningTechs = [
   /* ── Grid ── */
   .tech-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: 24px;
-    margin-bottom: 40px;
+    min-width: 0;
   }
+  .tech-split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; margin-bottom: 40px; }
+  .tech-stage { position: sticky; top: 40px; align-self: start; }
+  .tech-card.stage-on { border-color: var(--accent); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent); }
 
   /* ── Card ── */
   .tech-card {
@@ -414,6 +443,8 @@ const learningTechs = [
   }
 
   .learning-header h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 0.95rem;
     color: var(--primary-color);
     margin: 0;
@@ -479,7 +510,8 @@ const learningTechs = [
 
   /* ── Responsive ── */
   @media (max-width: 900px) {
-    .tech-grid { grid-template-columns: 1fr; }
+    .tech-split { grid-template-columns: minmax(0, 1fr); }
+    .tech-stage { position: relative; top: 0; }
   }
 
   @media (max-width: 768px) {

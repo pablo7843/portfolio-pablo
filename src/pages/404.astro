@@ -1,11 +1,12 @@
 ---
+import Stage from '../components/Stage.astro';
 import Layout from '../layouts/Layout.astro';
 import '../styles/terminal.css';
 
 const { pathname } = Astro.url;
 const currentLang = pathname.startsWith('/en') ? 'en' : 'es';
 
-const title = "404 - System Not Found | Terminal";
+const title = "404 · PC//SEC";
 ---
 
 <Layout title={title}>
@@ -23,9 +24,11 @@ const title = "404 - System Not Found | Terminal";
             <div class="terminal-body">
                 <header>
                     <div class="system-id">
-                        [ 🚀 PABLO'S SECURITY SYSTEM V.2.0 ]
+                        [ PABLO'S SECURITY SYSTEM V.2.0 ]
                     </div>
                 </header>
+
+                <Stage scene="jail" ratio="200/92" alt={currentLang === 'es' ? 'El encapuchado, encerrado en una celda; fuera, un gato lleva la llave.' : 'The hooded figure locked in a cell; outside, a cat carries the key.'} class="stage-frame jail" />
 
                 <h1 class="glitch-text" data-text="404 - ACCESS DENIED">
                     404 - ACCESS DENIED
@@ -51,8 +54,8 @@ const title = "404 - System Not Found | Terminal";
                         
                         <nav class="terminal-nav">
                             <a href={`/${currentLang}/`} class="nav-btn">./home</a>
-                            <a href={`/${currentLang}/#proyectos`} class="nav-btn">./projects</a>
-                            <a href={`/${currentLang}/#contacto`} class="nav-btn">./contact</a>
+                            <a href={`/${currentLang}/#projects`} class="nav-btn">./projects</a>
+                            <a href={`/${currentLang}/#contact`} class="nav-btn">./contact</a>
                         </nav>
                     </div>
 
@@ -110,13 +113,13 @@ const title = "404 - System Not Found | Terminal";
         text-align: center;
         color: #666;
         font-size: 0.8rem;
-        font-family: monospace;
+        font-family: var(--px);
     }
 
     /* Cuerpo de la terminal */
     .terminal-body {
         padding: 40px;
-        font-family: 'Courier New', Courier, monospace;
+        font-family: var(--px);
     }
 
     .system-id {
@@ -133,6 +136,9 @@ const title = "404 - System Not Found | Terminal";
         margin: 0;
         text-shadow: 2px 2px #000;
     }
+
+    .terminal-body { height: auto; overflow: visible; }
+    .terminal-body :global(.jail) { margin-bottom: 24px; }
 
     .divider {
         height: 2px;

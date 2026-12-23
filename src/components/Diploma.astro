@@ -1,0 +1,32 @@
+---
+// Diploma del CTF: se dibuja en el navegador y se descarga como PNG. El nombre no sale de aquí.
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+<dialog id="dip" aria-labelledby="dip-t">
+  <form method="dialog" class="top"><h2 id="dip-t">{t('dip.title')}</h2><button>{t('ach.close')}</button></form>
+  <canvas width="240" height="160" role="img" aria-label={t('dip.alt')}></canvas>
+  <div class="row"><label>{t('dip.name')} <input maxlength="40" autocomplete="off" spellcheck="false" /></label><a download="diploma-ctf-pcsec.png">{t('dip.save')}</a></div>
+</dialog>
+<style is:global>
+  #dip { box-sizing: border-box; width: min(780px, calc(100vw - 24px)); max-height: 94vh; margin: auto; padding: 16px 18px; overflow: auto; font-family: var(--px); color: var(--text-primary); background: var(--bg-dark-light); border: 4px solid var(--accent-amber); } #dip::backdrop { background: rgba(3, 7, 5, .82); }
+  #dip .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; } #dip h2 { margin: 0; font-size: 1.1rem; color: var(--accent-amber-bright); }
+  #dip canvas { display: block; width: 100%; image-rendering: pixelated; } #dip .row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 14px; } #dip label { flex: 1 1 200px; font-size: .85rem; color: var(--text-secondary); }
+  #dip input { box-sizing: border-box; width: 100%; margin-top: 4px; padding: 9px 10px; font: 1rem var(--px); color: var(--text-primary); background: var(--bg-dark); border: 2px solid var(--primary-color); }
+  #dip :is(button, a) { padding: 10px 14px; font: bold .85rem var(--px); color: var(--primary-color); background: none; border: 2px solid var(--primary-color); text-decoration: none; white-space: nowrap; } #dip a { color: var(--bg-dark); background: var(--accent-amber-bright); border-color: var(--accent-amber-bright); } #dip :is(button, a):is(:hover, :focus-visible) { color: var(--bg-dark); background: var(--primary-color); outline: none; }
+</style>
+<script>
+  import { C, P } from '../scripts/pixel/kit';
+  const box = document.getElementById('dip') as HTMLDialogElement, cv = box.querySelector('canvas')!, input = box.querySelector('input')!, save = box.querySelector('a')!, p = new P(cv.getContext('2d')!), en = document.documentElement.lang === 'en';
+  const draw = () => {
+    const name = input.value.trim() || (en ? 'ANONYMOUS' : 'ANONIMO'), k = name.length > 26 ? 1 : name.length > 17 ? 2 : 3, d = new Date();
+    p.r(0, 0, 240, 160, '#0a1810'); p.frame(3, 3, 234, 154, C.a); p.frame(6, 6, 228, 148, C.b); for (const [x, y] of [[3, 3], [227, 3], [3, 147], [227, 147]]) { p.box(x, y, 10, 10, C.a, C.A, C.b); p.r(x + 4, y + 4, 2, 2, C.k); }
+    p.tc(en ? 'DIPLOMA' : 'DIPLOMA', 120, 14, C.A, 3); p.tc(en ? 'PC//SEC - CAPTURE THE FLAG' : 'PC//SEC - CAPTURA LA BANDERA', 120, 35, C.n);
+    p.tc(en ? 'AWARDED TO' : 'CONCEDIDO A', 120, 50, C.s); p.tc(name, 120, 61 + (3 - k) * 2, C.w, k); p.r(40, 81, 160, 1, C.a);
+    p.tc(en ? 'FOR BEATING ALL FIVE LEVELS' : 'POR SUPERAR LOS CINCO NIVELES', 120, 89, C.w); p.tc(en ? 'AND LEAVING EVERYTHING AS IT WAS' : 'Y DEJARLO TODO COMO ESTABA', 120, 98, C.s);
+    p.spr('me', 22, 116, { k: 2 }); p.t([d.getDate(), d.getMonth() + 1, d.getFullYear()].map(n => String(n).padStart(2, '0')).join('/'), 66, 122, C.A); p.t(en ? 'SIGNED: PABLO CLIMENT' : 'FIRMADO: PABLO CLIMENT', 66, 132, C.w); p.t('PCLIMENT.IS-A.DEV', 66, 141, C.c);
+    p.disc(200, 130, 14, C.R); p.disc(200, 130, 11, C.r); p.r(190, 140, 7, 13, C.R); p.r(203, 140, 7, 13, C.R); p.spr('lock', 195, 124, { col: C.y });
+    const big = document.createElement('canvas'); big.width = 1200; big.height = 800; const c = big.getContext('2d')!; c.imageSmoothingEnabled = false; c.drawImage(cv, 0, 0, 1200, 800); save.href = big.toDataURL('image/png');
+  };
+  input.addEventListener('input', draw); addEventListener('pf', e => { const d = (e as CustomEvent).detail; if (d.type !== 'diploma') return; if (d.name) input.value = d.name.slice(0, 40); draw(); box.showModal(); });
+</script>

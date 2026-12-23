@@ -1,5 +1,7 @@
 ---
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import Px from './Px.astro';
+import Cv from './Cv.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -31,30 +33,27 @@ const traits = t('about.traits').split(',');
 
 const githubLink   = 'https://github.com/pablo7843';
 const linkedinLink = 'https://www.linkedin.com/in/pabloclimentsanfelix';
-const emailLink    = 'mailto:pclimentsanfelix@gmail.com';
 const cvLink       = '/CV_PabloCliment.pdf';
 
-// Fingerprint cells (casillas) — images in /public/huellas/
-const prints = [
-  { label: 'LH·1', img: '/huellas/1.png' },
-  { label: 'LH·2', img: '/huellas/2.png' },
-  { label: 'RH·1', img: '/huellas/3.png' },
-  { label: 'RH·2', img: '/huellas/4.png' },
-  { label: 'THM',  img: '/huellas/5.png' },
-];
+// Huellas dibujadas por código: no se publica ninguna biometría real.
+const prints = ['LH·1', 'LH·2', 'RH·1', 'RH·2', 'THM'].map((label, n) => {
+  let d = '';
+  for (let y = 0; y < 26; y++) for (let x = 0; x < 20; x++) {
+    const u = (x - 9.5) / 9.5, v = (y - 12.5) / 12.5, r = Math.hypot(x - 9.5 - Math.sin(n * 2) * 1.6, (y - 12 - Math.cos(n) * 2) * (y > 12 ? .55 : .85)), w = Math.sin(y * .5 + n * 2.1) * .7 + Math.sin(x * .7 + n) * .5;
+    if (u * u + v * v < 1 && Math.floor(r + w + n * .5) % 2 === 0 && (x * 7 + y * 13 + n * 5) % 17) d += `M${x} ${y}h1v1h-1z`;
+  }
+  return { label, d };
+});
 
 const ruler = Array.from({ length: 11 }, (_, i) => i);
 ---
 
-<section class="about-wrapper">
+<section class="about-wrapper" id="about">
   <div class="dossier">
     <!-- ── Corp bar ── -->
     <header class="dsr-corp">
       <span class="dsr-corp-id">
-        <svg class="dsr-mark" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 21 L12 3 L21 21" fill="none" stroke="currentColor" stroke-width="2"/>
-          <path d="M7 21 L12 11 L17 21" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6"/>
-        </svg>
+        <Px name="shield" size={1.5} class="dsr-mark" />
         PC-SEC&nbsp;CORP
       </span>
       <span class="dsr-corp-mid">{dbTitle}</span>
@@ -82,18 +81,18 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
         </div>
 
         <div class="dsr-actions">
-          <a href={cvLink} download class="dsr-btn dsr-btn-filled">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <a href={cvLink} download data-cv class="dsr-btn dsr-btn-filled">
+            <Px name="download" size={1.5} />
             {t('social.downloadCV')}
           </a>
           <a href={githubLink} target="_blank" rel="noopener" class="dsr-sq" aria-label="GitHub">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+            <Px name="github" />
           </a>
           <a href={linkedinLink} target="_blank" rel="noopener" class="dsr-sq" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 20.4h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2 2 0 1 1 0-4.1 2 2 0 0 1 0 4.1zM7.1 20.4H3.6V9h3.5v11.4zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6C0 23.2.8 24 1.8 24h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>
+            <Px name="linkedin" />
           </a>
-          <a href={emailLink} class="dsr-sq" aria-label="Email">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/></svg>
+          <a href="#contact" class="dsr-sq" aria-label={t('footer.social.form')}>
+            <Px name="mail" />
           </a>
         </div>
 
@@ -138,7 +137,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
         <div class="dsr-prints">
           {prints.map(p => (
             <div class="dsr-cell">
-              <img src={p.img} alt={`Huella ${p.label}`} loading="lazy" />
+              <svg class="dsr-fp" viewBox="0 0 20 26" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={p.d} /></svg>
               <span class="dsr-cell-tag">{p.label}</span>
             </div>
           ))}
@@ -156,6 +155,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
       </div>
     </div>
   </div>
+  <Cv href={cvLink} />
 </section>
 
 <style>
@@ -164,7 +164,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
     max-width: 1200px;
     margin: 0 auto;
     padding: 0;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
   }
 
   /* ── Shell ── */
@@ -195,7 +195,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
   }
   html.light-mode .dsr-corp { background: color-mix(in srgb, var(--accent-green-deep) 16%, var(--bg-header)); }
   .dsr-corp-id { display: inline-flex; align-items: center; gap: 8px; }
-  .dsr-mark { width: 17px; height: 17px; color: var(--accent-amber-bright); flex-shrink: 0; }
+  .dsr-mark { color: var(--accent-amber-bright); flex-shrink: 0; }
   .dsr-corp-mid { opacity: 0.85; letter-spacing: 3px; }
   .dsr-corp-live { display: inline-flex; align-items: center; gap: 12px; }
   #dsr-clock { color: var(--accent-amber-bright); font-variant-numeric: tabular-nums; }
@@ -211,6 +211,8 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
   }
   @keyframes dsr-blink { 50% { opacity: 0.25; } }
 
+  html.light-mode .dossier { --veil: #cfe0d4; }
+
   /* ── Meta row ── */
   .dsr-meta {
     display: flex;
@@ -220,7 +222,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
     font-size: 0.7rem;
     letter-spacing: 0.5px;
     border-bottom: 1px solid color-mix(in srgb, var(--accent-amber) 20%, transparent);
-    background: color-mix(in srgb, #000 25%, transparent);
+    background: color-mix(in srgb, var(--veil, #000) 25%, transparent);
   }
   .dsr-meta-pair { display: inline-flex; gap: 8px; }
   .dsr-k { color: var(--accent-amber); }
@@ -246,7 +248,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
   .dsr-right {
     padding: 20px 22px;
     border-left: 1px solid color-mix(in srgb, var(--accent-amber) 22%, transparent);
-    background: color-mix(in srgb, #000 22%, transparent);
+    background: color-mix(in srgb, var(--veil, #000) 22%, transparent);
   }
 
   /* Citizen ID */
@@ -284,7 +286,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
     border-radius: 0; text-decoration: none;
     transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
   }
-  .dsr-btn svg { width: 15px; height: 15px; }
+  @media (max-width: 420px) { .dsr-actions { gap: 6px; } .dsr-btn { padding: 7px 9px; letter-spacing: 0; } }
   .dsr-btn-filled {
     color: var(--bg-dark);
     background: var(--accent-amber);
@@ -303,14 +305,14 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
   }
   .dsr-sq {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 31px; height: 31px;
+    width: 42px; height: 40px;
     color: var(--primary-color);
     border: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent);
     border-radius: 0;
     background: color-mix(in srgb, var(--primary-color) 6%, transparent);
     transition: transform 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
   }
-  .dsr-sq svg { width: 16px; height: 16px; }
+  .dsr-sq svg { width: 24px; height: 20px; }
   .dsr-sq:hover {
     transform: translateY(-2px);
     color: var(--accent-amber-bright);
@@ -354,14 +356,10 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
     display: block;
     filter: grayscale(1) contrast(1.45) brightness(0.95) sepia(0.2);
   }
+  .dsr-mug :global(.pixphoto) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dsr-mug:hover :global(.pixphoto) { opacity: 0; transition: opacity .5s steps(5); }
   .dsr-mug-tint  { position: absolute; inset: 0; background: var(--accent-green); mix-blend-mode: color; opacity: 0.85; }
-  .dsr-mug-dither{
-    position: absolute; inset: 0;
-    background-image: radial-gradient(circle, #000 0.7px, transparent 1.2px);
-    background-size: 3px 3px;
-    mix-blend-mode: multiply;
-    opacity: 0.6;
-  }
+  .dsr-mug-dither { display: none; }
   .dsr-mug-scan {
     position: absolute; inset: 0;
     background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0,0,0,0.35) 3px, transparent 4px);
@@ -405,11 +403,6 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
     border-radius: 0;
   }
   .dsr-cell .dsr-fp { width: 100%; height: auto; color: var(--primary-color); opacity: 0.8; }
-  .dsr-cell img {
-    width: 100%; height: auto; display: block;
-    /* duotono verde fósforo (ridges verdes sobre negro) */
-    filter: grayscale(1) sepia(1) hue-rotate(85deg) saturate(5) brightness(1.05) contrast(1.05);
-  }
   .dsr-cell-tag { font-size: 0.5rem; letter-spacing: 1px; color: var(--accent-amber); }
 
   /* Shared block label */
@@ -428,7 +421,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
   .dsr-addendum {
     padding: 16px 22px 20px;
     border-top: 1px solid color-mix(in srgb, var(--accent-amber) 22%, transparent);
-    background: color-mix(in srgb, #000 18%, transparent);
+    background: color-mix(in srgb, var(--veil, #000) 18%, transparent);
   }
   .dsr-lead {
     font-size: 0.92rem; line-height: 1.55;

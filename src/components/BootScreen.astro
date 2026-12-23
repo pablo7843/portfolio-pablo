@@ -1,4 +1,5 @@
 ---
+import Stage from './Stage.astro';
 // Boot / BIOS POST screen — shows once per session before the dossier.
 // Gated pre-paint by Layout (html.booting). Skippable, respects reduced-motion.
 ---
@@ -6,6 +7,7 @@
 <div id="boot-screen" aria-hidden="true">
   <div class="boot-inner">
     <pre id="boot-log"></pre>
+    <Stage scene="boot" ratio="400/112" />
     <div id="boot-bar" class="boot-bar">
       <span class="boot-bar-fill"></span>
     </div>
@@ -18,6 +20,7 @@
   /* Visible only while booting; killed once boot-done */
   :global(html.boot-done) #boot-screen { display: none !important; }
   :global(html.booting), :global(html.booting body) { overflow: hidden; }
+  :global(html.booting body > :not(#boot-screen)) { visibility: hidden; }
 
   #boot-screen {
     position: fixed;
@@ -28,13 +31,12 @@
     z-index: 100000;
     display: flex;
     background: #04060a;
-    color: var(--primary-color, #00ff00);
-    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    --primary-color: #00ff00;
+    color: #00ff00;
+    font-family: var(--px);
     text-shadow: 0 0 6px color-mix(in srgb, var(--primary-color, #00ff00) 60%, transparent);
-    opacity: 1;
-    transition: opacity 0.35s ease;
   }
-  #boot-screen.boot-fade { opacity: 0; }
+  :global(.boot-dissolve) { position: fixed; inset: 0; z-index: 100001; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 
   .boot-inner {
     width: 100%;
@@ -48,8 +50,10 @@
   #boot-log {
     margin: 0;
     flex: 1;
-    font-size: clamp(0.95rem, 2.6vw, 1.35rem);
-    line-height: 1.8;
+    min-height: 0;
+    overflow: hidden;
+    font-size: clamp(.82rem, 1.5vw, 1.05rem);
+    line-height: 1.55;
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -59,8 +63,10 @@
 
   .boot-bar {
     margin-top: 14px;
-    height: 10px;
-    border: 1px solid color-mix(in srgb, var(--primary-color, #00ff00) 50%, transparent);
+    flex: none;
+    height: 22px;
+    padding: 3px;
+    border: 3px solid color-mix(in srgb, var(--primary-color, #00ff00) 50%, transparent);
     background: color-mix(in srgb, var(--primary-color, #00ff00) 8%, transparent);
     overflow: hidden;
   }
@@ -68,9 +74,7 @@
     display: block;
     height: 100%;
     width: 0;
-    background: var(--primary-color, #00ff00);
-    box-shadow: 0 0 10px var(--primary-color, #00ff00);
-    transition: width 0.12s linear;
+    background: repeating-linear-gradient(90deg, var(--primary-color, #00ff00) 0 12px, transparent 12px 16px);
   }
 
   .boot-skip {
@@ -113,7 +117,7 @@
 
   // BIOS POST sequence. {ok:true} appends a green "OK". delay = ms before line.
   var LINES = [
-    { t: 'PCdev BIOS v2.6.14  —  Pablo Climent Sanfélix' },
+    { t: 'PC//SEC BIOS v2.6.14  —  Pablo Climent Sanfélix' },
     { t: 'Copyright (C) 2026  PC Systems. All rights reserved.' },
     { t: '' },
     { t: 'CPU      : Neural Core @ 4.8GHz', ok: true },
@@ -128,6 +132,7 @@
 
   var TOTAL_MS = 6500;        // target boot length (~6.5s, skippable)
   var step     = TOTAL_MS / LINES.length;
+  window.__bootAt = performance.now(); // reloj de la escena (scripts/pixel/boot.ts)
   var i        = 0;
   var finished = false;
 
@@ -170,11 +175,14 @@
       html.classList.add('boot-done');
       return;
     }
-    screen.classList.add('boot-fade');
-    setTimeout(function () {
-      html.classList.remove('booting');
-      html.classList.add('boot-done');
-    }, 360);
+    // La intro se deshace píxel a píxel y deja ver la web
+    var cv = document.createElement('canvas'), W = 48, H = Math.max(1, Math.round(48 * innerHeight / innerWidth)), cx = cv.getContext('2d');
+    cv.className = 'boot-dissolve'; cv.width = W; cv.height = H; cx.fillStyle = '#050a07'; cx.fillRect(0, 0, W, H);
+    document.body.appendChild(cv);
+    html.classList.remove('booting'); html.classList.add('boot-done');
+    var cells = []; for (var c = 0; c < W * H; c++) cells.push(c);
+    cells.sort(function () { return Math.random() - .5; });
+    (function melt() { for (var n = Math.ceil(W * H / 26); n-- && cells.length;) { var c = cells.pop(); cx.clearRect(c % W, Math.floor(c / W), 1, 1); } if (cells.length) requestAnimationFrame(melt); else cv.remove(); })();
   }
 
   function skip() { done(false); }

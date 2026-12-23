@@ -1,0 +1,22 @@
+---
+// Honeypot: invita a caer en la trampa y enseña cuántos lo han hecho.
+import Stage from './Stage.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+<div class="pot" id="pot" data-n={t('pot.count')}>
+  <Stage scene="honey" ratio="200/92" class="stage-frame" alt={t('trap.alt')} />
+  <div><h3>{t('pot.title')}</h3><p>{t('pot.text')}</p><p id="pot-n" hidden></p><a href="/admin" rel="nofollow">{t('pot.try')}</a></div>
+</div>
+<style>
+  .pot { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: center; margin-top: 44px; } h3 { margin: 0 0 8px; font-size: 1.2rem; color: var(--accent-amber); } p { margin: 0 0 12px; font-size: .88rem; line-height: 1.6; color: var(--text-secondary); } #pot-n { font-size: 1rem; color: var(--text-primary); } #pot-n :global(b) { color: var(--primary-color); }
+  a { display: inline-block; padding: 9px 14px; font: bold .85rem var(--px); color: var(--primary-color); border: 2px solid var(--primary-color); text-decoration: none; } a:is(:hover, :focus-visible) { color: var(--bg-dark); background: var(--primary-color); outline: none; }
+  @media (max-width: 760px) { .pot { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+</style>
+<script>
+  const pot = document.getElementById('pot')!, out = document.getElementById('pot-n')!;
+  new IntersectionObserver(async ([e], o) => {
+    if (!e.isIntersecting) return; o.disconnect(); const d = await fetch('/api/trap').then(r => r.ok ? r.json() : null).catch(() => null); if (!d?.total) return;
+    const b = document.createElement('b'), [x, y] = pot.dataset.n!.split('|'); b.textContent = d.total; out.replaceChildren(b, ` ${d.total === 1 ? x : y}`); out.hidden = false;
+  }).observe(pot);
+</script>

@@ -1,0 +1,58 @@
+---
+// Muro de grafitis: dibujas en 24×24, lo envías y sale cuando Pablo lo aprueba.
+import Stage from './Stage.astro';
+import SectionHead from './SectionHead.astro';
+import { INKS } from '../lib/tag';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const t = useTranslations(getLangFromUrl(Astro.url)), names = t('wall.inks').split(',');
+---
+<section id="wall" class="wall" data-msg={t('wall.msg')}>
+  <SectionHead kicker={t('wall.kicker')} title={t('wall.title')} sub={t('wall.sub')} />
+  <Stage scene="mural" ratio="312/130" class="stage-frame" alt={t('wall.alt')} />
+  <div class="can">
+    <canvas id="w-cv" width="24" height="24" tabindex="0" role="application" aria-label={t('wall.canvas')}></canvas>
+    <div class="side">
+      <div class="inks" role="group" aria-label={t('wall.colors')}>{INKS.map((c, i) => <button type="button" data-ink={i} aria-pressed={i === 2 ? 'true' : 'false'} aria-label={names[i]} title={names[i]} style={c ? `background:${c}` : undefined}>{c ? '' : '×'}</button>)}</div>
+      <div class="acts"><button type="button" id="w-undo">{t('wall.undo')}</button><button type="button" id="w-clear">{t('wall.clear')}</button><button type="button" id="w-send">{t('wall.send')}</button></div>
+      <p id="w-out" role="status">{t('wall.hint')}</p>
+    </div>
+  </div>
+</section>
+<style>
+  .wall { max-width: 1000px; margin: 80px auto; padding: 0 20px; font-family: var(--px); }
+  .can { display: grid; grid-template-columns: minmax(0, 312px) minmax(0, 1fr); gap: 24px; align-items: center; max-width: 760px; margin: 24px auto 0; }
+  #w-cv { box-sizing: border-box; display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; touch-action: none; border: 4px solid var(--accent-amber); } #w-cv:focus-visible { outline: 4px solid var(--accent-amber-bright); }
+  .inks { display: grid; grid-template-columns: repeat(8, minmax(0, 44px)); gap: 8px; } .inks button { aspect-ratio: 1; padding: 0; font: bold 1.2rem var(--px); color: #f4fff2; background: #4a2620; border: 3px solid #5b6c62; } .inks button[aria-pressed=true] { border-color: var(--accent-amber-bright); box-shadow: 0 0 0 3px var(--accent-amber-bright); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; } .acts button { padding: 11px 14px; font: bold .88rem var(--px); color: var(--primary-color); background: none; border: 2px solid var(--primary-color); } #w-send { color: var(--bg-dark); background: var(--primary-color); } .acts button:is(:hover, :focus-visible) { color: #050a07; background: #ffe66d; border-color: #ffe66d; outline: none; } .acts button:disabled { opacity: .5; }
+  #w-out { margin: 0; min-height: 4.8em; font-size: .86rem; line-height: 1.6; color: var(--text-secondary); }
+  @media (max-width: 700px) { .can { grid-template-columns: minmax(0, 1fr); justify-items: center; } .side { width: 100%; } #w-cv { max-width: 312px; } .inks { justify-content: center; } .acts { justify-content: center; } #w-out { text-align: center; } }
+</style>
+<script>
+  import { INKS, MIN, SIZE } from '../lib/tag';
+  import { pf } from '../scripts/probe';
+  import { sfx } from '../scripts/sfx';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, sec = $('wall'), cv = $<HTMLCanvasElement>('w-cv'), c = cv.getContext('2d')!, out = $('w-out'), send = $<HTMLButtonElement>('w-send'), inks = [...sec.querySelectorAll<HTMLButtonElement>('[data-ink]')];
+  const msg: Record<string, string> = Object.fromEntries(sec.dataset.msg!.split('|').map(m => m.split('=') as [string, string]));
+  let d = '0'.repeat(SIZE * SIZE).split(''), ink = '2', past: string[][] = [], from: number[] | null = null, cur = [12, 12], keys = false;
+  const draw = () => { for (let i = 0; i < d.length; i++) { const x = i % SIZE, y = Math.floor(i / SIZE); c.fillStyle = INKS[+d[i]] || (y % 4 === 3 || (x + (y >> 2) % 2 * 4) % 8 === 7 ? '#3a1c18' : '#4a2620'); c.fillRect(x, y, 1, 1); } if (keys) { c.fillStyle = '#ffe66d'; c.globalAlpha = .65; c.fillRect(cur[0], cur[1], 1, 1); c.globalAlpha = 1; } };
+  const save = () => { past.push([...d]); if (past.length > 40) past.shift(); }, dot = (x: number, y: number) => { if (x >= 0 && y >= 0 && x < SIZE && y < SIZE) d[y * SIZE + x] = ink; };
+  const cell = (e: PointerEvent) => { const b = cv.getBoundingClientRect(), w = (b.width - 8) / SIZE; return [Math.floor((e.clientX - b.left - 4) / w), Math.floor((e.clientY - b.top - 4) / w)]; };
+  const line = (a: number[], b: number[]) => { const n = Math.max(1, Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])); for (let i = 0; i <= n; i++) dot(Math.round(a[0] + (b[0] - a[0]) * i / n), Math.round(a[1] + (b[1] - a[1]) * i / n)); draw(); };
+  cv.addEventListener('pointerdown', e => { if (e.button) return; keys = false; cv.setPointerCapture(e.pointerId); save(); from = cell(e); line(from, from); });
+  cv.addEventListener('pointermove', e => { if (!from) return; const to = cell(e); line(from, to); from = to; });
+  for (const ev of ['pointerup', 'pointercancel'] as const) cv.addEventListener(ev, () => { from = null; });
+  cv.addEventListener('keydown', e => {
+    const m = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[e.key]; if (!m && e.key !== ' ') return; e.preventDefault(); keys = true;
+    if (m) cur = cur.map((v, i) => Math.max(0, Math.min(SIZE - 1, v + m[i]))); else { save(); dot(cur[0], cur[1]); } draw();
+  });
+  cv.addEventListener('blur', () => { keys = false; draw(); });
+  const pick = (i: string) => { ink = i; inks.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ink === i))); }; inks.forEach(b => b.addEventListener('click', () => { pick(b.dataset.ink!); sfx('blip'); }));
+  $('w-undo').addEventListener('click', () => { d = past.pop() ?? d; draw(); }); $('w-clear').addEventListener('click', () => { save(); d = d.map(() => '0'); draw(); });
+  send.addEventListener('click', async () => {
+    if (d.filter(x => x !== '0').length < MIN) { out.textContent = msg.invalid; return; } send.disabled = true; out.textContent = msg.sending;
+    const r = await fetch('/api/wall', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d: d.join('') }) }).then(x => x.json()).catch(() => null);
+    out.textContent = r?.ok ? msg.ok : msg[r?.error] ?? msg.server; send.disabled = false; if (r?.ok) { save(); d = d.map(() => '0'); draw(); pf('spray'); sfx('win'); } else sfx('bad');
+  });
+  draw();
+  new IntersectionObserver(async ([e], o) => { if (!e.isIntersecting) return; o.disconnect(); const r = await fetch('/api/wall').then(x => x.ok ? x.json() : null).catch(() => null); if (r?.tags?.length) pf('tags', { tags: r.tags }); }, { rootMargin: '400px' }).observe(sec);
+</script>

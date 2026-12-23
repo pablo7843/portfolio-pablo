@@ -1,0 +1,86 @@
+---
+import Stage from './Stage.astro';
+import SectionHead from './SectionHead.astro';
+import Honeypot from './Honeypot.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const checks = ['https', 'csp', 'hsts', 'frame', 'sniff', 'referrer', 'perms', 'cookies', 'sectxt'];
+---
+<section id="audit" class="audit">
+  <SectionHead kicker={t('audit.kicker')} title={t('audit.title')} sub={t('audit.sub')} />
+  <div class="grid">
+    <div class="panel" id="audit-panel" data-run={t('audit.running')} data-done={t('audit.done')} data-part={t('audit.partial')}>
+      <div class="bar"><b id="audit-status" aria-live="polite">{t('audit.wait')}</b><button type="button" id="rescan">{t('audit.again')}</button></div>
+      <ol>{checks.map(c => (
+        <li data-check={c}><i aria-hidden="true"></i><div><b>{t(`audit.${c}` as any)}</b><span>{t(`audit.${c}.d` as any)}</span></div><em>···</em></li>
+      ))}</ol>
+    </div>
+    <div class="vault"><Stage scene="vault" ratio="184/190" class="stage-frame" alt={t('audit.alt')} data={{ bolts: checks.length, flag: t('audit.flag') }} hint={t('audit.hint')} /></div>
+  </div>
+  <Honeypot />
+</section>
+
+<style>
+  .audit { max-width: 1200px; margin: 80px auto; padding: 0 20px; font-family: var(--px); }
+  .grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: center; }
+  .panel { padding: 18px 20px; min-width: 0; background: var(--bg-dark-light); border: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent); border-left: 3px solid #ef4444; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--accent-amber); font-size: .8rem; }
+  button { padding: 7px 10px; font: bold .74rem var(--px); color: var(--primary-color); background: none; border: 1px solid var(--primary-color); transition: background .2s, color .2s; }
+  button:hover, button:focus-visible { background: var(--primary-color); color: var(--bg-dark); }
+  button:disabled { opacity: .5; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { --c: var(--accent-amber); display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: start; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--accent-amber) 14%, transparent); }
+  li[data-ok="1"] { --c: var(--primary-color); } li[data-ok="0"] { --c: #ff5a6a; }
+  li i { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+  li b { display: block; font-size: .84rem; color: var(--text-primary); }
+  li span { font-size: .76rem; line-height: 1.45; color: var(--text-secondary); }
+  li em { font: bold .72rem var(--px); color: var(--c); }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .vault { height: 90vw; max-height: 520px; order: -1; } }
+</style>
+
+<script>
+  import { probe, pf } from '../scripts/probe';
+  const panel = document.getElementById('audit-panel')!;
+  const status = document.getElementById('audit-status')!;
+  const btn = document.getElementById('rescan') as HTMLButtonElement;
+  const rows = [...panel.querySelectorAll<HTMLElement>('[data-check]')];
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Comprobaciones reales sobre la respuesta que acaba de servir el servidor.
+  const tests: Record<string, (h: Headers) => boolean | Promise<boolean>> = {
+    https: () => location.protocol === 'https:',
+    csp: h => /default-src 'self'/.test(h.get('content-security-policy') ?? '') && /object-src 'none'/.test(h.get('content-security-policy') ?? ''),
+    hsts: h => Number(/max-age=(\d+)/.exec(h.get('strict-transport-security') ?? '')?.[1] ?? 0) >= 31536000,
+    frame: h => /DENY|SAMEORIGIN/i.test(h.get('x-frame-options') ?? ''),
+    sniff: h => h.get('x-content-type-options') === 'nosniff',
+    referrer: h => !!h.get('referrer-policy') && h.get('referrer-policy') !== 'unsafe-url',
+    perms: h => /camera=\(\)/.test(h.get('permissions-policy') ?? ''),
+    cookies: () => document.cookie === '',
+    sectxt: () => fetch('/.well-known/security.txt').then(async r => r.ok && /^Contact:/m.test(await r.text())).catch(() => false),
+  };
+  let busy = false;
+  async function scan() {
+    if (busy) return; busy = true; btn.disabled = true;
+    pf('audit-reset');
+    rows.forEach(r => { delete r.dataset.ok; r.querySelector('em')!.textContent = '···'; });
+    status.textContent = panel.dataset.run!;
+    const h = (await probe(true)) ?? new Headers();
+    const results: (boolean | null)[] = rows.map(() => null);
+    for (let i = 0; i < rows.length; i++) {
+      if (!quick) await wait(330);
+      const ok = results[i] = await tests[rows[i].dataset.check!](h);
+      rows[i].dataset.ok = ok ? '1' : '0';
+      rows[i].querySelector('em')!.textContent = ok ? 'PASS' : 'FAIL';
+      pf('audit', { results: [...results] });
+    }
+    const n = results.filter(Boolean).length;
+    status.textContent = `${n}/${rows.length} · ${n === rows.length ? panel.dataset.done : panel.dataset.part}`;
+    busy = false; btn.disabled = false;
+  }
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); scan(); } }, { threshold: 0.35 });
+  io.observe(panel);
+  btn.addEventListener('click', scan);
+  addEventListener('pf', e => { if ((e as CustomEvent).detail.type === 'scan') scan(); });
+</script>

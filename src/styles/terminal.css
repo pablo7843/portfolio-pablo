@@ -1,7 +1,7 @@
 /* terminal.css */
 
 .terminal-font {
-    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-family: var(--px);
     color: #00ff00;
     background-color: #0c0c1a;
     line-height: 1.6;

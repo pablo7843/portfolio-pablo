@@ -22,6 +22,9 @@ const i18nData = {
     projectCodereviewer:  t('terminal.projects.codereviewer'),
     projectBotdiscord:    t('terminal.projects.botdiscord'),
     projectShrtnio:       t('terminal.projects.shrtnio'),
+    expLoteria:           t('terminal.exp.lot'),
+    expOmega:             t('terminal.exp.omega'),
+    expXsi:               t('terminal.exp.xsi'),
     errCmd:               t('terminal.error.cmd'),
     errDir:               t('terminal.error.dir'),
     errFile:              t('terminal.error.file'),
@@ -30,10 +33,11 @@ const i18nData = {
 const expandLabel = lang === 'es' ? 'Ampliar terminal' : 'Expand terminal';
 const closeLabel  = lang === 'es' ? 'Cerrar'           : 'Close';
 const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para comandos.' : 'Session expanded. Type "help" for commands.';
+const chips = ['help', 'neofetch', 'cat Loteria-Manises.txt', 'nmap', 'sudo hire pablo', 'play', lang === 'es' ? 'clima' : 'weather', lang === 'es' ? 'modo ambar' : 'mode amber', 'cat', 'ctf', 'hack'];
 ---
 
 <!-- Compact terminal -->
-<div class="shell-stage">
+<div class="shell-stage" id="terminal">
 <div id="terminal-wrapper" data-i18n={JSON.stringify(i18nData)}>
     <div class="t-topbar">
         <h2>{t('terminal.header')}</h2>
@@ -54,16 +58,17 @@ const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para coman
     </div>
     <div class="input-line">
         <span class="prompt-user" id="current-prompt-display">guest@pablo-sec:~$</span>
-        <input type="text" id="command-input" autocomplete="off" />
+        <input type="text" id="command-input" autocomplete="off" aria-label={lang === 'es' ? 'Comando' : 'Command'} />
     </div>
 </div>
+<div class="t-chips"><span>{t('terminal.try')}</span>{chips.map(c => <button type="button" data-cmd={c}>{c}</button>)}</div>
 </div>
 
 <!-- Expanded modal -->
 <div id="terminal-modal" class="t-modal-overlay" aria-hidden="true">
     <div class="t-modal-panel">
         <div class="t-modal-topbar">
-            <span class="t-modal-title">💻 Terminal</span>
+            <span class="t-modal-title">Terminal</span>
             <button id="close-modal-btn" title={closeLabel} aria-label={closeLabel}>✕</button>
         </div>
         <div id="modal-output-area">
@@ -74,7 +79,7 @@ const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para coman
         </div>
         <div class="input-line">
             <span class="prompt-user" id="modal-prompt-display">guest@pablo-sec:~$</span>
-            <input type="text" id="modal-input" autocomplete="off" />
+            <input type="text" id="modal-input" autocomplete="off" aria-label={lang === 'es' ? 'Comando' : 'Command'} />
         </div>
     </div>
 </div>
@@ -90,7 +95,7 @@ const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para coman
 
     /* ── Compact terminal ── */
     #terminal-wrapper {
-        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-family: var(--px);
         background-color: #0c0c1a;
         color: #00ff00;
         text-shadow: 0 0 5px rgba(0, 255, 0, 0.4);
@@ -109,6 +114,10 @@ const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para coman
         flex-direction: column;
     }
 
+    .t-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font: .76rem var(--px); color: var(--text-secondary); }
+    .t-chips button { padding: 6px 10px; font: inherit; font-weight: bold; color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 7%, transparent); border: 1px solid color-mix(in srgb, var(--primary-color) 45%, transparent); transition: background .2s, color .2s; }
+    .t-chips button:hover, .t-chips button:focus-visible { background: var(--primary-color); color: var(--bg-dark); }
+
     .t-topbar {
         display: flex;
         align-items: center;
@@ -117,7 +126,7 @@ const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para coman
         flex-shrink: 0;
     }
 
-    .t-topbar h2 { user-select: none; margin: 0; font-size: 1rem; }
+    .t-topbar h2 { user-select: none; margin: 0; font: 1rem var(--px) !important; text-shadow: none !important; }
 
     #expand-btn {
         background: none;
@@ -179,7 +188,7 @@ const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para coman
         display: flex;
         flex-direction: column;
         padding: 16px 20px 20px;
-        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-family: var(--px);
         color: #00ff00;
         text-shadow: 0 0 5px rgba(0,255,0,0.4);
         transform: scale(0.93);
@@ -237,8 +246,10 @@ const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para coman
     }
     #prompt-user-line { color: #66ccff; user-select: none; }
     .input-line { display: flex; gap: 5px; margin-top: 10px; flex-shrink: 0; }
+    .input-line .prompt-user { white-space: nowrap; }
     #command-input, #modal-input {
-        flex-grow: 1;
+        flex: 1;
+        min-width: 0;
         background: none;
         border: none;
         color: #00ff00;
@@ -263,6 +274,10 @@ const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para coman
 
 <script>
 // @ts-nocheck
+import { pf, probe } from '../scripts/probe';
+import { level, solve } from '../scripts/ctf';
+import { caesar, LEVELS, LOG } from '../scripts/levels';
+import { force } from '../scripts/pixel/kit';
 document.addEventListener('DOMContentLoaded', () => {
     const wrapper   = document.getElementById('terminal-wrapper');
     const modal     = document.getElementById('terminal-modal');
@@ -279,6 +294,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileSystem = {
         "~": {
             "README.txt": i18n.readme,
+            ".secreto": 'sentzragb 3/4: FVFGRZN\n' + (isEs ? '# Julio César cifraba así, avanzando letras. Aquí son 13: rot13 <texto>' : '# Julius Caesar shifted letters like this. Here it is 13: rot13 <text>'),
+            "accesos.log": LOG,
             "projects": {
                 "Star-Wars-Nexus.txt":        i18n.projectStarwars,
                 "QR-Shield.txt":              i18n.projectQr,
@@ -287,8 +304,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 "Bot-Discord.txt":            i18n.projectBotdiscord,
                 "Shrtn.io.txt":               i18n.projectShrtnio,
             },
+            "experience": {
+                "Loteria-Manises.txt": i18n.expLoteria,
+                "Omega-World-Games.txt": i18n.expOmega,
+                "XSI.txt":             i18n.expXsi,
+            },
             "contact": {
-                "email.txt":    "pclimentsanfelix@gmail.com",
+                "formulario.txt": isEs ? "Escríbeme desde el formulario de la web: contact" : "Write to me from the form on this site: contact",
                 "linkedin.txt": "https://www.linkedin.com/in/pabloclimentsanfelix/",
                 "github.txt":   "https://github.com/pablo7843",
             }
@@ -298,8 +320,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const availableCommands = [
         'help','ls','cd','cat','clear','whoami','date','sudo',
-        'neofetch','tree','curl','contact','ping','nmap','hack','grep','base64','pwd'
+        'neofetch','tree','curl','contact','ping','nmap','hack','grep','base64','pwd','goto','trace','audit','play','clima','weather','modo','mode','rot13','cesar','caesar','ctf','flag','diploma'
     ];
+    const sections = ['about','stack','projects','experience','trace','audit','game','arcade','wall','certs','contact'];
+    const goTo = (id) => { closeModal(false); if (id === 'top') return scrollTo({ top: 0, behavior: 'smooth' }); document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); };
+
+    const solved = () => { try { return JSON.parse(localStorage.getItem('ctf') ?? '[]').filter(n => n >= 1 && n <= 5); } catch { return []; } };
 
     const getCurrentDirContent = () =>
         fileSystem.currentDir === "~"
@@ -309,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function buildTree() {
         const root    = fileSystem["~"];
         const lines   = ['~'];
-        const entries = Object.entries(root);
+        const entries = Object.entries(root).filter(([n]) => n[0] !== '.');
         entries.forEach(([name, val], i) => {
             const last   = i === entries.length - 1;
             const prefix = last ? '└── ' : '├── ';
@@ -338,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof content !== 'string')
             return { text: `grep: ${fileName}: ${isEs ? 'Es un directorio' : 'Is a directory'}`, class: 'color-error' };
         try {
-            const rx    = new RegExp(pattern, 'gi');
+            const rx    = new RegExp(pattern, 'i'); // sin «g»: con ella, test() se salta líneas
             const lines = content.split('\n').filter(l => rx.test(l));
             return lines.length ? lines.join('\n') : '';
         } catch {
@@ -357,7 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cmd === 'cd' || cmd === 'cat' || cmd === 'grep') {
             const dir = getCurrentDirContent();
             if (!dir) return { completion: cur, matches: [] };
-            const targets = Object.keys(dir).filter(n => cmd === 'cd' ? typeof dir[n] === 'object' : true);
+            const targets = Object.keys(dir).filter(n => (n[0] !== '.' || cur[0] === '.') && (cmd !== 'cd' || typeof dir[n] === 'object'));
             const m = targets.filter(t => t.startsWith(cur));
             if (m.length === 1) {
                 const completed = buf.substring(0, buf.lastIndexOf(cur)) + m[0] + (cmd !== 'cd' ? ' ' : '');
@@ -375,6 +401,30 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('modal-prompt-display').textContent   = label;
     };
 
+    // curl de verdad, pero solo contra esta misma web
+    const fetchPath = async (path, head) => {
+        const url = new URL(path, location.origin);
+        if (url.origin !== location.origin) return 'curl: (6) Could not resolve host';
+        const r = await fetch(url, { method: head ? 'HEAD' : 'GET', cache: 'no-store' }).catch(() => null);
+        if (!r) return 'curl: (7) Failed to connect';
+        if (head) return `HTTP ${r.status}\n` + [...r.headers].map(([k, v]) => `${k}: ${v.length > 70 ? v.slice(0, 70) + '…' : v}`).join('\n');
+        if (!r.ok) return `HTTP ${r.status}`;
+        if (!/text|json|svg/.test(r.headers.get('content-type') || '')) return isEs ? '(archivo binario)' : '(binary file)';
+        const body = (await r.text()).trim(); return body.length > 700 ? body.slice(0, 700) + '\n…' : body;
+    };
+    const weather = (w) => {
+        const P = { amanecer: 'dawn', dawn: 'dawn', dia: 'day', 'día': 'day', day: 'day', atardecer: 'dusk', dusk: 'dusk', noche: 'night', night: 'night' };
+        if (P[w]) force.phase = P[w];
+        else if (/^(lluvia|rain)$/.test(w)) force.rain = true;
+        else if (/^(despejado|clear)$/.test(w)) force.rain = false;
+        else if (/^(navidad|christmas)$/.test(w)) force.party = 'xmas';
+        else if (w === 'halloween') force.party = 'halloween';
+        else if (/^(nochevieja|newyear)$/.test(w)) { force.party = 'newyear'; force.phase = 'night'; }
+        else if (/^(real|now)$/.test(w)) { delete force.phase; delete force.rain; delete force.party; }
+        else return isEs ? 'La guarida va con tu reloj. Para cambiarla: clima amanecer | dia | atardecer | noche | lluvia | despejado | navidad | halloween | nochevieja | real' : 'The den follows your clock. To change it: weather dawn | day | dusk | night | rain | clear | christmas | halloween | newyear | now';
+        pf('sky'); setTimeout(() => goTo('top'), 500); return isEs ? 'Cielo cambiado. Mira la portada ↑' : 'Sky changed. Look at the home scene ↑';
+    };
+
     const executeCommand = (command) => {
         const parts = command.trim().split(/\s+/);
         const cmd   = parts[0].toLowerCase();
@@ -383,8 +433,8 @@ document.addEventListener('DOMContentLoaded', () => {
         switch (cmd) {
             case 'help':
                 return isEs
-                    ? `Comandos disponibles:\n  help       → esta ayuda\n  ls         → listar archivos\n  cd <dir>   → cambiar directorio\n  cat <file> → leer archivo\n  tree       → árbol de archivos\n  grep <p> <f> → buscar en archivo\n  pwd        → directorio actual\n  clear      → limpiar pantalla\n  whoami     → quién eres\n  date       → fecha y hora\n  neofetch   → info del sistema\n  curl pablo.cv → curriculum\n  contact [--email|--linkedin|--github]\n  ping pablo → test de conectividad\n  nmap [target] → escanear puertos\n  base64 -d <str> → decodificar\n  sudo hire pablo → ...\n  hack       → ...`
-                    : `Available commands:\n  help       → this help\n  ls         → list files\n  cd <dir>   → change directory\n  cat <file> → read file\n  tree       → file tree\n  grep <p> <f> → search in file\n  pwd        → current directory\n  clear      → clear screen\n  whoami     → who you are\n  date       → date and time\n  neofetch   → system info\n  curl pablo.cv → curriculum vitae\n  contact [--email|--linkedin|--github]\n  ping pablo → connectivity test\n  nmap [target] → port scan\n  base64 -d <str> → decode\n  sudo hire pablo → ...\n  hack       → ...`;
+                    ? `Comandos disponibles:\n  help       → esta ayuda\n  ls         → listar archivos\n  cd <dir>   → cambiar directorio\n  cat <file> → leer archivo\n  tree       → árbol de archivos\n  grep <p> <f> → buscar en archivo\n  pwd        → directorio actual\n  clear      → limpiar pantalla\n  whoami     → quién eres\n  date       → fecha y hora\n  neofetch   → info del sistema\n  curl pablo.cv → curriculum\n  contact [--linkedin|--github]\n  ping pablo → test de conectividad\n  nmap [target] → escanear puertos\n  base64 -d <str> → decodificar\n  sudo hire pablo → ...\n  goto <sección> → ir a una sección\n  trace      → rastrear tu conexión\n  audit      → auditar esta web\n  play [huida|phishing|voley] → jugar\n  modo <…>   → monitor antiguo\n  cat        → llamar al gato\n  clima <…>  → cambiar el cielo\n  curl [-I] /ruta → pedir algo al servidor\n  ctf [nivel] → el reto, en cinco niveles\n  cesar <n> <texto> → descifrar un César\n  hack       → ...`
+                    : `Available commands:\n  help       → this help\n  ls         → list files\n  cd <dir>   → change directory\n  cat <file> → read file\n  tree       → file tree\n  grep <p> <f> → search in file\n  pwd        → current directory\n  clear      → clear screen\n  whoami     → who you are\n  date       → date and time\n  neofetch   → system info\n  curl pablo.cv → curriculum vitae\n  contact [--linkedin|--github]\n  ping pablo → connectivity test\n  nmap [target] → port scan\n  base64 -d <str> → decode\n  sudo hire pablo → ...\n  goto <section> → jump to a section\n  trace      → trace your connection\n  audit      → audit this website\n  play [escape|phishing|volley] → play\n  mode <…>   → vintage monitor\n  cat        → call the cat\n  weather <…> → change the sky\n  curl [-I] /path → ask the server\n  ctf [level] → the challenge, in five levels\n  caesar <n> <text> → undo a Caesar cipher\n  hack       → ...`;
 
             case 'whoami':  return { text: i18n.whoami, class: 'color-info' };
             case 'date':    return new Date().toString();
@@ -394,22 +444,27 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'grep':    return grepCommand(args);
 
             case 'sudo': {
-                if (args.join(' ').toLowerCase() === 'hire pablo')
+                if (/^(jefe|boss)$/i.test(args[0] || '')) { pf('wake'); pf('cabinet', { id: 'boss' }); goTo('game'); return { text: isEs ? 'Permisos de root: has despertado al ransomware antes de tiempo.' : 'Root access: you woke the ransomware up early.', class: 'color-error' }; }
+                if (args.join(' ').toLowerCase() === 'hire pablo') {
+                    pf('happy'); pf('win', { id: 'root' });
                     return { text: i18n.hire, class: 'color-info', animate: true };
+                }
                 return { text: i18n.sudo, class: 'color-error' };
             }
 
             case 'curl':
                 if (args[0] === 'pablo.cv') return { text: i18n.cv, animate: true };
+                if (args.some(a => a[0] === '/')) return { text: '…', later: fetchPath(args.find(a => a[0] === '/'), args.includes('-I')) };
+                if (!args.length) return isEs ? 'Uso: curl /ruta (el archivo) | curl -I / (las cabeceras) | curl pablo.cv' : 'Usage: curl /path (the file) | curl -I / (the headers) | curl pablo.cv';
                 return { text: `curl: (6) Could not resolve host: ${args[0] || '(empty)'}`, class: 'color-error' };
 
             case 'contact': {
-                const links = { '--email': 'mailto:pclimentsanfelix@gmail.com', '--linkedin': 'https://www.linkedin.com/in/pabloclimentsanfelix/', '--github': 'https://github.com/pablo7843' };
+                const links = { '--linkedin': 'https://www.linkedin.com/in/pabloclimentsanfelix/', '--github': 'https://github.com/pablo7843' };
                 if (args[0] && links[args[0]]) {
                     window.open(links[args[0]], '_blank');
                     return isEs ? `Abriendo ${args[0].replace('--','')}...` : `Opening ${args[0].replace('--','')}...`;
                 }
-                return isEs ? 'Uso: contact --email | --linkedin | --github' : 'Usage: contact --email | --linkedin | --github';
+                goTo('contact'); return isEs ? '→ formulario de contacto   (también: contact --linkedin | --github)' : '→ contact form   (also: contact --linkedin | --github)';
             }
 
             case 'ping':
@@ -417,7 +472,51 @@ document.addEventListener('DOMContentLoaded', () => {
                 return { text: `ping: ${args[0] || 'localhost'}: ${isEs ? 'Red inaccesible' : 'Network unreachable'}`, class: 'color-error' };
 
             case 'nmap':    return { text: i18n.nmap,  class: 'color-info',  animate: true };
-            case 'hack':    return { text: i18n.hack,  class: 'color-error', animate: true };
+            case 'goto':
+                if (!sections.includes(args[0])) return (isEs ? 'Uso: goto ' : 'Usage: goto ') + sections.join(' | ');
+                goTo(args[0]); return '→ #' + args[0];
+            case 'trace':   goTo('trace'); pf('retrace'); return '→ #trace';
+            case 'play':
+                if (/^(huida|escape|run|arcade)/i.test(args[0] || '')) { pf('cabinet', { id: 'run' }); goTo('game'); return isEs ? '→ HUIDA.EXE' : '→ ESCAPE.EXE'; }
+                if (/^(phish|correo|mail)/i.test(args[0] || '')) { pf('cabinet', { id: 'phish' }); goTo('game'); return '→ PHISHING.EXE'; }
+                if (/^(v[oó]l+e[iy])/i.test(args[0] || '')) { pf('cabinet', { id: 'volley' }); goTo('game'); return isEs ? '→ VÓLEY.EXE' : '→ VOLLEY.EXE'; }
+                pf('cabinet', { id: 'fw' }); goTo('game'); return isEs ? '→ FIREWALL.EXE  (también: play huida | play phishing | play voley)' : '→ FIREWALL.EXE  (also: play escape | play phishing | play volley)';
+            case 'modo':
+            case 'mode': {
+                const M = { verde: 'verde', green: 'verde', ambar: 'ambar', 'ámbar': 'ambar', amber: 'ambar', gameboy: 'gameboy', normal: '' }, m = (args[0] || '').toLowerCase();
+                if (!Object.hasOwn(M, m)) return isEs ? 'Uso: modo verde | ambar | gameboy | normal   (o el código Konami: ↑↑↓↓←→←→BA)' : 'Usage: mode green | amber | gameboy | normal   (or the Konami code: ↑↑↓↓←→←→BA)';
+                pf('crt', { id: M[m] }); return isEs ? 'Monitor cambiado.' : 'Monitor changed.';
+            }
+            case 'clima':
+            case 'weather': return weather((args[0] || '').toLowerCase());
+            case 'rot13':   return args.join(' ').replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= c.charCodeAt(0) + 13 ? c.charCodeAt(0) + 13 : c.charCodeAt(0) - 13)) || (isEs ? 'Uso: rot13 <texto>' : 'Usage: rot13 <text>');
+            case 'cesar':
+            case 'caesar': {
+                const n = parseInt(args[0]), text = args.slice(1).join(' ');
+                return n && text ? caesar(n, text) : isEs ? 'Uso: cesar <posiciones> <texto>' : 'Usage: caesar <places> <text>';
+            }
+            case 'ctf': {
+                const L = LEVELS[isEs ? 'es' : 'en'], n = Number(args[0]), done = solved();
+                if (L[n - 1]) return { text: `${isEs ? 'NIVEL' : 'LEVEL'} ${n}/5 · ${L[n - 1][0]}\n\n${L[n - 1][1]}\n\n${isEs ? 'Respuesta: flag <lo que hayas encontrado>' : 'Answer: flag <whatever you found>'}`, class: 'color-info' };
+                const next = [1, 2, 3, 4, 5].find(i => !done.includes(i));
+                return { text: `${isEs ? 'CTF: CAPTURA LA BANDERA' : 'CTF: CAPTURE THE FLAG'}\n\n${L.map((l, i) => `  [${done.includes(i + 1) ? '✓' : ' '}] ${i + 1}  ${l[0]}`).join('\n')}\n\n${next ? (isEs ? `Empieza por aquí: ctf ${next}` : `Start here: ctf ${next}`) : (isEs ? 'Los cinco superados. Tu premio: diploma <tu nombre>' : 'All five beaten. Your prize: diploma <your name>')}`, class: 'color-info' };
+            }
+            case 'flag': {
+                if (!args.length) return isEs ? 'Uso: flag <respuesta>. Los retos están en: ctf' : 'Usage: flag <answer>. The challenges are in: ctf';
+                const guess = args.join(' ');
+                return { text: isEs ? 'Comprobando…' : 'Checking…', later: Promise.all([level(guess), solve(guess, i18n.lang)]).then(([n, m]) => {
+                    n = m ? 5 : n; pf(n ? 'happy' : 'alarm');
+                    if (!n) return isEs ? 'Esa no es. Vuelve a mirar las pistas con ctf.' : 'Not that one. Look at the clues again with ctf.';
+                    const all = [...new Set([...solved(), n])].sort(); try { localStorage.setItem('ctf', JSON.stringify(all)); } catch { /* sin almacenamiento */ }
+                    const end = all.length === 5; if (end) pf('win', { id: 'ctf' });
+                    return `${m ? m + '\n\n' : ''}✓ ${isEs ? 'Nivel' : 'Level'} ${n} ${isEs ? 'superado' : 'cleared'} (${all.length}/5). ${end ? (isEs ? 'Has terminado el CTF. Tu premio: diploma <tu nombre>' : 'You finished the CTF. Your prize: diploma <your name>') : (isEs ? 'Sigue con: ctf ' : 'Next: ctf ') + [1, 2, 3, 4, 5].find(i => !all.includes(i))}`;
+                }) };
+            }
+            case 'diploma':
+                if (solved().length < 5) return { text: isEs ? `Te faltan niveles: llevas ${solved().length} de 5. Escribe ctf.` : `Not yet: you have ${solved().length} of 5 levels. Type ctf.`, class: 'color-error' };
+                closeModal(false); pf('diploma', { name: args.join(' ') }); return isEs ? 'Enhorabuena.' : 'Congratulations.';
+            case 'audit':   goTo('audit'); pf('scan');    return '→ #audit';
+            case 'hack':    pf('alarm'); return { text: i18n.hack,  class: 'color-error', animate: true };
 
             case 'base64':
                 if (args[0] === '-d' && args[1]) {
@@ -429,7 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'ls': {
                 const dir = getCurrentDirContent();
                 if (typeof dir === 'object')
-                    return Object.keys(dir).map(k => typeof dir[k] === 'object' ? `[DIR] ${k}` : k).join('    ');
+                    return Object.keys(dir).filter(k => k[0] !== '.' || /^-\w*a/.test(args[0] || '')).map(k => typeof dir[k] === 'object' ? `[DIR] ${k}` : k).join('    ');
                 return { text: isEs ? 'Error: no es un directorio.' : 'Error: not a directory.', class: 'color-error' };
             }
 
@@ -443,9 +542,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             case 'cat': {
                 const fileName = args[0];
-                if (!fileName) return { text: isEs ? 'Error: cat requiere un nombre de archivo.' : 'Error: cat requires a file name.', class: 'color-error' };
-                const dir = getCurrentDirContent();
-                if (dir && typeof dir === 'object' && fileName in dir) {
+                if (!fileName) { pf('cat'); return isEs ? 'Miau. Has llamado al gato. Para leer un archivo: cat <archivo> · Para que se vaya: cat fuera' : 'Meow. You called the cat. To read a file: cat <file> · To send it away: cat away'; }
+                if (/^(fuera|away)$/.test(fileName)) { pf('cat', { off: true }); return isEs ? 'El gato se ha ido. Escribe «cat» para que vuelva.' : 'The cat is gone. Type “cat” to call it back.'; }
+                // Busca en la carpeta actual y, si no está, en todas: así «cat» funciona sin hacer antes «cd»
+                const dir = [getCurrentDirContent(), ...Object.values(fileSystem['~'])].find(d => typeof d === 'object' && Object.hasOwn(d, fileName));
+                if (dir) {
                     const content = dir[fileName];
                     if (typeof content === 'string') return { text: content, animate: true };
                 }
@@ -504,6 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 res.style.margin = '0 0 0 10px';
                 outputEl.appendChild(res);
                 if (animated) typeWrite(res, text); else res.textContent = text;
+                if (result.later) { isTyping = true; result.later.then(txt => typeWrite(res, txt, 3)); }
             }
             outputEl.scrollTop = outputEl.scrollHeight;
         };
@@ -535,10 +637,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 else { historyIndex = -1; inputEl.value = ''; }
             }
         });
+        return (cmd) => { if (!isTyping) { history.unshift(cmd); historyIndex = -1; appendOutput(cmd, executeCommand(cmd)); } };
     }
 
     // Init both terminals
-    makeTerminal(
+    const run = makeTerminal(
         document.getElementById('output-area'),
         document.getElementById('command-input')
     );
@@ -562,17 +665,28 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => document.getElementById('modal-input').focus({ preventScroll: true }), 50);
     });
 
-    const closeModal = () => {
+    const closeModal = (focus = true) => {
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('terminal-theater');
-        document.getElementById('command-input').focus({ preventScroll: true });
+        if (focus) document.getElementById('command-input').focus({ preventScroll: true });
     };
 
-    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    document.getElementById('close-modal-btn').addEventListener('click', () => closeModal());
 
     modal.addEventListener('click', (e) => {
         if (e.target === modal) closeModal();
+    });
+
+    document.querySelectorAll('.t-chips [data-cmd]').forEach(b => b.addEventListener('click', () => run(b.dataset.cmd)));
+
+    // La tecla º (a la izquierda del 1) abre la terminal desde cualquier punto de la web
+    document.addEventListener('keydown', (e) => {
+        if (e.code !== 'Backquote' || e.ctrlKey || e.altKey || e.metaKey) return;
+        const typing = e.target.matches?.('input, textarea') && !(e.target.id === 'command-input' && !e.target.value);
+        if (typing) return;
+        e.preventDefault();
+        document.getElementById('expand-btn').click();
     });
 
     document.addEventListener('keydown', (e) => {

@@ -2,6 +2,15 @@
 import { ui, languages } from '../../i18n/ui';
 import { useTranslations } from '../../i18n/utils';
 
+import Hero from '../../components/Hero.astro';
+import SideNav from '../../components/SideNav.astro';
+import Rastreo from '../../components/Rastreo.astro';
+import Auditoria from '../../components/Auditoria.astro';
+import Arcade from '../../components/Arcade.astro';
+import Muro from '../../components/Muro.astro';
+import Extras from '../../components/Extras.astro';
+import Malware from '../../components/Malware.astro';
+import Story from '../../components/Story.astro';
 import Header from '../../components/Header.astro';
 import Tecnologias from '../../components/Tecnologias.astro';
 import Layout from '../../layouts/Layout.astro';
@@ -24,8 +33,11 @@ const currentLang = (lang as keyof typeof ui) || 'es';
 const t = useTranslations(currentLang);
 ---
 
-<Layout title={currentLang === 'es' ? "Portfolio Pablo Climent" : "Pablo Climent | Portfolio"}>
+<Layout title={currentLang === 'es' ? 'PC//SEC · La guarida de Pablo Climent' : "PC//SEC · Pablo Climent's den"} lang={currentLang} image={`/og-${currentLang}.png`} description={`Pablo Climent Sanfélix · ${t('hero.role')}. ${t('hero.now')}.`}>
   <Header currentLang={currentLang} />
+  <SideNav />
+  <Hero />
+  <Story n={1} />
 
   <main>
     <SobreMi />
@@ -35,6 +47,8 @@ const t = useTranslations(currentLang);
     <InteractiveShell />
   </section>
 
+  <Story n={2} />
+
   <section>
     <Tecnologias />
   </section>
@@ -43,27 +57,44 @@ const t = useTranslations(currentLang);
     <Trabajos lang={currentLang} />
   </section>
 
+  <Story n={3} />
+
   <section>
     <Experiencia />
   </section>
 
-  <section>
+  <Rastreo />
+
+  <Auditoria />
+
+  <Arcade />
+
+  <Muro />
+
+  <Story n={4} />
+
+  <section id="certs">
     <Certificaciones lang={currentLang} />
   </section>
+
+  <Story n={5} />
 
   <section>
     <ContactForm />
   </section>
 
   <Footer />
+  <Malware />
+  <Extras />
 </Layout>
 
 <style>
 main {
-  margin: 110px auto 60px;
+  margin: 70px auto 60px;
   padding: 0 20px;
   max-width: 1400px;
   width: 100%;
   box-sizing: border-box;
 }
+  :global(section[id], div[id='projects'], div[id='terminal']) { scroll-margin-top: 28px; }
 </style>

@@ -1,5 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import Stage from './Stage.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -7,6 +8,8 @@ const t = useTranslations(lang);
 const titleParts = t('exp.title').replace(/\s+/g, '').split('_');
 
 interface Entry {
+  id: string;
+  plate: string;
   type: 'work' | 'edu';
   role: string;
   org: string;
@@ -18,21 +21,37 @@ interface Entry {
 
 const entries: Entry[] = [
   {
+    id: 'loteria', plate: 'LOTERÍA M.', current: true,
+    type: 'work', accent: '#DC9A2E',
+    role: t('exp.lot.role'), org: t('exp.lot.org'), date: t('exp.lot.date'),
+    bullets: [t('exp.lot.b1'), t('exp.lot.b2'), t('exp.lot.b3'), t('exp.lot.b4')],
+  },
+  {
+    id: 'omega', plate: 'OMEGA WG', current: true,
+    type: 'work', accent: '#ff6b3d',
+    role: t('exp.omega.role'), org: t('exp.omega.org'), date: t('exp.omega.date'),
+    bullets: [t('exp.omega.b1'), t('exp.omega.b2')],
+  },
+  {
+    id: 'xsi', plate: 'XSI',
     type: 'work', accent: '#00ff88',
     role: t('exp.xsi.role'), org: t('exp.xsi.org'), date: t('exp.xsi.date'),
     bullets: [t('exp.xsi.b1'), t('exp.xsi.b2'), t('exp.xsi.b3')],
   },
   {
+    id: 'ciber', plate: 'CIBERSEG.',
     type: 'edu', accent: '#EF4444',
     role: t('exp.cyber.role'), org: t('exp.cyber.org'), date: t('exp.cyber.date'),
     bullets: [t('exp.cyber.b1')],
   },
   {
+    id: 'dam', plate: 'DAM',
     type: 'edu', accent: '#7F52FF',
     role: t('exp.dam.role'), org: t('exp.dam.org'), date: t('exp.dam.date'),
     bullets: [t('exp.dam.b1')],
   },
   {
+    id: 'daw', plate: 'DAW',
     type: 'edu', accent: '#61DAFB',
     role: t('exp.daw.role'), org: t('exp.daw.org'), date: t('exp.daw.date'),
     bullets: [t('exp.daw.b1')],
@@ -43,11 +62,10 @@ const stats = [
   { n: 3,   suffix: '',  label: t('exp.stat.degrees') },
   { n: 6,   suffix: '',  label: t('exp.stat.projects') },
   { n: 4,   suffix: '',  label: t('exp.stat.years') },
-  { n: 100, suffix: '%', label: t('exp.stat.available') },
 ];
 ---
 
-<section class="exp-wrapper">
+<section class="exp-wrapper" id="experience">
   <div class="section-header">
     <span class="kicker">{t('exp.kicker')}</span>
     <h2 class="glitch-text">{
@@ -62,15 +80,16 @@ const stats = [
     {stats.map(s => (
       <div class="stat-box">
         <span class="stat-num">{s.n}{s.suffix}</span>
-        <span class="stat-label">{s.label}</span>
+        <span class="stat-label">{s.label.split('_').map((w, i) => <>{i > 0 && <>_<wbr /></>}{w}</>)}</span>
       </div>
     ))}
   </div>
 
   <!-- ── Timeline ── -->
+  <div class="exp-split">
   <div class="timeline">
     {entries.map(e => (
-      <div class="tl-item" style={`--accent: ${e.accent}`}>
+      <div class="tl-item" data-stage-item={`cabinet:${e.id}`} style={`--neon: ${e.accent}`}>
         <div class="tl-marker">
           <span class="tl-dot"></span>
         </div>
@@ -93,15 +112,20 @@ const stats = [
       </div>
     ))}
   </div>
+  <div class="exp-stage">
+    <Stage scene="cabinet" ratio="156/212" class="stage-frame" alt={t('stage.cabinet.alt')} hint={t('stage.cabinet.hint')}
+      labels={entries.map(e => ({ id: e.id, text: e.plate, data: { accent: e.accent } }))} />
+  </div>
+  </div>
 </section>
 
 <style>
   .exp-wrapper {
     position: relative;
-    max-width: 1000px;
+    max-width: 1200px;
     margin: 80px auto;
     padding: 0 20px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
   }
 
   /* ── Header ── */
@@ -133,7 +157,7 @@ const stats = [
   /* ── Stats ── */
   .stats-row {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
     margin-bottom: 56px;
   }
@@ -161,6 +185,14 @@ const stats = [
     font-size: 0.7rem;
     letter-spacing: 1px;
     color: var(--accent-amber);
+  }
+
+  .exp-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .exp-stage { position: sticky; top: 40px; align-self: start; }
+  .tl-item.stage-on .tl-card { border-color: var(--accent); box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 20%, transparent); }
+  @media (max-width: 900px) {
+    .exp-split { grid-template-columns: minmax(0, 1fr); }
+    .exp-stage { position: relative; top: 0; order: -1; }
   }
 
   /* ── Timeline ── */
@@ -259,13 +291,13 @@ const stats = [
   }
 
   .tl-tag.work {
-    color: #00ff88;
+    color: light-dark(#0b7a48, #00ff88);
     border: 1px solid rgba(0,255,136,0.4);
     background: rgba(0,255,136,0.08);
   }
 
   .tl-tag.edu {
-    color: #66ccff;
+    color: light-dark(#1d5f8a, #66ccff);
     border: 1px solid rgba(102,204,255,0.4);
     background: rgba(102,204,255,0.08);
   }
@@ -279,7 +311,7 @@ const stats = [
   }
 
   .tl-live {
-    color: #00ff88;
+    color: light-dark(#0b7a48, #00ff88);
     font-weight: bold;
     font-size: 0.65rem;
     animation: tlpulse 1.6s infinite;
@@ -322,8 +354,10 @@ const stats = [
 
   /* ── Responsive ── */
   @media (max-width: 680px) {
-    .stats-row { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+    .stats-row { gap: 0.8rem; }
     .stat-num { font-size: 2rem; }
+    .stat-box { padding: 18px 4px; }
+    .stat-label { letter-spacing: 0; }
   }
 
   @media (max-width: 768px) {

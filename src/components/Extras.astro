@@ -1,0 +1,103 @@
+---
+// Logros, jefe final con traje dorado, sonido, modo hacker (código Konami) y gato. El progreso vive en el navegador del visitante.
+import Px from './Px.astro';
+import Gato from './Gato.astro';
+import Diploma from './Diploma.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const t = useTranslations(getLangFromUrl(Astro.url));
+const list = [['lamp', 'lamp'], ['end', 'police'], ['root', 'key'], ['projects', 'folder'], ['malware', 'virus'], ['audit', 'lock'], ['firewall', 'shield'], ['runner', 'run1'], ['night', 'catsleep'], ['ctf', 'reticle']]
+  .map(([id, icon]) => { const [name, how] = t(`ach.${id}` as any).split('|'); return { id, icon, name, how }; });
+---
+<div id="extras" data-boss={t('boss.wake')} data-gold={t('boss.gold')} data-crt={t('crt.names')}>
+  <Gato />
+  <Diploma />
+  <div id="crt" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="toast" role="status"></div>
+  <dialog id="ach" aria-labelledby="ach-t">
+    <form method="dialog"><h2 id="ach-t"><Px name="trophy" size={2} />{t('ach.title')} <b></b></h2><button>{t('ach.close')}</button></form>
+    <ul>{list.map(a => <li data-ach={a.id}><i><Px name={a.icon} size={2} /></i><div><b>{a.name}</b><span>{a.how}</span></div></li>)}</ul>
+    <p data-all={t('ach.all')}>{t('ach.left')}</p>
+  </dialog>
+  <template id="toast-t"><i></i><div><span>{t('ach.new')}</span><b></b></div></template>
+  <template id="icons"><Px name="skull" size={2} data-i="boss" /><Px name="run1" size={2} data-i="gold" /><Px name="reticle" size={2} data-i="crt" /></template>
+</div>
+<style is:global>
+  /* Traje dorado: se cambia el color de la capucha en todos los dibujos */
+  html.gold path[fill='#2f6b4d'] { fill: #e8b030; } html.gold path[fill='#1b4432'] { fill: #9a6a16; }
+  /* Modo hacker: tres capas que tiñen toda la página como un monitor antiguo */
+  #crt { display: none; } html[data-crt] #crt { display: block; } #crt i { position: fixed; inset: 0; z-index: 90000; pointer-events: none; }
+  #crt i:nth-child(1) { background: var(--crt); mix-blend-mode: color; } #crt i:nth-child(3) { background: repeating-linear-gradient(transparent 0 3px, rgba(0, 0, 0, .24) 3px 4px); }
+  html[data-crt=verde] { --crt: #2bff6a; } html[data-crt=ambar] { --crt: #ffb000; } html[data-crt=gameboy] { --crt: #8bac0f; }
+  html[data-crt=gameboy] #crt i:nth-child(2) { background: #0f380f; mix-blend-mode: lighten; } html[data-crt=gameboy] #crt i:nth-child(3) { background: #9bbc0f; mix-blend-mode: darken; }
+  html[data-crt=verde] dialog { filter: grayscale(1) sepia(1) hue-rotate(80deg) saturate(3); } html[data-crt=ambar] dialog { filter: grayscale(1) sepia(1) saturate(3); } html[data-crt=gameboy] dialog { filter: grayscale(1) sepia(1) hue-rotate(30deg) saturate(2.4); }
+  #toast { position: fixed; right: 18px; bottom: 48px; z-index: 5000; display: flex; align-items: center; gap: 14px; max-width: min(340px, calc(100vw - 36px)); padding: 12px 18px 12px 14px; font-family: var(--px); color: #f4fff2; background: #0d1f15; border: 4px solid #ffe66d; box-shadow: 0 0 0 4px #050a07; translate: 0 200px; visibility: hidden; transition: translate .35s steps(7), visibility 0s .35s; }
+  #toast.up { translate: 0; visibility: visible; transition-delay: 0s; }
+  #toast i { flex: none; padding: 7px; color: #ffe66d; background: #2f5241; } #toast span { display: block; font-size: .7rem; color: #ffe66d; } #toast b { font-size: 1rem; }
+  #ach { width: min(720px, calc(100vw - 28px)); max-height: 86vh; margin: auto; padding: 20px 22px; overflow: auto; font-family: var(--px); color: var(--text-primary); background: var(--bg-dark-light); border: 4px solid var(--accent-amber); }
+  #ach::backdrop { background: rgba(3, 7, 5, .82); }
+  #ach form { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  #ach h2 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.25rem; color: var(--accent-amber-bright); } #ach h2 b { color: var(--text-secondary); font-size: .9rem; }
+  #ach button { padding: 7px 10px; font: bold .74rem var(--px); color: var(--primary-color); background: none; border: 2px solid var(--primary-color); } #ach button:hover, #ach button:focus-visible { color: var(--bg-dark); background: var(--primary-color); }
+  #ach ul { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  #ach li { display: flex; align-items: center; gap: 12px; padding: 10px; border: 2px solid color-mix(in srgb, var(--text-secondary) 45%, transparent); }
+  #ach li svg, #toast svg { max-width: 34px; height: auto; }
+  #ach li i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: #7d8b82; background: #1d3a2c; filter: grayscale(1) brightness(.6); }
+  #ach li b { display: block; font-size: .88rem; color: var(--text-secondary); } #ach li span { display: block; margin-top: 3px; font-size: .74rem; line-height: 1.4; color: var(--text-secondary); }
+  #ach li.got { border-color: var(--accent-amber); } #ach li.got i { color: #ffe66d; filter: none; } #ach li.got b { color: var(--accent-amber-bright); }
+  #ach p { margin: 14px 0 0; font-size: .76rem; color: var(--text-secondary); }
+  @media (max-width: 600px) { #ach ul { grid-template-columns: 1fr; } #ach { padding: 16px 14px; } }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+<script>
+  import { sfx, sfxOn, toggleSfx } from '../scripts/sfx';
+  import { pf } from '../scripts/probe';
+  import { PAL } from '../scripts/pixel/sprites';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, box = $<HTMLDialogElement>('ach'), toast = $('toast'), tpl = $<HTMLTemplateElement>('toast-t');
+  const items = new Map([...box.querySelectorAll<HTMLElement>('li')].map(l => [l.dataset.ach!, l])), store = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  let got: string[] = []; try { got = JSON.parse(store('ach') ?? '[]').filter((i: string) => items.has(i)); } catch { /* guardado ilegible: se empieza de cero */ }
+  const paint = () => { items.forEach((l, id) => l.classList.toggle('got', got.includes(id))); $('ach-n').textContent = box.querySelector('h2 b')!.textContent = `${got.length}/${items.size}`; if (got.length === items.size) { const p = box.querySelector('p')!; p.textContent = p.dataset.all!; } };
+  // Los avisos salen de uno en uno y esperan a que termine la intro
+  type Note = { icon: Element; name: string; top?: string };
+  const queue: Note[] = []; let busy = false; const text = $('extras').dataset, icon = (i: string) => $<HTMLTemplateElement>('icons').content.querySelector(`[data-i=${i}]`)!;
+  const say = (n: Note) => { queue.push(n); if (!busy) next(); };
+  const next = () => {
+    if (document.documentElement.classList.contains('booting')) { busy = true; setTimeout(next, 700); return; }
+    const n = queue.shift(); busy = !!n; if (!n) return;
+    toast.replaceChildren(tpl.content.cloneNode(true)); toast.querySelector('i')!.append(n.icon.cloneNode(true)); toast.querySelector('b')!.textContent = n.name; if (n.top) toast.querySelector('span')!.textContent = n.top;
+    toast.classList.add('up'); sfx('win'); setTimeout(() => toast.classList.remove('up'), 3600); setTimeout(next, 4200);
+  };
+  const win = (id: string) => { if (got.includes(id) || !items.has(id)) return; got.push(id); try { localStorage.setItem('ach', JSON.stringify(got)); } catch { /* sin almacenamiento */ } paint(); const l = items.get(id)!; say({ icon: l.querySelector('svg')!, name: l.querySelector('b')!.textContent! }); if (got.length === items.size) wake(); };
+  // Jefe final: despierta con los diez logros (o con «sudo jefe» en la terminal)
+  const wake = () => { const b = $('boss-btn'); if (!b.hidden) return; b.hidden = false; const [top, name] = text.boss!.split('|'); say({ icon: icon('boss'), top, name }); pf('alarm'); };
+  const wear = () => { document.documentElement.classList.add('gold'); PAL.H = '#e8b030'; PAL.h = '#9a6a16'; };
+  if (store('gold')) wear(); if (got.length === items.size || store('gold')) $('boss-btn').hidden = false;
+  // Modo hacker: código Konami o «modo» en la terminal
+  const MODES = ['', 'verde', 'ambar', 'gameboy'], crt = (m: string, quiet = false) => { if (m) document.documentElement.dataset.crt = m; else delete document.documentElement.dataset.crt; try { localStorage.setItem('crt', m); } catch { /* sin almacenamiento */ } if (!quiet) { const [top, ...names] = text.crt!.split('|'); say({ icon: icon('crt'), top, name: names[MODES.indexOf(m)] }); } };
+  const saved = store('crt') ?? ''; if (saved && MODES.includes(saved)) crt(saved, true);
+  const CODE = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight KeyB KeyA'.split(' '); let at = 0;
+  document.addEventListener('keydown', e => { at = e.code === CODE[at] ? at + 1 : e.code === 'ArrowUp' ? (at === 2 ? 2 : 1) : 0; if (at === CODE.length) { at = 0; crt(MODES[(MODES.indexOf(document.documentElement.dataset.crt ?? '') + 1) % MODES.length]); } });
+  const seen = new Set<number>();
+  addEventListener('pf', e => {
+    const { type, id, index, results } = (e as CustomEvent).detail;
+    if (type === 'win' && id === 'boss') { if (!store('gold')) { const [top, name] = text.gold!.split('|'); say({ icon: icon('gold'), top, name }); } try { localStorage.setItem('gold', '1'); } catch { /* sin almacenamiento */ } wear(); }
+    else if (type === 'win') win(id);
+    if (type === 'wake') wake();
+    if (type === 'crt') crt(id);
+    if (type === 'declassified' && seen.add(index).size === document.querySelectorAll('.flip-card').length) win('projects');
+    if (type === 'audit' && results.length && results.every((r: unknown) => r === true)) win('audit');
+    if (type === 'alarm' || type === 'happy') sfx(type);
+  });
+  paint();
+  if (new Date().getHours() < 6) win('night');
+  // Lo conseguido antes de que existieran los logros también cuenta
+  if (Number(store('fw-best')) >= 150) win('firewall');
+  if ((store('mw')?.match(/"\d"/g)?.length ?? 0) >= 8) win('malware');
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); win('end'); } }).observe(document.querySelector('footer')!);
+
+  $('ach-open').addEventListener('click', () => box.showModal());
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  const snd = $('sfx'), mark = () => snd.setAttribute('aria-pressed', String(sfxOn())); mark();
+  snd.addEventListener('click', () => { toggleSfx(); mark(); });
+  document.addEventListener('click', e => { if ((e.target as Element).closest?.('a, button:not(#sfx, #ropeKnob)')) sfx('blip'); });
+  console.log('%c PC//SEC ', 'background:#050a07;color:#2bff6a;font:bold 20px monospace', document.documentElement.lang === 'en' ? '\nLooking under the hood? Type «ctf» in the site terminal.' : '\n¿Mirando por dentro? Escribe «ctf» en la terminal de la web.');
+</script>
