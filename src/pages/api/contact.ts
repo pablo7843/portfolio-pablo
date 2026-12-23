@@ -3,7 +3,7 @@ import { Resend } from 'resend';
 
 export const prerender = false;
 
-const resend = new Resend(import.meta.env.RESEND_API_KEY);
+const resend = new Resend(process.env.RESEND_API_KEY ?? import.meta.env.RESEND_API_KEY);
 
 interface RateLimitMap {
   [key: string]: { timestamp: number }[];
@@ -153,7 +153,7 @@ export const POST: APIRoute = async (context) => {
 
     await resend.emails.send({
       from: 'onboarding@resend.dev',
-      to: import.meta.env.CONTACT_EMAIL,
+      to: process.env.CONTACT_EMAIL ?? import.meta.env.CONTACT_EMAIL,
       replyTo: safeEmail,
       subject: `[PORTFOLIO] ${safeSubject}`,
       html: emailHTML,
