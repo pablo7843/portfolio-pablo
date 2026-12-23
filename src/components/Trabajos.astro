@@ -20,6 +20,8 @@ const techData: Record<string, { icon: string; color: string }> = {
   'docker':   { icon: `${D}/docker/docker-original.svg`,     color: '#2496ED' },
   'python':   { icon: `${D}/python/python-original.svg`,     color: '#3776AB' },
   'react':    { icon: `${D}/react/react-original.svg`,       color: '#61DAFB' },
+  'rust':     { icon: `${D}/rust/rust-original.svg`,         color: '#DEA584' },
+  'tauri':    { icon: `${D}/tauri/tauri-original.svg`,       color: '#24C8DB' },
   'fastapi':  { icon: `${D}/fastapi/fastapi-original.svg`,   color: '#009688' },
 };
 
@@ -92,6 +94,14 @@ const trabajos: Trabajo[] = [
     github: 'https://github.com/pablo7843/shrtn.io',
     accent: '#009688',
   },
+  {
+    title: 'Oficina viva',
+    description: t('projects.oficinaviva.desc'),
+    technologies: ['Rust', 'Tauri'],
+    details: t('projects.oficinaviva.details'),
+    github: 'https://github.com/pablo7843/oficina-viva',
+    accent: '#a074ff',
+  },
 ];
 ---
 
@@ -104,7 +114,7 @@ const trabajos: Trabajo[] = [
   }</h2>
 
   <div class="trabajos-stage">
-    <Stage scene="floppies" ratio="340/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
+    <Stage scene="floppies" ratio="382/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
       labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-0${i + 1}`, data: { accent: p.accent, card: i } }))} />
   </div>
 
@@ -259,6 +269,7 @@ const trabajos: Trabajo[] = [
     grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
   }
+  @media (min-width: 1025px) { .flip-card:last-child:nth-child(3n + 1) { grid-column: 2; } } /* la que queda sola, centrada */
 
   /* ── Flip card shell ── */
   .flip-card {
@@ -424,6 +435,7 @@ const trabajos: Trabajo[] = [
     height: 13px;
     object-fit: contain;
   }
+  html:not(.light-mode) .tech-icon[src*='/rust/'] { filter: invert(1); } /* el logo es negro */
 
   .flip-btn {
     margin-top: 1rem;

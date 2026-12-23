@@ -23,6 +23,7 @@ export const ui = {
     'terminal.projects.codereviewer': `[Code-Security-Reviewer.txt]\n────────────────────────────────\nAnálisis de seguridad de código con IA\nDetecta OWASP · SQLi · XSS y otros patrones de riesgo\nBackend Python · Anthropic Claude API\nFrontend React interactivo\nEstado: EN DESARROLLO\nTech: Python · React · Anthropic Claude API`,
     'terminal.projects.botdiscord': `[Bot-Discord.txt]\n────────────────────────────────\nBot de Discord para gestión de eventos y calendario\nSlash commands modernos · Parsing de fechas en lenguaje natural\nAlmacenamiento en Supabase (PostgreSQL)\nZona horaria Europe/Madrid · Keep-alive con Flask\nTech: Python · Discord.py · Supabase · Docker`,
     'terminal.projects.shrtnio': `[Shrtn.io.txt]\n────────────────────────────────\nAcortador de URLs full-stack con autenticación JWT\nGráficos de tráfico en tiempo real\nEstadísticas de clics por visita · Códigos personalizados\nbcrypt + SHA-256 pre-hash · Rate limiting · Security headers\nTech: FastAPI · Python · SQLite · Vanilla JS · Tailwind`,
+    'terminal.projects.oficina': `[Oficina-Viva.txt]\n────────────────────────────────\nOficina isométrica en pixel art para el escritorio\nReacciona a tests y commits · Se duerme si paras\nMuestra los diffs · Commit y push desde la ventana\nDecoración según la época del año · Ocho logros\nTech: Rust · Tauri · Canvas 2D`,
     'nav.code': 'Ver Código',
     'nav.demo': 'Ver Demo',
     'social.title': 'Conecta conmigo',
@@ -88,6 +89,9 @@ export const ui = {
     // Proyectos - Shrtn.io
     'projects.shrtnio.desc': 'Acortador de URLs full-stack',
     'projects.shrtnio.details': 'Acortador de URLs full-stack con sistema de usuarios, autenticación JWT y gráficos de tráfico en tiempo real. Cada usuario gestiona su propio espacio privado de links con estadísticas de clics detalladas por visita. Incluye códigos personalizados, página de perfil, soporte bilingüe ES/EN y sistema de seguridad con bcrypt + pre-hash SHA-256, rate limiting y security headers. Backend en FastAPI (Python) con SQLite y frontend en Vanilla JS con Tailwind CSS.',
+    // Proyectos - Oficina viva
+    'projects.oficinaviva.desc': 'Oficina en pixel art que reacciona a tu código',
+    'projects.oficinaviva.details': 'Aplicación de escritorio con una oficina isométrica en pixel art cuyo personaje reacciona a lo que programas: celebra los tests en verde, se desespera si fallan y se duerme cuando paras. También enseña los cambios de tus proyectos y permite hacer commit y subirlos a GitHub desde la propia ventana. Hecha con Rust y Tauri, y dibujada en Canvas 2D sin librerías.',
 
     'projects.label.comingSoon': 'Próximamente...',
     // ── Sobre mí ──
@@ -233,7 +237,7 @@ export const ui = {
     'den.game': 'jugar',
     'stage.rack.alt': 'Rack de servidores en pixel art: cada servidor es una categoría de conocimientos y sale al leer su ficha.',
     'stage.rack.hint': '// pulsa un servidor para sacarlo',
-    'stage.floppies.alt': 'Seis disquetes en pixel art sobre una mesa, uno por proyecto, precintados como clasificados.',
+    'stage.floppies.alt': 'Siete disquetes en pixel art sobre una mesa, uno por proyecto, precintados como clasificados.',
     'stage.floppies.hint': '// pulsa una prueba para abrir su ficha · desclasifícala para quitar el precinto',
     'stage.cabinet.alt': 'Archivador en pixel art: cada cajón es una etapa y guarda un recuerdo.',
     'stage.cabinet.hint': '// pulsa un cajón para abrirlo',
@@ -380,6 +384,7 @@ export const ui = {
     'terminal.projects.codereviewer': `[Code-Security-Reviewer.txt]\n────────────────────────────────\nAI-powered code security analysis\nDetects OWASP · SQLi · XSS and other risk patterns\nPython backend · Anthropic Claude API integration\nInteractive React frontend\nStatus: IN DEVELOPMENT\nTech: Python · React · Anthropic Claude API`,
     'terminal.projects.botdiscord': `[Bot-Discord.txt]\n────────────────────────────────\nDiscord bot for event and calendar management\nModern slash commands · Natural language date parsing\nPersistent storage in Supabase (PostgreSQL)\nEurope/Madrid timezone · Flask keep-alive\nTech: Python · Discord.py · Supabase · Docker`,
     'terminal.projects.shrtnio': `[Shrtn.io.txt]\n────────────────────────────────\nFull-stack URL shortener with JWT authentication\nReal-time traffic charts\nPer-visit click stats · Custom short codes\nbcrypt + SHA-256 pre-hash · Rate limiting · Security headers\nTech: FastAPI · Python · SQLite · Vanilla JS · Tailwind`,
+    'terminal.projects.oficina': `[Oficina-Viva.txt]\n────────────────────────────────\nIsometric pixel-art office for your desktop\nReacts to tests and commits · Sleeps when you stop\nShows your diffs · Commit and push from the window\nSeasonal decorations · Eight achievements\nTech: Rust · Tauri · Canvas 2D`,
     'nav.code': 'View Code',
     'nav.demo': 'Live Demo',
     'social.title': 'Connect with me',
@@ -445,6 +450,9 @@ export const ui = {
     // Projects - Shrtn.io
     'projects.shrtnio.desc': 'Full-stack URL shortener',
     'projects.shrtnio.details': 'Full-stack URL shortener with user management, JWT authentication and real-time traffic charts. Each user manages their own private link space with detailed per-visit click stats. Features custom short codes, profile page, bilingual ES/EN support and security hardening with bcrypt + SHA-256 pre-hash, rate limiting and security headers. FastAPI (Python) backend with SQLite and Vanilla JS + Tailwind CSS frontend.',
+    // Projects - Oficina viva
+    'projects.oficinaviva.desc': 'Pixel-art office that reacts to your code',
+    'projects.oficinaviva.details': 'Desktop app with an isometric pixel-art office whose character reacts to your coding: it celebrates green tests, despairs when they fail and falls asleep when you stop. It also shows the changes in your projects and lets you commit and push them to GitHub from the same window. Built with Rust and Tauri, and drawn on Canvas 2D with no libraries.',
 
     'projects.label.comingSoon': 'Coming soon...',
     // ── About me ──
@@ -590,7 +598,7 @@ export const ui = {
     'den.game': 'play',
     'stage.rack.alt': 'Pixel art server rack: each server is a skill category and slides out as you read its card.',
     'stage.rack.hint': '// click a server to pull it out',
-    'stage.floppies.alt': 'Six pixel art floppy disks on a table, one per project, sealed as classified.',
+    'stage.floppies.alt': 'Seven pixel art floppy disks on a table, one per project, sealed as classified.',
     'stage.floppies.hint': '// click an exhibit to open its card · declassify it to break the seal',
     'stage.cabinet.alt': 'Pixel art filing cabinet: each drawer is a stage of my journey and holds a keepsake.',
     'stage.cabinet.hint': '// click a drawer to open it',

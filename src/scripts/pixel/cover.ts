@@ -3,6 +3,22 @@ import { bake, C, rng, wave, type P, type Scene } from './kit';
 type Draw = (p: P, t: number, W: number) => void;
 const R0 = rng(11), stars = Array.from({ length: 46 }, () => [R0(), R0(), R0()]);
 const qr = bake(21, 21, p => { const R = rng(5); for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (R() > 0.5) p.r(x, y, 1, 1, C.w); for (const [x, y] of [[0, 0], [14, 0], [0, 14]]) { p.r(x - 1, y - 1, 9, 9, C.k); p.r(x, y, 7, 7, C.w); p.r(x + 1, y + 1, 5, 5, C.k); p.r(x + 2, y + 2, 3, 3, C.w); } });
+// Oficina viva: suelo en isométrica. u baja hacia la derecha y v hacia la izquierda, de 0 a 40.
+const X = (u: number, v: number) => 41 + u - v, Y = (u: number, v: number, z = 0) => 29 + (u + v) / 2 - z;
+const block = (p: P, u: number, v: number, w: number, d: number, z: number, h: number, top: string, left: string, right: string) => {
+  for (let a = 0; a <= w; a++) p.r(X(u + a, v + d), Y(u + a, v + d, z + h), 1, h, left);
+  for (let b = 0; b <= d; b++) p.r(X(u + w, v + b), Y(u + w, v + b, z + h), 1, h, right);
+  for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) p.r(X(u + a, v + b), Y(u + a, v + b, z + h), 1, 1, top);
+};
+const room = bake(84, 74, p => {
+  block(p, 0, 0, 40, 40, -3, 3, '#8a5a30', '#2b190b', '#1c1007'); for (let v = 5; v < 40; v += 5) p.line(X(0, v), Y(0, v), X(39, v), Y(39, v), '#734823');
+  for (let i = 0; i <= 40; i++) { p.r(41 - i, 3 + i / 2, 1, 26, i % 8 ? C.H : C.h); p.r(41 + i, 3 + i / 2, 1, 26, i % 8 ? C.h : '#143326'); for (const x of [41 - i, 41 + i]) { p.r(x, 2 + i / 2, 1, 1, C.k); p.r(x, 27 + i / 2, 1, 2, C.B); } }
+  for (let i = 0; i < 13; i++) { const x = 28 - i, y = 14 + i / 2; p.r(x, y, 1, 11, C.b); if (i % 6) { p.r(x, y + 1, 1, 9, C.c); p.r(x, y + 5, 1, 1, C.b); } }
+  block(p, 13, 16, 18, 16, 0, 0, '#5b3aa0', C.P, C.P); block(p, 15, 18, 14, 12, 0, 0, '#6d48bd', C.P, C.P);
+  block(p, 1, 7, 11, 21, 0, 5, C.w, C.b, C.B); block(p, 1, 5, 11, 2, 0, 10, C.b, C.b, C.B); block(p, 1, 15, 11, 13, 5, 1, '#5b8fd6', '#5b8fd6', '#3c6bb0');
+  block(p, 15, 1, 20, 9, 0, 8, C.b, '#5a3717', C.B);
+});
+const dark = bake(84, 74, p => { p.img(room); p.c.globalCompositeOperation = 'source-atop'; p.r(0, 0, 84, 74, '#050a0799'); });
 const art: Draw[] = [
   (p, t, W) => { // Star Wars Nexus
     p.r(0, 0, W, 74, '#070716'); stars.forEach(([x, y, z]) => p.r((x * W - t * z * 9 + W * 9) % W, y * 74, 1, 1, z > 0.6 ? '#c9c4ff' : '#5a5590'));
@@ -32,6 +48,25 @@ const art: Draw[] = [
     p.box(4, 12, W - 8, 13, C.k, '#0c6b60'); const off = Math.floor(q * long.length); p.t(long.slice(off, off + Math.floor((W - 16) / 4)), 8, 16, C.c);
     p.box(x - 20, 29, 40, 15, '#009688', '#5fe0d2', '#00594f'); for (let i = 0; i < 4; i++) p.r(x - 14 + i * 8, 34 + wave(t * 6 + i), 4, 4, C.k); p.spr('arrow', x + 24, 33, { col: C.n });
     p.box(x - 32, 49, 64, 15, C.k, C.n); p.tc('SHRTN.IO/' + 'X7F2K'.slice(0, 1 + Math.floor(q * 5)), x, 54, C.n);
+  },
+  (p, t, W) => { // Oficina viva: programa, sale en verde, hace commit y se duerme
+    const x0 = Math.floor((W - 132) / 2), q = t % 12, n = q < 4 ? 0 : q < 6.5 ? 1 : q < 9 ? 2 : 3, col = [C.A, C.n, C.c, C.s][n];
+    p.r(0, 0, W, 74, '#07120c'); p.dots(0, 0, W, 74, '#0b1c13', 8); p.c.save(); p.c.translate(x0, 0); p.img(n === 3 ? dark : room);
+    for (let i = 0; i < 12; i++) { const x = X(19 + i, 4), y = Y(19 + i, 4, 19); p.r(x, y - 1, 1, 11, n === 3 ? C.J : C.S); if (i % 11) { p.r(x, y, 1, 8, n === 1 ? C.G : C.k); if (n === 0) for (let j = 0; j < 3; j++) if ((i * 5 + j * 7 + Math.floor(t * 5)) % 4) p.r(x, y + 1 + j * 2, 1, 1, [C.A, C.c, C.p][j]); if (n === 2) p.r(x, y + 4, 1, 1, C.c); } }
+    if (n === 1) ([[3, 4], [4, 5], [5, 5], [6, 4], [7, 2], [8, 0]]).forEach(([i, j]) => p.r(X(20 + i, 4), Y(20 + i, 4, 18) + j, 1, 2, C.w));
+    if (n === 2) for (const i of [2, 5, 8]) p.r(X(20 + i, 4), Y(20 + i, 4, 16), 2, 3, i === 8 && wave(t * 4) ? C.y : C.c);
+    if (n === 3) {
+      const x = X(4, 11), y = Y(4, 11, 11); // tumbado de lado, con la cara fuera de la manta
+['.kkkkk..', 'kHHHHHk.', 'kHhmmmhk', 'kHmkmkmk', 'kHmmmmmk', '.kHmmmk.', '..kkkk..'].forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && p.r(x - 4 + i, y - 1 + j, 1, 1, C[ch])));
+      for (let i = 0; i < 3; i++) { const z = (t * 0.6 + i / 3) % 1; p.t('Z', x + 6 + z * 6, y - 3 - z * 16, z > 0.7 ? C.S : C.w); }
+    } else {
+      const x = 47, y = 35 - (n === 1 ? Math.abs(Math.round(Math.sin(t * 7) * 3)) : 0); p.dots(x - 1, 50, 11, 2, '#050a07'); // de espaldas trabaja; al celebrar se gira
+      p.r(x + 1, y, 7, 1, C.k); p.r(x, y + 1, 9, 12, C.k); p.r(x + 1, y + 1, 7, 11, C.H); p.r(x + 2, y + 12, 5, 4, C.J); p.r(x + 4, y + 13, 1, 3, C.k); p.r(x + 1, y + 6, 7, 1, C.h);
+      if (n === 1) { p.r(x + 2, y + 2, 5, 4, C.k); p.r(x + 3, y + 3, 1, 1, C.n); p.r(x + 5, y + 3, 1, 1, C.n); for (const a of [x - 1, x + 8]) { p.r(a, y - 1, 2, 8, C.H); p.r(a, y - 3, 2, 2, C.m); } } else { const a = wave(t * 8); p.r(x + 9, y + 7 - a, 2, 2, C.m); p.r(x - 1, y + 6 + a, 2, 2, C.m); }
+      if (n === 1) for (let i = 0; i < 16; i++) p.r((i * 29) % 78 + 2, (i * 17 + (q - 4) * 26) % 62 + 2, 1 + i % 2, 1, [C.y, C.r, C.c, C.p][i % 4]);
+    }
+    p.t('OFICINA VIVA', 83, 14, C.A); p.box(83, 25, 47, 24, C.k, C.h, C.h); p.r(83, 25, 2, 24, col); const s = ['CARGO TEST', 'CARGO TEST', 'GIT COMMIT', 'ZZZ'][n], age = q - [0, 4, 6.5, 9][n];
+    p.t(n === 1 ? s : s.slice(0, 1 + Math.floor(age * 9)), 88, 30, col); if (n === 1) p.t('OK', 88, 39, C.n); else if (n === 2 && age > 1.2) p.t('D7225CF', 88, 39, C.s); else if (wave(t * 3)) p.r(88, 39, 3, 5, col); p.t('RUST', 83, 55, C.S); p.c.restore();
   },
 ];
 export default function cover(el: HTMLElement): Scene {
