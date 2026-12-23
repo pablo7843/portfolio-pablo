@@ -2,7 +2,7 @@
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const ids = ['top', 'about', 'terminal', 'stack', 'projects', 'experience', 'trace', 'audit', 'arcade', 'wall', 'certs', 'contact'];
+const ids = ['top', 'about', 'terminal', 'stack', 'projects', 'experience', 'lab', 'arcade', 'certs', 'contact'];
 ---
 <nav class="rail" aria-label={lang === 'es' ? 'Secciones' : 'Sections'}>
   {ids.map(id => <a href={`#${id}`}><span>{t(`den.${id}` as any)}</span><i></i></a>)}

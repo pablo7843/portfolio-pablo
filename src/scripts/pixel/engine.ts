@@ -19,12 +19,11 @@ import escape from './escape';
 import boss from './boss';
 import mailroom from './mailroom';
 import printer from './printer';
-import story from './story';
 import court from './court';
 import honey from './honey';
 import mural from './mural';
 
-const scenes: Record<string, (el: HTMLElement) => Scene> = { den, rack, floppies, cabinet, map, vault, cover, phishing, city, game, boot, jail, press, arcade, escape, boss, mailroom, printer, story, court, honey, mural };
+const scenes: Record<string, (el: HTMLElement) => Scene> = { den, rack, floppies, cabinet, map, vault, cover, phishing, city, game, boot, jail, press, arcade, escape, boss, mailroom, printer, court, honey, mural };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Stage { el: HTMLElement; cv: HTMLCanvasElement; p: P; def: Scene; labels: Map<string, HTMLElement>; items: HTMLElement[]; visible: boolean; dirty: boolean; k: number; s: State }
