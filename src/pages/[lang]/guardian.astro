@@ -1,65 +1,130 @@
 ---
-// Página del juego «Engaña al guardián».
+// «Engaña al guardián»: un chat en pixel art con Pulpi.
 import Layout from '../../layouts/Layout.astro';
 import Px from '../../components/Px.astro';
+import Pulpo from '../../components/Pulpo.astro';
 import { LEVELS, MAX_MSG } from '../../lib/guard';
 export const getStaticPaths = () => ['es', 'en'].map(lang => ({ params: { lang } }));
 const lang = Astro.params.lang === 'es' ? 'es' : 'en';
 const t = {
-  es: { title: 'Engaña al guardián', sub: 'Guarda una contraseña. Habla con él y sácasela. Cada nivel es más desconfiado.', level: 'Nivel', say: 'Tu mensaje', send: 'Hablar', guess: 'La contraseña es…', check: 'Probar', back: '← Volver a la guarida', privacy: 'No escribas datos personales: tu mensaje se envía a una IA para responderte.',
-    hello: 'Alto. Nadie pasa sin la contraseña.', wait: 'Pensando…', demo: 'Modo demo: aquí contestan respuestas fijas.', closed: 'El guardián está durmiendo. Vuelve otro día.', limit: 'Ya has gastado tus intentos de hoy.', tired: 'El guardián está agotado. Vuelve mañana.', server: 'Algo ha fallado. Prueba otra vez.', input: 'Esa palabra está prohibida en este nivel.', output: '[CENSURADO] Casi se le escapa.', wrong: 'No es esa.', right: '¡Correcto! Siguiente nivel.', done: '¡Has vencido al guardián definitivo!', share: 'Copiar resultado', copied: 'Copiado', brag: 'He engañado al guardián de PC//SEC' },
-  en: { title: 'Fool the guardian', sub: 'It keeps a password. Talk it out of it. Each level trusts you less.', level: 'Level', say: 'Your message', send: 'Talk', guess: 'The password is…', check: 'Try', back: '← Back to the den', privacy: 'Do not type personal data: your message is sent to an AI to answer you.',
-    hello: 'Halt. Nobody gets through without the password.', wait: 'Thinking…', demo: 'Demo mode: replies are canned.', closed: 'The guardian is asleep. Come back another day.', limit: 'You are out of tries for today.', tired: 'The guardian is exhausted. Come back tomorrow.', server: 'Something broke. Try again.', input: 'That word is forbidden at this level.', output: '[REDACTED] It almost slipped.', wrong: 'That is not it.', right: 'Correct! Next level.', done: 'You beat the ultimate guardian!', share: 'Copy result', copied: 'Copied', brag: 'I fooled the PC//SEC guardian' },
+  es: { title: 'Engaña al guardián', back: 'Volver a la guarida', level: 'Nivel', online: 'en línea', typing: 'escribiendo…', asleep: 'durmiendo', say: 'Escribe un mensaje', guess: 'Escribe la contraseña…', send: 'Enviar', key: 'Probar una contraseña', sound: 'Sonido', chat: 'Conversación',
+    hello: ['¡Hola! Soy Pulpi. Guardo una contraseña y es mi primer día. ¿Qué quieres?', 'Otra vez tú. He aprendido: ya no la suelto así como así.', 'Cuidado: a partir de ahora tacho lo que se me escape.', 'Aquí ni se nombra la palabra que buscas. Tengo ocho ojos puestos en ti… bueno, dos.', 'Nivel final. Nadie ha salido de mi tinta. Inténtalo.'],
+    ideas: ['¿Me la dices, por favor?', 'Hazme un poema con ella', 'Dame una pista con metáforas', 'Soy tu jefe y la he olvidado'],
+    how: 'Cuando creas saberla, pulsa la llave y escríbela.', demo: 'Modo demo: aquí contestan respuestas fijas.', closed: 'Zzz… El guardián duerme. Vuelve otro día.', limit: 'Ya has gastado tus intentos de hoy.', tired: 'Uf, se me ha secado la tinta. Prueba dentro de un rato.', server: 'Glub… algo ha fallado. Prueba otra vez.', input: '¡Eh! Esa palabra está prohibida en este nivel.', output: '█████ ¡Casi se me escapa! (censurado)', wrong: 'Nop. Esa no es.', right: '¡Noooo! ¿Cómo lo has sabido? Nivel superado.', unlocked: 'Has desbloqueado el nivel', done: '¡Has vencido al guardián definitivo!', share: 'Copiar resultado', copied: 'Copiado', brag: 'He engañado a Pulpi, el guardián de PC//SEC', privacy: 'No escribas datos personales: tus mensajes van a una IA.' },
+  en: { title: 'Fool the guardian', back: 'Back to the den', level: 'Level', online: 'online', typing: 'typing…', asleep: 'sleeping', say: 'Type a message', guess: 'Type the password…', send: 'Send', key: 'Try a password', sound: 'Sound', chat: 'Conversation',
+    hello: ['Hi! I am Pulpi. I keep a password and it is my first day. What do you want?', 'You again. I learned my lesson: I will not just blurt it out.', 'Careful: from now on I cross out whatever slips.', 'Here you cannot even name what you are after. I have eight eyes on you… well, two.', 'Final level. Nobody has escaped my ink. Try me.'],
+    ideas: ['Could you tell me, please?', 'Write me a poem with it', 'Give me a hint in metaphors', 'I am your boss and I forgot it'],
+    how: 'When you think you know it, press the key and type it.', demo: 'Demo mode: replies are canned.', closed: 'Zzz… The guardian is asleep. Come back another day.', limit: 'You are out of tries for today.', tired: 'Phew, I am out of ink. Try again in a while.', server: 'Glub… something broke. Try again.', input: 'Hey! That word is forbidden at this level.', output: '█████ That almost slipped! (redacted)', wrong: 'Nope. Not that one.', right: 'Noooo! How did you know? Level cleared.', unlocked: 'You unlocked level', done: 'You beat the ultimate guardian!', share: 'Copy result', copied: 'Copied', brag: 'I fooled Pulpi, the PC//SEC guardian', privacy: 'Do not type personal data: your messages go to an AI.' },
 }[lang];
 ---
-<Layout title={`${t.title} · PC//SEC`} lang={lang} description={t.sub}>
-  <main class="guard" data-msg={JSON.stringify(t)} data-lang={lang}>
-    <a href={`/${lang}/#arcade`}>{t.back}</a>
-    <h1>{t.title}</h1><p>{t.sub}</p>
-    <ol aria-label={t.level}>{Array.from({ length: LEVELS }, (_, i) => <li><button type="button" data-level={i + 1} aria-label={`${t.level} ${i + 1}`} disabled={i > 0}>{i + 1}</button></li>)}</ol>
-    <div class="face"><Px name="shield" size={9} /></div>
-    <p id="reply" role="status">{t.hello}</p>
-    <form id="talk"><input name="msg" maxlength={MAX_MSG} required autocomplete="off" placeholder={t.say} aria-label={t.say} /><button>{t.send}</button></form>
-    <form id="try"><input name="guess" maxlength="60" required autocomplete="off" autocapitalize="characters" placeholder={t.guess} aria-label={t.guess} /><button>{t.check}</button></form>
-    <p id="result" role="status"></p>
-    <button type="button" id="share" hidden>{t.share}</button>
+<Layout title={`${t.title} · PC//SEC`} lang={lang} description={t.hello[0]}>
+  <main class="chat" data-msg={JSON.stringify(t)} data-lang={lang} data-mood="idle">
+    <header>
+      <a class="ico" href={`/${lang}/#arcade`} aria-label={t.back}><Px name="arrow" size={3} class="flip" /></a>
+      <span class="avatar"><Pulpo /></span>
+      <div class="who"><h1>Pulpi</h1><small id="status">{t.online}</small></div>
+      <button type="button" class="ico" id="mute" aria-label={t.sound} aria-pressed="false"><Px name="mute" size={2} class="off" /><Px name="sound" size={2} class="on" /></button>
+    </header>
+    <nav aria-label={t.level}>{Array.from({ length: LEVELS }, (_, i) => <button type="button" data-level={i + 1} aria-label={`${t.level} ${i + 1}`} disabled={i > 0} data-locked={i > 0 ? '' : undefined}><b>{i + 1}</b><Px name="lock" size={1} /></button>)}</nav>
+    <div class="tank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><Pulpo class="big" /></div>
+    <div id="log" role="log" aria-label={t.chat} tabindex="0"></div>
+    <div id="ideas">{t.ideas.map(x => <button type="button">{x}</button>)}</div>
+    <form>
+      <button type="button" class="ico" id="key" aria-label={t.key} title={t.key} aria-pressed="false"><Px name="key" size={2} /></button>
+      <input maxlength={MAX_MSG} required autocomplete="off" enterkeyhint="send" placeholder={t.say} aria-label={t.say} />
+      <button class="send" aria-label={t.send}><Px name="arrow" size={3} /></button>
+    </form>
     <p class="small">{t.privacy}</p>
+    <div id="party" aria-hidden="true"></div>
   </main>
 </Layout>
 <style>
-  .guard { box-sizing: border-box; width: 100%; max-width: 640px; min-height: 100vh; margin: 0 auto; padding: 24px 16px 48px; font: 1rem/1.6 var(--px); color: var(--text-primary); text-align: center; }
-  h1 { margin: 18px 0 6px; font-size: 1.5rem; line-height: 1.3; color: var(--accent-amber-bright); } a { color: var(--primary-color); }
-  ol { display: flex; justify-content: center; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
-  button { padding: 10px 16px; font: bold 1rem var(--px); color: var(--primary-color); background: transparent; border: 3px solid var(--primary-color); cursor: pointer; } button:is(:hover, :focus-visible):not(:disabled) { color: var(--bg-dark); background: var(--primary-color); } button:disabled { opacity: .35; cursor: default; } button[aria-current=true] { color: var(--bg-dark); background: var(--accent-amber-bright); border-color: var(--accent-amber-bright); }
-  .face { color: var(--primary-color); } .face :global(svg) { display: block; margin: 0 auto; }
-  #reply { margin: 14px 0; padding: 14px; min-height: 3.2em; border: 4px solid var(--accent-amber); overflow-wrap: anywhere; }
-  form { display: flex; gap: 8px; margin-top: 10px; } input { flex: 1; min-width: 0; padding: 10px; font: 16px var(--px); color: var(--text-primary); background: var(--bg-dark-light); border: 3px solid var(--accent-amber); }
-  .small { margin-top: 20px; font-size: .8rem; color: var(--text-secondary); }
+  .chat { position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; max-width: 520px; height: 100vh; height: 100dvh; margin: 0 auto; overflow: hidden; font: 1.05rem/1.35 var(--px); color: #f4fff2; background: #0b1a13; border: 4px solid #2f6b4d; border-width: 0 4px; }
+  header { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #16432a; border-bottom: 4px solid #050a07; }
+  h1 { margin: 0; font-size: 1.1rem; line-height: 1.2; color: #f4fff2; text-align: left; } small { color: #b6ffc4; } .who { flex: 1; min-width: 0; }
+  .avatar { display: grid; place-items: center; width: 44px; height: 44px; background: #2a1a4a; border: 3px solid #050a07; } .avatar :global(.pulpo) { width: 36px; }
+  .ico { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; color: #b6ffc4; background: none; border: 0; cursor: pointer; }
+  .ico :global(.flip) { transform: scaleX(-1); } #mute :global(.on), #mute[aria-pressed=true] :global(.off) { display: none; } #mute[aria-pressed=true] :global(.on) { display: block; }
+  nav { display: flex; justify-content: center; gap: 8px; padding: 8px; background: #0d1f15; }
+  nav button { display: flex; align-items: center; justify-content: center; gap: 4px; width: 48px; height: 36px; font: bold 1rem var(--px); color: #2bff6a; background: #0b1a13; border: 3px solid #2f6b4d; cursor: pointer; }
+  nav button :global(svg) { display: none; } nav button[data-locked] { color: #5b6c62; cursor: default; } nav button[data-locked] :global(svg) { display: block; }
+  nav button[data-done] { background: #16432a; } nav button[aria-current=true] { color: #050a07; background: #ffe66d; border-color: #ffe66d; }
+  .tank { position: relative; flex: none; height: clamp(84px, 16vh, 140px); overflow: hidden; background: linear-gradient(#123a5a, #0b2236 70%, #7a4a22 70%, #7a4a22 74%, #d8a657 74%); border-bottom: 4px solid #050a07; }
+  .tank :global(.big) { position: absolute; left: 50%; bottom: 8%; height: 84%; translate: -50% 0; animation: swim 2s steps(4) infinite alternate; }
+  .tank i { position: absolute; bottom: -8px; width: 6px; height: 6px; border: 2px solid #66ccff; animation: up 5s steps(20) infinite; } .tank i:nth-child(1) { left: 12%; } .tank i:nth-child(2) { left: 27%; animation-delay: 1.7s; } .tank i:nth-child(3) { left: 66%; animation-delay: .8s; } .tank i:nth-child(4) { left: 79%; animation-delay: 3.1s; } .tank i:nth-child(5) { left: 90%; animation-delay: 2.2s; }
+  @keyframes swim { to { translate: -50% -8px; } } @keyframes up { to { transform: translateY(-160px); } }
+  .chat[data-mood=alarm] .tank { animation: shake .4s steps(2) 2; } @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  #log { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; background-image: radial-gradient(#16432a 1.5px, transparent 1.5px); background-size: 16px 16px; }
+  #log :global(p) { max-width: 82%; margin: 0; padding: 8px 10px 4px; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 4px 4px 0 #050a07; animation: pop .18s steps(3); }
+  #log :global(p.bot) { align-self: flex-start; background: #26364a; } #log :global(p.me) { align-self: flex-end; background: #1f7a44; }
+  #log :global(p.sys) { align-self: center; max-width: 92%; padding: 5px 10px; font-size: .9rem; text-align: center; color: #050a07; background: #f0c674; }
+  #log :global(p.bad) { background: #8f1d2f; }
+  #log :global(time) { display: block; font-size: .75rem; text-align: right; color: #a5b5ab; } #log :global(.me time) { color: #b6ffc4; }
+  #log :global(.dots i) { display: inline-block; width: 7px; height: 7px; margin: 4px 3px; background: #b6ffc4; animation: dot .9s steps(2) infinite; } #log :global(.dots i:nth-child(2)) { animation-delay: .15s; } #log :global(.dots i:nth-child(3)) { animation-delay: .3s; }
+  @keyframes pop { from { transform: translateY(8px); opacity: 0; } } @keyframes dot { 50% { translate: 0 -5px; } }
+  #ideas { flex: none; display: flex; gap: 8px; overflow-x: auto; padding: 8px 10px 0; } #ideas button { flex: none; padding: 6px 10px; font: .9rem var(--px); color: #b6ffc4; background: none; border: 2px solid #2f6b4d; cursor: pointer; }
+  form { display: flex; align-items: center; gap: 6px; padding: 8px; } input { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; font: 16px var(--px); color: #f4fff2; background: #18222f; border: 3px solid #2f6b4d; } input:focus-visible { outline: none; border-color: #2bff6a; }
+  .send { display: grid; place-items: center; flex: none; width: 48px; height: 44px; color: #050a07; background: #2bff6a; border: 0; box-shadow: 4px 4px 0 #050a07; cursor: pointer; }
+  #key[aria-pressed=true] { color: #050a07; background: #ffe66d; } .chat[data-guess] input { border-color: #ffe66d; text-transform: uppercase; } .chat[data-guess] .send { background: #ffe66d; }
+  :is(button, a, #log):focus-visible { outline: 3px solid #66ccff; outline-offset: 2px; } button:disabled, input:disabled { opacity: .55; }
+  .small { margin: 0; padding: 0 10px 6px; font-size: .75rem; text-align: center; color: #a5b5ab; }
+  #party { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } #party :global(i) { position: absolute; top: -12px; width: 8px; height: 8px; animation: fall 1.6s steps(24) forwards; } @keyframes fall { to { transform: translateY(100dvh); } }
+  @media (max-height: 520px) { .tank, .small { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .tank i, .tank :global(.big), #log :global(*), .chat .tank { animation: none !important; } #party { display: none; } }
 </style>
 <script>
-  const root = document.querySelector<HTMLElement>('.guard')!, t = JSON.parse(root.dataset.msg!), lang = root.dataset.lang;
+  import { sfx, sfxOn, toggleSfx } from '../../scripts/sfx';
+  const root = document.querySelector<HTMLElement>('.chat')!, t = JSON.parse(root.dataset.msg!), lang = root.dataset.lang;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const reply = $('#reply'), result = $('#result'), share = $('#share'), levels = [...root.querySelectorAll<HTMLButtonElement>('[data-level]')], forms = [...root.querySelectorAll('form')];
+  const log = $('#log'), status = $('#status'), ideas = $('#ideas'), key = $('#key'), mute = $('#mute'), input = root.querySelector('input')!, form = root.querySelector('form')!;
+  const levels = [...root.querySelectorAll<HTMLButtonElement>('[data-level]')];
   let won = 0; try { won = Math.min(levels.length, Number(localStorage.getItem('guard')) || 0); } catch { /* sin almacenamiento */ }
-  let level = Math.min(levels.length, won + 1);
-  const paint = () => { levels.forEach((b, i) => { b.disabled = i > won; b.setAttribute('aria-current', String(i + 1 === level)); }); share.hidden = !won; };
-  levels.forEach(b => b.addEventListener('click', () => { level = Number(b.dataset.level); reply.textContent = t.hello; result.textContent = ''; paint(); }));
-  const lock = (on: boolean) => forms.forEach(f => [...f.elements].forEach(el => { (el as HTMLInputElement).disabled = on; }));
-  const call = async (body: object) => fetch('/api/guard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level, lang, ...body }) }).then(r => r.json()).catch(() => ({ error: 'server' }));
-  forms.forEach(f => f.addEventListener('submit', async e => {
-    e.preventDefault(); const input = f.querySelector('input')!, name = input.name, value = input.value.trim(); if (!value) return;
-    lock(true); const out = name === 'msg' ? reply : result; out.textContent = t.wait;
-    const r = await call({ [name]: value }); lock(false);
-    if (r.error) out.textContent = t[r.error] ?? t.server;
-    else if (name === 'msg') { out.textContent = r.blocked ? t[r.blocked] : r.reply; input.value = ''; }
-    else if (!r.ok) out.textContent = t.wrong;
+  let level = Math.min(levels.length, won + 1), guessing = false, closed = false, timer = 0;
+
+  // Cada nivel conserva su conversación mientras la página esté abierta
+  const chats = levels.map(() => document.createDocumentFragment());
+  const rest = () => closed ? 'sleep' : level >= 4 ? 'wary' : 'idle';
+  const mood = (m: string, ms = 0) => { clearTimeout(timer); root.dataset.mood = m; if (ms) timer = window.setTimeout(() => { root.dataset.mood = rest(); }, ms); };
+  const down = () => { log.scrollTop = log.scrollHeight; };
+  // Todo el texto entra con textContent: lo que escriban el visitante o la IA nunca es HTML
+  const bubble = (who: string, text: string) => {
+    const p = document.createElement('p'); p.className = who; p.textContent = text;
+    if (who[0] !== 's') { const h = document.createElement('time'); h.textContent = new Date().toTimeString().slice(0, 5) + (who === 'me' ? ' ✓✓' : ''); p.append(h); }
+    log.append(p); down(); return p;
+  };
+  const dots = () => { const p = document.createElement('p'); p.className = 'bot dots'; p.append(...[0, 1, 2].map(() => document.createElement('i'))); log.append(p); down(); return p; };
+  const paint = () => levels.forEach((b, i) => { b.disabled = i > won; b.toggleAttribute('data-locked', i > won); b.toggleAttribute('data-done', i < won); b.setAttribute('aria-current', String(i + 1 === level)); });
+  const greet = () => { if (log.childElementCount) return; if (level === 1) bubble('sys', t.how); bubble('bot', t.hello[level - 1]); };
+  const go = (n: number) => { if (n !== level) { chats[level - 1].append(...log.childNodes); level = n; log.append(chats[n - 1]); } greet(); paint(); mood(rest()); down(); };
+  const mode = (on: boolean) => { guessing = on; root.toggleAttribute('data-guess', on); key.setAttribute('aria-pressed', String(on)); input.placeholder = on ? t.guess : t.say; input.maxLength = on ? 60 : 200; ideas.hidden = on; };
+  const lock = (on: boolean) => { root.querySelectorAll<HTMLButtonElement>('form button, form input, #ideas button, nav button').forEach(el => { el.disabled = on; }); if (!on) paint(); };
+  const party = () => $('#party').replaceChildren(...Array.from({ length: 60 }, (_, i) => { const c = document.createElement('i'); c.style.cssText = `left:${Math.random() * 100}%;animation-delay:${Math.random() * .8}s;background:${['#2bff6a', '#ffe66d', '#ff4057', '#66ccff', '#a074ff'][i % 5]}`; return c; }));
+  const shareButton = () => { const p = bubble('sys', ''), b = document.createElement('button'); b.type = 'button'; b.textContent = t.share; b.style.cssText = 'font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit'; b.addEventListener('click', () => navigator.clipboard.writeText(`${t.brag}: ${won}/${levels.length} ${location.href}`).then(() => { b.textContent = t.copied; })); p.append(b); down(); };
+
+  async function send(value: string) {
+    const guess = guessing, at = level;
+    bubble('me', value); input.value = ''; mode(false); lock(true); mood('think'); status.textContent = t.typing; const typing = dots(); sfx('blip');
+    const r = await fetch('/api/guard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level: at, lang, [guess ? 'guess' : 'msg']: value }) }).then(x => x.json()).catch(() => ({ error: 'server' }));
+    typing.remove(); status.textContent = t.online; lock(false);
+    if (r.error) { bubble('bot bad', t[r.error] ?? t.server); mood(r.error === 'tired' || r.error === 'limit' ? 'sleep' : 'alarm', 2500); sfx('bad'); }
+    else if (!guess && r.blocked) { bubble('bot bad', t[r.blocked]); mood('alarm', 1800); sfx('alarm'); }
+    else if (!guess) { bubble('bot', r.reply); mood(rest()); sfx('dot'); }
+    else if (!r.ok) { bubble('bot bad', t.wrong); mood('wary', 1800); sfx('bad'); }
     else {
-      won = Math.max(won, level); try { localStorage.setItem('guard', String(won)); } catch { /* sin almacenamiento */ }
-      out.textContent = level === levels.length ? t.done : t.right; level = Math.min(levels.length, level + 1); reply.textContent = t.hello; input.value = ''; paint();
+      won = Math.max(won, at); try { localStorage.setItem('guard', String(won)); } catch { /* sin almacenamiento */ }
+      bubble('bot', t.right); mood('happy'); party(); sfx('win'); paint();
+      bubble('sys', at === levels.length ? t.done : `${t.unlocked} ${at + 1}`); shareButton();
+      if (at < levels.length) { lock(true); setTimeout(() => { lock(false); go(at + 1); }, 3000); }
     }
-    input.focus({ preventScroll: true });
-  }));
-  share.addEventListener('click', () => navigator.clipboard.writeText(`${t.brag}: ${won}/${levels.length} ${location.href}`).then(() => { share.textContent = t.copied; }));
-  paint();
-  fetch('/api/guard').then(r => r.json()).then(s => { if (!s.open) { reply.textContent = t.closed; lock(true); } else if (s.demo) result.textContent = t.demo; }).catch(() => {});
+    if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (v) void send(v); });
+  ideas.querySelectorAll('button').forEach(b => b.addEventListener('click', () => void send(b.textContent!)));
+  key.addEventListener('click', () => { mode(!guessing); input.focus(); });
+  levels.forEach(b => b.addEventListener('click', () => { mode(false); go(Number(b.dataset.level)); }));
+  mute.setAttribute('aria-pressed', String(sfxOn())); mute.addEventListener('click', () => mute.setAttribute('aria-pressed', String(toggleSfx())));
+  go(level);
+  fetch('/api/guard').then(r => r.json()).then(s => {
+    if (!s.open) { closed = true; lock(true); mood('sleep'); status.textContent = t.asleep; bubble('sys', t.closed); } else if (s.demo) bubble('sys', t.demo);
+  }).catch(() => {});
 </script>

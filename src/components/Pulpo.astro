@@ -1,0 +1,26 @@
+---
+// Pulpi, el guardián: pulpo en pixel art. El gesto lo decide el atributo data-mood de un elemento padre.
+import { PAL } from '../scripts/pixel/sprites';
+interface Props { class?: string }
+const paths = (rows: string[], y0 = 0) => rows.flatMap((row, y) => [...row.matchAll(/([^.])\1*/g)].map(m => ({ fill: PAL[m[1]], d: `M${m.index} ${y + y0}h${m[0].length}v1h-${m[0].length}z` })));
+const head = ['......kkkkkk......', '....kkppppppkk....', '...kppppppppppk...', '..kppwwppppppppk..', '..kpwpppppppppPk..', '.kppppppppppppPPk.', '.kppppppppppppPPk.', '.kppppppppppppPPk.', '.kppppppppppppPPk.', '..kpppppppppppPk..', '.kppPppPppPppPppk.'];
+const legs = { a: ['kppk.kpk..kpk.kppk', 'kpk..kpk..kpk..kpk', '.k....k....k....k.'], b: ['.kpk.kppk.kppk.kpk', '.kpk..kpk.kpk..kpk', '..k....k...k....k.'] };
+const EYES = '....www....www....', PUPIL = '....wkw....wkw....', SHUT = '....kkk....kkk....', CHEEK = '..rr....kk....rr..', OH = '........kk........';
+const faces: Record<string, [string[], number]> = {
+  idle: [[EYES, PUPIL, PUPIL, CHEEK], 5], wary: [[SHUT, PUPIL, '', '..rr...kkkk...rr..'], 5], think: [[PUPIL, EYES, EYES, OH], 5],
+  alarm: [[EYES, EYES, PUPIL, EYES, OH, OH], 4], happy: [['.....k......k.....', '....k.k....k.k....', '', '..rr..k....k..rr..', '.......kkkk.......'], 5], sleep: [['', '', SHUT, OH], 5],
+};
+---
+<svg class:list={['pulpo', Astro.props.class]} viewBox="0 0 18 14" shape-rendering="crispEdges" aria-hidden="true">
+  {paths(head).map(p => <path {...p} />)}
+  {Object.entries(legs).map(([k, rows]) => <g class={`leg-${k}`}>{paths(rows, 11).map(p => <path {...p} />)}</g>)}
+  {Object.entries(faces).map(([k, [rows, y]]) => <g class={`face f-${k}`}>{paths(rows, y).map(p => <path {...p} />)}</g>)}
+</svg>
+<style is:global>
+  .pulpo .face { display: none; } .pulpo .f-idle { display: inline; }
+  [data-mood=wary] .pulpo .face, [data-mood=think] .pulpo .face, [data-mood=alarm] .pulpo .face, [data-mood=happy] .pulpo .face, [data-mood=sleep] .pulpo .face { display: none; }
+  [data-mood=wary] .pulpo .f-wary, [data-mood=think] .pulpo .f-think, [data-mood=alarm] .pulpo .f-alarm, [data-mood=happy] .pulpo .f-happy, [data-mood=sleep] .pulpo .f-sleep { display: inline; }
+  .pulpo .leg-b { visibility: hidden; } .pulpo .leg-a { animation: leg 1s steps(1) infinite; } .pulpo .leg-b { animation: leg 1s steps(1) .5s infinite; }
+  @keyframes leg { 0% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { .pulpo * { animation: none !important; } }
+</style>
