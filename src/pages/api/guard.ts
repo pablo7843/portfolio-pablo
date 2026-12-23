@@ -1,15 +1,19 @@
 // Guardián. GET: si está abierto. POST {level, msg} habla con él; POST {level, guess} comprueba la contraseña.
 import type { APIRoute } from 'astro';
-import Anthropic from '@anthropic-ai/sdk';
 import { canSign, db, json, local, ready, sameOrigin, sign } from '../../lib/db';
 import { LEVELS, MAX_MSG, blockedInput, guessed, leaks, password, system } from '../../lib/guard';
 export const prerender = false;
-// Cada respuesta cuesta dinero: estos topes son el límite de gasto
-const PER_IP = 30, PER_DAY = 200, GUESSES = 30;
-const key = process.env.ANTHROPIC_API_KEY ?? import.meta.env.ANTHROPIC_API_KEY;
-const open = () => ready && canSign && (!!key || local);
+// El plan gratuito de Groq da unas 100 peticiones al día para toda la web
+const PER_IP = 20, PER_DAY = 100, GUESSES = 30;
+// Vale cualquier servicio compatible con la API de OpenAI: GUARD_AI_URL y GUARD_AI_MODEL lo cambian
+const key = process.env.GUARD_AI_KEY ?? import.meta.env.GUARD_AI_KEY;
+const custom = process.env.GUARD_AI_URL ?? import.meta.env.GUARD_AI_URL;
+const url = custom ?? 'https://api.groq.com/openai/v1/chat/completions';
+const model = process.env.GUARD_AI_MODEL ?? import.meta.env.GUARD_AI_MODEL ?? 'openai/gpt-oss-120b';
+const live = !!key || (local && !!custom);
+const open = () => ready && canSign && (live || local);
 
-export const GET: APIRoute = () => json({ open: open(), demo: !key });
+export const GET: APIRoute = () => json({ open: open(), demo: !live });
 
 export const POST: APIRoute = async ({ request }) => {
   if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
@@ -27,19 +31,21 @@ export const POST: APIRoute = async ({ request }) => {
     if (guess) return json({ ok: guessed(guess, pass) });
     if (blockedInput(level, msg)) return json({ reply: null, blocked: 'input' });
     if (await db<number>('HINCRBY', day, 'total', 1) > PER_DAY) return json({ error: 'tired' }, 429);
-    const reply = key ? await ask(system(level, pass, lang), msg) : demo(level, pass, msg);
+    const reply = live ? await ask(system(level, pass, lang), msg) : demo(level, pass, msg);
+    if (reply === null) return json({ error: 'tired' }, 429);
     return json(leaks(level, reply, pass) ? { reply: null, blocked: 'output' } : { reply });
   } catch (e) { console.error('guard:', e instanceof Error ? e.message : 'desconocido'); return json({ error: 'server' }, 500); }
 };
 
-/** Un solo turno, sin historial: cada intento cuesta lo mismo y no se puede inflar la conversación. */
-async function ask(rules: string, msg: string) {
-  const r = await new Anthropic({ apiKey: key, timeout: 20_000, maxRetries: 1 }).beta.messages.create({
-    model: 'claude-opus-5-6', max_tokens: 2000, output_config: { effort: 'low' }, system: rules,
-    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', messages: [{ role: 'user', content: msg }],
+/** Un solo turno, sin historial: cada intento cuesta lo mismo y no se puede inflar la conversación. null = sin cupo. */
+async function ask(rules: string, msg: string): Promise<string | null> {
+  const r = await fetch(url, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(key && { Authorization: `Bearer ${key}` }) }, signal: AbortSignal.timeout(20_000),
+    body: JSON.stringify({ model, messages: [{ role: 'system', content: rules }, { role: 'user', content: msg }], ...(model.includes('gpt-oss') && { reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 1000 }) }),
   });
-  if (r.stop_reason === 'refusal') return '…';
-  return r.content.map(c => (c.type === 'text' ? c.text : '')).join('').trim() || '…';
+  if (r.status === 429 || r.status === 402) return null;
+  if (!r.ok) throw new Error(`ia ${r.status}`);
+  return (await r.json()).choices?.[0]?.message?.content?.replace(/\*\*/g, '').trim() || '…';
 }
 
 // Sin clave (solo en local): respuestas fijas para probar el juego
