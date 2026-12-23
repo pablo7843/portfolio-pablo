@@ -4,7 +4,7 @@ import { Resend } from 'resend';
 import { canSign, db, hash, json, local, ready, sameOrigin, sign, signed } from '../../lib/db';
 import { INKS, SIZE, valid } from '../../lib/tag';
 export const prerender = false;
-const SHOWN = 60, WAITING = 100;
+const SHOWN = 60, WAITING = 100, DAILY = 20;
 
 export const GET: APIRoute = async () => {
   if (!ready || !canSign) return json({ open: false, tags: [] });
@@ -23,6 +23,8 @@ export const POST: APIRoute = async ({ request, site }) => {
     const ip = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local';
     if (await db<number>('HLEN', 'wall:new') >= WAITING) return json({ error: 'full' }, 503);
     if (!await db('SET', `wall:ip:${sign(ip)}`, 1, 'EX', 600, 'NX')) return json({ error: 'slow' }, 429);
+    // Tope diario entre todos: cada dibujo manda un email y el cupo de Resend es el mismo que usa el formulario
+    if (await db<number>('HINCRBY', 'wall:day', new Date().toISOString().slice(0, 10), 1) > DAILY) return json({ error: 'full' }, 503);
     const id = Date.now().toString(36) + crypto.randomUUID().slice(0, 8); await db('HSET', 'wall:new', id, d);
     await notify(id, d, site).catch(e => console.error('muro, email:', e instanceof Error ? e.message : 'desconocido')); // si el email falla, el dibujo sigue en espera
     return json({ ok: true });

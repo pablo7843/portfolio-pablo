@@ -70,7 +70,7 @@ function validateInput(value: string | undefined | null, minLength: number, maxL
 // domain, so compare the Origin against the forwarded Host header instead.
 function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');
-  if (!origin) return true; // non-browser / same-origin fetches may omit it
+  if (!origin) return false; // los navegadores siempre lo mandan en un POST
   const host =
     request.headers.get('x-forwarded-host') ||
     request.headers.get('host') ||

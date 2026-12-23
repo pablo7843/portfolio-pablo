@@ -1,5 +1,5 @@
 // Base de datos mínima: Redis de Upstash por HTTP, sin librerías. En local, sin claves, todo se queda en memoria.
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 const env = (k: string): string | undefined => process.env[k] ?? import.meta.env?.[k];
 const url = env('KV_REST_API_URL') ?? env('UPSTASH_REDIS_REST_URL'), token = env('KV_REST_API_TOKEN') ?? env('UPSTASH_REDIS_REST_TOKEN');
 export const local = !env('VERCEL');
@@ -24,7 +24,7 @@ export async function db<T = unknown>(cmd: string, ...args: (string | number)[])
 export async function hash(key: string): Promise<[string, string][]> { const f = await db<string[]>('HGETALL', key); return f.flatMap((k, i) => i % 2 ? [] : [[k, f[i + 1]] as [string, string]]); }
 
 // Firma de los enlaces de aprobación. ponytail: reutiliza la clave de Resend; si se cambia, caducan los enlaces pendientes
-const secret = env('RESEND_API_KEY') ?? (local ? 'solo-en-local' : undefined);
+const secret = env('RESEND_API_KEY') ?? (local ? randomBytes(32).toString('hex') : undefined);
 export const canSign = !!secret;
 export const sign = (s: string) => { if (!secret) throw new Error('sin clave para firmar'); return createHmac('sha256', secret).update(s).digest('hex').slice(0, 40); };
 export const signed = (s: string, k: unknown) => { const a = Buffer.from(sign(s)), b = Buffer.from(String(k)); return a.length === b.length && timingSafeEqual(a, b); };
