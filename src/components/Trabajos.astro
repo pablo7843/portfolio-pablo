@@ -1,5 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import Stage from './Stage.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -8,7 +9,7 @@ const rawTitle = t('projects.section.title');
 const cleanTitle = rawTitle.replace(/\s+/g, '');
 const titleParts = cleanTitle.split('_');
 
-const D = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons';
+const D = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons';
 
 const techData: Record<string, { icon: string; color: string }> = {
   'kotlin':   { icon: `${D}/kotlin/kotlin-original.svg`,     color: '#7F52FF' },
@@ -30,12 +31,10 @@ const censor = (s: string) => s.split('').map(c => /\s/.test(c) ? c : '█').joi
 const cls  = lang === 'es' ? 'CLASIFICADO'    : 'CLASSIFIED';
 const dcls = lang === 'es' ? 'DESCLASIFICADO' : 'DECLASSIFIED';
 const req  = lang === 'es' ? 'SOLICITAR_ACCESO' : 'REQUEST_ACCESS';
-const dec  = lang === 'es' ? 'DESCLASIFICANDO...' : 'DECRYPTING...';
 
 interface Trabajo {
   title: string;
   description: string;
-  image: string;
   technologies: string[];
   details: string;
   github: string;
@@ -47,7 +46,6 @@ const trabajos: Trabajo[] = [
   {
     title: 'Star Wars Nexus',
     description: t('projects.starwarsnexus.desc'),
-    image: '/starwars-nexus.svg',
     technologies: ['Kotlin', 'Android'],
     details: t('projects.starwarsnexus.details'),
     github: 'https://github.com/pablo7843/StarWarsNexus',
@@ -56,7 +54,6 @@ const trabajos: Trabajo[] = [
   {
     title: 'QR-Shield',
     description: t('projects.qrshield.desc'),
-    image: '/qr-shield.svg',
     technologies: ['Flutter', 'Supabase'],
     details: t('projects.qrshield.details'),
     github: 'https://github.com/pablo7843/qr_shield',
@@ -65,7 +62,6 @@ const trabajos: Trabajo[] = [
   {
     title: 'SecDash',
     description: t('projects.secdash.desc'),
-    image: '/secdash.svg',
     technologies: ['NodeJS', 'Docker'],
     details: t('projects.secdash.details'),
     github: 'https://github.com/pablo7843/secdash',
@@ -74,7 +70,6 @@ const trabajos: Trabajo[] = [
   {
     title: 'Code Security Reviewer',
     description: t('projects.codereviewer.desc'),
-    image: '/code-reviewer.svg',
     technologies: ['Python', 'React'],
     details: t('projects.codereviewer.details'),
     github: '#',
@@ -84,7 +79,6 @@ const trabajos: Trabajo[] = [
   {
     title: 'Bot Discord',
     description: t('projects.botdiscord.desc'),
-    image: '/bot-discord.svg',
     technologies: ['Python', 'Supabase'],
     details: t('projects.botdiscord.details'),
     github: 'https://github.com/pablo7843/discord-bot',
@@ -93,7 +87,6 @@ const trabajos: Trabajo[] = [
   {
     title: 'Shrtn.io',
     description: t('projects.shrtnio.desc'),
-    image: '/shrtn-io.svg',
     technologies: ['Python', 'FastAPI'],
     details: t('projects.shrtnio.details'),
     github: 'https://github.com/pablo7843/shrtn.io',
@@ -102,7 +95,7 @@ const trabajos: Trabajo[] = [
 ];
 ---
 
-<div class="trabajos-wrapper-outer">
+<div class="trabajos-wrapper-outer" id="projects">
   <span class="kicker">{t('projects.kicker')}</span>
   <h2 class="glitch-text">{
     titleParts.map((part, index) => (
@@ -110,9 +103,14 @@ const trabajos: Trabajo[] = [
     ))
   }</h2>
 
+  <div class="trabajos-stage">
+    <Stage scene="floppies" ratio="340/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
+      labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-0${i + 1}`, data: { accent: p.accent, card: i } }))} />
+  </div>
+
   <div class="trabajos-container">
     {trabajos.map((trabajo, index) => (
-      <div class="flip-card" style={`--accent: ${trabajo.accent}`}>
+      <div class="flip-card" data-stage-item={`floppies:p${index}`} style={`--neon: ${trabajo.accent}`}>
         <div class="flip-card-inner" id={`card-inner-${index}`}>
 
           <!-- FRONT -->
@@ -126,7 +124,7 @@ const trabajos: Trabajo[] = [
                   {lang === 'es' ? 'En desarrollo' : 'In development'}
                 </span>
               )}
-              <img src={trabajo.image} alt={trabajo.title} class="imagen-trabajo" />
+              <Stage scene="cover" ratio="132/74" data={{ n: index }} alt={trabajo.title} class="cover" />
             </div>
 
             <div class="card-body">
@@ -137,9 +135,9 @@ const trabajos: Trabajo[] = [
                 {trabajo.technologies.map(tech => {
                   const td = getTech(tech);
                   return (
-                    <span class="tech-badge" style={`border-color: ${td.color}; background: ${td.color}18`}>
+                    <span class="tech-badge" style={`--neon: ${td.color}; border-color: var(--accent); background: ${td.color}18`}>
                       {td.icon && <img src={td.icon} alt={tech} class="tech-icon" />}
-                      <span class="tech-name" style={`color: ${td.color}`}>{tech}</span>
+                      <span class="tech-name" style="color: var(--accent)">{tech}</span>
                     </span>
                   );
                 })}
@@ -147,7 +145,7 @@ const trabajos: Trabajo[] = [
 
               <button
                 class="flip-btn"
-                onclick={`document.getElementById('card-inner-${index}').classList.add('is-flipped')`}
+                data-flip={index}
               >
                 {t('projects.btn.details')} ▶
               </button>
@@ -166,18 +164,17 @@ const trabajos: Trabajo[] = [
             <div class="scroll-area">
               <!-- Classified stamp -->
               <div class="cls-stamp" id={`stamp-${index}`}>
-                <span>⬛ {cls} ⬛</span>
+                <span>■ {cls} ■</span>
                 <span class="access-denied">{lang === 'es' ? 'NIVEL_ACCESO: DENEGADO' : 'ACCESS_LEVEL: DENIED'}</span>
               </div>
               <!-- Declassified stamp (hidden initially) -->
               <div class="dcls-stamp hidden" id={`dcls-stamp-${index}`}>
-                <span>✅ {dcls}</span>
+                <span>✓ {dcls}</span>
               </div>
 
-              <p class="details-text"
+              <p class="details-text censored"
                  id={`details-${index}`}
-                 data-real={trabajo.details}
-                 data-dec={dec}>{censor(trabajo.details)}</p>
+                 data-real={trabajo.details}>{censor(trabajo.details)}</p>
             </div>
 
             <div class="back-actions">
@@ -186,7 +183,8 @@ const trabajos: Trabajo[] = [
                 class="action-link access-btn"
                 id={`access-btn-${index}`}
                 data-index={index}
-              >🔓 {req}</button>
+                data-open={dcls}
+              >&gt; {req}</button>
 
               <!-- Github link (hidden until declassified) -->
               {trabajo.inDevelopment ? (
@@ -203,18 +201,10 @@ const trabajos: Trabajo[] = [
 
               <button
                 class="back-btn"
-                onclick={`document.getElementById('card-inner-${index}').classList.remove('is-flipped')`}
+                data-flip={index}
               >◀ {t('projects.btn.back')}</button>
             </div>
 
-            <!-- Declassified overlay (full-card, shown after decode) -->
-            <div class="declass-overlay hidden" id={`declass-${index}`}>
-              <svg class="declass-check" viewBox="0 0 52 52" aria-hidden="true">
-                <circle class="declass-check-circle" cx="26" cy="26" r="24" />
-                <path class="declass-check-mark" d="M14 27 l8 8 l16 -18" />
-              </svg>
-              <span class="declass-label">{dcls}</span>
-            </div>
           </div>
 
         </div>
@@ -224,12 +214,13 @@ const trabajos: Trabajo[] = [
 </div>
 
 <style>
+  .trabajos-stage { margin: 0 0 34px; }
   .trabajos-wrapper-outer {
     position: relative;
     max-width: 1200px;
     margin: 80px auto;
     padding: 0 20px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
   }
 
   /* ── Title ── */
@@ -267,7 +258,6 @@ const trabajos: Trabajo[] = [
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
-    perspective: 2000px;
   }
 
   /* ── Flip card shell ── */
@@ -280,19 +270,17 @@ const trabajos: Trabajo[] = [
     position: relative;
     width: 100%;
     height: 100%;
-    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-style: preserve-3d;
   }
 
-  .is-flipped { transform: rotateY(180deg); }
+  /* La vuelta se da con un barrido de píxeles (scripts/pixel/unseal.ts); aquí solo se cambia de cara */
+  .flip-card-back, .is-flipped .flip-card-front { visibility: hidden; }
+  .is-flipped .flip-card-back { visibility: visible; }
 
   .flip-card-front,
   .flip-card-back {
     position: absolute;
     width: 100%;
     height: 100%;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
     border-radius: 0;
     border: 1px solid color-mix(in srgb, var(--accent-amber) 22%, transparent);
     display: flex;
@@ -336,7 +324,7 @@ const trabajos: Trabajo[] = [
 
   /* ── Front: image header ── */
   .image-header {
-    height: 190px;
+    overflow: hidden;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -355,14 +343,8 @@ const trabajos: Trabajo[] = [
     pointer-events: none;
   }
 
-  .imagen-trabajo {
-    width: 85%;
-    height: 85%;
-    object-fit: contain;
-    position: relative;
-    z-index: 1;
-    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
-  }
+  .image-header :global(.cover) { position: relative; width: 100%; z-index: 2; background: #07110c; }
+  .dev-badge { z-index: 3; }
 
   /* ── In-development badge ── */
   .dev-badge {
@@ -461,13 +443,12 @@ const trabajos: Trabajo[] = [
 
   .flip-btn:hover {
     background: var(--accent);
-    color: #000;
+    color: var(--bg-dark);
   }
 
   /* ── Back face ── */
   .flip-card-back {
     background: var(--bg-dark-light, #0c0c1a);
-    transform: rotateY(180deg);
   }
 
   .flip-card-back .accent-bar {
@@ -546,7 +527,7 @@ const trabajos: Trabajo[] = [
 
   .action-link.github:hover {
     background: var(--accent);
-    color: #000;
+    color: var(--bg-dark);
   }
 
   .action-link.disabled {
@@ -658,6 +639,7 @@ const trabajos: Trabajo[] = [
     transition: background 0.2s, color 0.2s, border-color 0.2s;
     letter-spacing: 0.5px;
   }
+  @media (max-width: 420px) { .back-actions :is(.access-btn, .action-link) { flex: 1 1 auto; padding: 10px 8px; letter-spacing: 0; white-space: nowrap; } }
 
   .access-btn:hover:not(:disabled) {
     background: rgba(255, 40, 40, 0.12);
@@ -669,157 +651,29 @@ const trabajos: Trabajo[] = [
     cursor: wait;
   }
 
-  /* ── Declassified full-card overlay ── */
-  .declass-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.4rem;
-    background: var(--bg-dark-light, #0c0c1a);
-    opacity: 1;
-    transition: opacity 0.55s ease;
-  }
-
-  .declass-overlay.fade-out { opacity: 0; }
-
-  .declass-check {
-    width: 48%;
-    max-width: 170px;
-    height: auto;
-    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--primary-color) 60%, transparent));
-  }
-
-  .declass-check-circle {
-    fill: none;
-    stroke: var(--primary-color);
-    stroke-width: 3;
-    stroke-dasharray: 151;
-    stroke-dashoffset: 151;
-  }
-
-  .declass-check-mark {
-    fill: none;
-    stroke: var(--primary-color);
-    stroke-width: 4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 40;
-    stroke-dashoffset: 40;
-  }
-
-  .declass-overlay.animate-in .declass-check-circle {
-    animation: declassCircle 0.5s ease forwards;
-  }
-
-  .declass-overlay.animate-in .declass-check-mark {
-    animation: declassCheck 0.4s 0.45s ease forwards;
-  }
-
-  .declass-overlay.animate-in .declass-label {
-    animation: declassLabel 0.4s 0.75s ease both;
-  }
-
-  @keyframes declassCircle { to { stroke-dashoffset: 0; } }
-  @keyframes declassCheck  { to { stroke-dashoffset: 0; } }
-  @keyframes declassLabel {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  .declass-label {
-    font-size: 1.5rem;
-    font-weight: bold;
-    letter-spacing: 4px;
-    color: var(--primary-color);
-    text-shadow: 0 0 14px var(--primary-color);
-    opacity: 0;
-  }
-
-  /* Reveal app text after overlay clears */
-  .details-text.reveal-in {
-    animation: detailsReveal 0.5s ease both;
-  }
-
-  @keyframes detailsReveal {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .declass-overlay,
-    .declass-check-circle,
-    .declass-check-mark,
-    .declass-label,
-    .details-text.reveal-in { animation: none !important; transition: none !important; }
-  }
-
   .hidden { display: none !important; }
 </style>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.access-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const idx   = btn.dataset.index!;
-      const p     = document.getElementById(`details-${idx}`) as HTMLElement;
-      const stamp = document.getElementById(`stamp-${idx}`);
-      const dStamp= document.getElementById(`dcls-stamp-${idx}`);
-      const gh    = document.getElementById(`github-${idx}`);
-      const dec   = p.dataset.dec ?? 'DECRYPTING...';
+  import { pf } from '../scripts/probe';
+  import { unseal, wipe } from '../scripts/pixel/unseal';
 
-      if (!p || p.dataset.done === '1') return;
+  // Pulsar un disquete (o su etiqueta) da la vuelta a su ficha
+  const inner = (i: string) => document.getElementById(`card-inner-${i}`)!, accent = (el: Element) => getComputedStyle(el).getPropertyValue('--neon').trim();
+  const flip = (c: HTMLElement, to: boolean) => { if (c.classList.contains('is-flipped') !== to) wipe(c, () => c.classList.toggle('is-flipped', to), accent(c)); };
+  document.querySelectorAll<HTMLElement>('.trabajos-stage [data-card]').forEach(l =>
+    l.addEventListener('click', () => document.querySelectorAll<HTMLElement>('.flip-card-inner').forEach(c => flip(c, c === inner(l.dataset.card!)))));
+  document.querySelectorAll<HTMLElement>('[data-flip]').forEach(b => b.addEventListener('click', () => { const c = inner(b.dataset.flip!); flip(c, !c.classList.contains('is-flipped')); }));
 
-      const real    = p.dataset.real!;
-      const current = real.split('').map(c => /\s/.test(c) ? c : '█');
-
-      btn.textContent = `⏳ ${dec}`;
-      btn.disabled    = true;
-      p.classList.add('censored');
-
-      let i = 0;
-      function step() {
-        // Reveal 5 chars per tick — ~2s for 500 chars
-        for (let k = 0; k < 5 && i < current.length; k++, i++) {
-          current[i] = real[i]!;
-        }
-        p.textContent = current.join('');
-
-        if (i < current.length) {
-          setTimeout(step, 20);
-        } else {
-          p.textContent = real;
-          p.dataset.done = '1';
-          p.classList.remove('censored');
-          btn.classList.add('hidden');
-
-          const overlay = document.getElementById(`declass-${idx}`);
-          if (overlay) {
-            // Show full-card overlay + giant green check
-            overlay.classList.remove('hidden');
-            void overlay.offsetWidth; // reflow so animation runs
-            overlay.classList.add('animate-in');
-
-            setTimeout(() => {
-              overlay.classList.add('fade-out');
-              setTimeout(() => {
-                overlay.classList.add('hidden');
-                stamp?.classList.add('hidden');
-                dStamp?.classList.remove('hidden');
-                gh?.classList.remove('hidden');
-                p.classList.add('reveal-in'); // animate app text in
-              }, 550); // matches overlay fade transition
-            }, 1500); // hold giant check ~1.5s
-          } else {
-            stamp?.classList.add('hidden');
-            dStamp?.classList.remove('hidden');
-            gh?.classList.remove('hidden');
-          }
-        }
-      }
-      step();
-    });
-  });
+  document.querySelectorAll<HTMLButtonElement>('.access-btn').forEach(btn => btn.addEventListener('click', async () => {
+    const idx = btn.dataset.index!, $ = (id: string) => document.getElementById(`${id}-${idx}`)!, p = $('details'), en = document.documentElement.lang === 'en';
+    btn.disabled = true;
+    // El contenido se cambia una sola vez, con la ficha tapada
+    await unseal(inner(idx), () => {
+      p.textContent = p.dataset.real!; p.classList.remove('censored');
+      btn.classList.add('hidden'); $('stamp').classList.add('hidden'); $('dcls-stamp').classList.remove('hidden'); $('github').classList.remove('hidden');
+    }, accent(btn), { secret: en ? 'TOP SECRET' : 'ALTO SECRETO', open: btn.dataset.open! });
+    $('github').focus({ preventScroll: true });
+    pf('declassified', { index: Number(idx) });
+  }));
 </script>

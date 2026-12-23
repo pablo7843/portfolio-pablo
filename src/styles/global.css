@@ -40,3 +40,37 @@ body {
   color: var(--text-primary);
   transition: color 0.3s ease, background-color 0.3s ease;
 }
+
+/* ══ Pixel art ═══════════════════════════════════════════════════════════
+   size-adjust iguala el ancho de las fuentes al de Courier: los tamaños que ya había siguen valiendo. */
+@font-face { font-family: 'Px'; src: url('@fontsource/vt323/files/vt323-latin-400-normal.woff2') format('woff2'); size-adjust: 142%; ascent-override: 72%; descent-override: 20%; font-display: swap; }
+@font-face { font-family: 'PxHead'; src: url('../assets/fonts/pcsec-head.woff2') format('woff2'); size-adjust: 60%; ascent-override: 92%; descent-override: 22%; font-display: swap; }
+:root { --px: 'Px', 'Courier New', monospace; --px-head: 'PxHead', 'Px', 'Courier New', monospace; --u: 4px; --shade: #0b4a22;
+  --notch: polygon(0 var(--u), var(--u) var(--u), var(--u) 0, calc(100% - var(--u)) 0, calc(100% - var(--u)) var(--u), 100% var(--u), 100% calc(100% - var(--u)), calc(100% - var(--u)) calc(100% - var(--u)), calc(100% - var(--u)) 100%, var(--u) 100%, var(--u) calc(100% - var(--u)), 0 calc(100% - var(--u))); }
+html.light-mode { --shade: #bcd0bd; }
+html { font-synthesis: none; -webkit-font-smoothing: none; scrollbar-color: #1f7a44 #050a07; }
+html.light-mode { scrollbar-color: #1f7a44 #e4ecd9; }
+html, body, button, input, textarea, select { font-family: var(--px); }
+/* Nada de curvas, brillos difusos ni sombras suaves: todo a escalones */
+*, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
+h1, h2, h3, .brand, .dsr-idnum { font-family: var(--px-head) !important; font-weight: 400 !important; line-height: 1.35 !important; }
+h1, h2 { text-shadow: var(--u) var(--u) 0 var(--shade) !important; }
+.pixicon, .pixphoto { image-rendering: pixelated; }
+/* Marco: borde grueso con las cuatro esquinas comidas */
+.dossier, #terminal-wrapper, .t-modal-panel, .tech-card, .learning-section, .flip-card-front, .flip-card-back, .stat-box, .tl-card, .panel, .cert-panel, .cred-card, .cert-modal-panel, .terminal-form-container, .stage-frame { border: var(--u) solid var(--frame, #1f7a44) !important; clip-path: var(--notch); }
+.dossier { --frame: var(--accent-amber); }
+.tech-card, .flip-card-front, .flip-card-back, .tl-card, .cred-card { --frame: color-mix(in srgb, var(--accent) 55%, var(--bg-dark)); }
+.stage-on, .stage-on .flip-card-front, .stage-on .flip-card-back, .stage-on .tl-card { --frame: var(--accent); }
+/* Botones de consola: se hunden al pulsar */
+.hero-btn, .dsr-btn, .dsr-sq, .flip-btn, .action-link, .back-btn, .cred-btn, .cf-submit-btn, .t-chips button, .panel button { border-width: 3px !important; border-style: solid !important; transition: none !important; }
+:is(.hero-btn, .dsr-btn, .dsr-sq, .flip-btn, .action-link, .back-btn, .cred-btn, .cf-submit-btn, .t-chips button, .panel button):active { transform: translateY(3px) !important; }
+@media (hover: hover) {
+  * { cursor: url('/cursor.svg') 11 11, crosshair !important; }
+  a, button, [role='button'], label, input, select, textarea, .pickable, .lamp-wrap, .rope-canvas, a *, button * { cursor: url('/cursor-on.svg') 11 11, pointer !important; }
+}
+
+/* Color propio de cada ficha: neón en oscuro, el mismo tono en tinta en claro (el neón no se lee sobre fondo claro) */
+html { color-scheme: dark; }
+html.light-mode { color-scheme: light; }
+[style*="--neon"] { --accent: var(--neon); }
+html.light-mode [style*="--neon"] { --accent: color-mix(in srgb, var(--neon) 52%, #0b1a12); }

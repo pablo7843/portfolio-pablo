@@ -1,4 +1,5 @@
 ---
+import Stage from './Stage.astro';
 // src/components/ContactForm.astro
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
@@ -27,6 +28,8 @@ const titleParts = cleanTitle.split('_');
       </h2>
       <p class="section-subtitle">{t('contact.section.subtitle')}</p>
     </div>
+
+    <Stage scene="phishing" ratio="300/104" alt={t('phish.alt')} class="stage-frame phish" />
 
     <div class="terminal-form-container">
       <div class="terminal-topbar">
@@ -117,12 +120,13 @@ const titleParts = cleanTitle.split('_');
 </section>
 
 <style>
+  .contact-wrapper :global(.phish) { margin-bottom: 26px; }
   .contact-section {
     position: relative;
     max-width: 1200px;
     margin: 80px auto;
     padding: 0 20px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
   }
   .contact-header { text-align: center; margin-bottom: 40px; }
   .section-label {
@@ -192,8 +196,10 @@ const titleParts = cleanTitle.split('_');
   .red    { background-color: #ff5f56; }
   .yellow { background-color: #ffbd2e; }
   .green  { background-color: #27c93f; }
-  .terminal-title { font-size: 0.78rem; color: var(--primary-color); opacity: 0.65; }
+  .terminal-title { font-size: 0.78rem; color: var(--primary-color); opacity: 0.65; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .terminal-dots, .dot { flex: none; }
   .dim { opacity: 0.25; margin-left: auto; }
+  @media (max-width: 420px) { .dim { display: none; } }
 
   .cf-feedback {
     margin: 16px 20px 0;
@@ -201,7 +207,7 @@ const titleParts = cleanTitle.split('_');
     border-radius: 0;
     font-size: 0.85rem;
     border: 1px solid;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
   }
   .cf-success { background: rgba(0,255,0,0.05); border-color: rgba(0,255,0,0.3); color: var(--primary-color); }
   .cf-error   { background: rgba(255,68,68,0.06); border-color: rgba(255,68,68,0.3); color: #ff4444; }
@@ -231,7 +237,7 @@ const titleParts = cleanTitle.split('_');
     color: var(--primary-color);
     font-size: 0.88rem;
     padding: 9px 12px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
     outline: none;
     width: 100%;
     box-sizing: border-box;
@@ -260,7 +266,7 @@ const titleParts = cleanTitle.split('_');
     border: 1px solid var(--primary-color);
     color: var(--primary-color);
     padding: 10px 22px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
     font-size: 0.88rem;
     font-weight: bold;
     cursor: pointer;
@@ -437,6 +443,7 @@ const titleParts = cleanTitle.split('_');
           charCount.textContent = '0 / 2000';
           form.querySelectorAll('.is-valid').forEach(function (el) { el.classList.remove('is-valid'); });
           successMsg.hidden = false;
+          window.dispatchEvent(new CustomEvent('pf', { detail: { type: 'happy' } })); // el encapuchado sonríe
           successMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else {
           errorText.textContent = data.error || data.message || msgDefault;

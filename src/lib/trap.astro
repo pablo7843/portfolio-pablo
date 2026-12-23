@@ -1,0 +1,34 @@
+---
+// Honeypot: la página que ve quien entra por una ruta trampa. Cuenta la visita, sin guardar IP ni nada personal.
+export const prerender = false;
+import Layout from '../layouts/Layout.astro';
+import Stage from '../components/Stage.astro';
+import { ui } from '../i18n/ui';
+import { db, hash } from './db';
+import { TRAPS } from './traps';
+const lang = /^\s*es|^\s*ca|^\s*gl|^\s*eu/i.test(Astro.request.headers.get('accept-language') ?? '') ? 'es' : 'en', t = (k: string) => (ui[lang] as Record<string, string>)[k];
+const path = Astro.url.pathname.replace(/\/$/, ''), known = TRAPS.includes(path) ? path : '/admin';
+let rows: [string, number][] = [];
+try { await db('HINCRBY', 'trap', known, 1); rows = (await hash('trap')).map(([k, v]): [string, number] => [k, Number(v)]).sort((a, b) => b[1] - a[1]); } catch { /* sin base de datos: la trampa funciona igual, sin contador */ }
+const total = rows.reduce((n, [, v]) => n + v, 0);
+Astro.response.headers.set('X-Robots-Tag', 'noindex'); Astro.response.headers.set('Cache-Control', 'no-store');
+---
+<Layout title="Honeypot · PC//SEC" lang={lang}>
+  <!-- nivel 4/5: MIEL -->
+  <main class="trap">
+    <Stage scene="honey" ratio="200/92" class="stage-frame" alt={t('trap.alt')} />
+    <h1>{t('trap.title')}</h1>
+    <p>{t('trap.text').replace('{path}', known)}</p>
+    {total > 0 && <><p class="n"><b>{total}</b> {t('trap.count')}</p><ol>{rows.slice(0, 6).map(([k, v]) => <li class:list={{ me: k === known }}><code>{k}</code><i style={`width:${Math.max(4, v / rows[0][1] * 100)}%`}></i><span>{v}</span></li>)}</ol></>}
+    <p class="flag">{t('trap.flag')} <code>FLAG{'{MIEL}'}</code></p>
+    <p class="small">{t('trap.privacy')}</p>
+    <a href={`/${lang}/#audit`}>{t('trap.back')}</a>
+  </main>
+</Layout>
+<style>
+  .trap { box-sizing: border-box; width: 100%; max-width: 640px; min-height: 100vh; margin: 0 auto; padding: 32px 16px; font: 1rem/1.6 var(--px); color: var(--text-primary); text-align: center; }
+  h1 { margin: 24px 0 8px; font-size: 1.5rem; line-height: 1.3; color: var(--accent-amber-bright); } p { margin: 8px 0; } code { font: inherit; color: var(--primary-color); overflow-wrap: anywhere; }
+  .n b { font-size: 1.8rem; color: var(--accent-amber-bright); } ol { margin: 12px 0; padding: 0; list-style: none; } li { display: grid; grid-template-columns: 9.5em 1fr auto; gap: 10px; align-items: center; text-align: left; } li i { height: 12px; background: var(--accent-amber); } li.me i { background: var(--primary-color); }
+  .flag { margin-top: 20px; padding: 10px; border: 3px dashed var(--accent-amber); } .small { font-size: .85rem; color: var(--text-secondary); }
+  a { display: inline-block; margin-top: 14px; padding: 10px 16px; color: var(--primary-color); border: 3px solid var(--primary-color); text-decoration: none; } a:is(:hover, :focus-visible) { color: var(--bg-dark); background: var(--primary-color); }
+</style>

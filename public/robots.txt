@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /caja-fuerte.txt
+Disallow: /admin
+
+# robots.txt no protege nada, solo lo pide por favor. / robots.txt protects nothing, it just asks nicely.

@@ -1,0 +1,8 @@
+---
+// Icono pixel art en SVG, a partir de los mismos sprites que usan las escenas.
+import { svgPaths } from '../scripts/pixel/sprites';
+interface Props { name: string; size?: number; class?: string; [k: string]: any }
+const { name, size = 2, class: cls, ...rest } = Astro.props;
+const s = svgPaths(name);
+---
+<svg class={cls} viewBox={`0 0 ${s.w} ${s.h}`} width={s.w * size} height={s.h * size} shape-rendering="crispEdges" aria-hidden="true" {...rest}>{s.paths.map(p => <path fill={p.fill} d={p.d} />)}</svg>

@@ -1,0 +1,103 @@
+---
+import Stage from './Stage.astro';
+import SectionHead from './SectionHead.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const rows = ['tz', 'lang', 'agent', 'screen', 'gpu', 'cores', 'proto', 'edge'];
+const bars = ['dns', 'tcp', 'tls', 'ttfb', 'down'];
+---
+<section id="trace" class="trace">
+  <SectionHead kicker={t('trace.kicker')} title={t('trace.title')} sub={t('trace.sub')} />
+  <div class="grid">
+    <div class="map"><Stage scene="map" ratio="292/132" class="stage-frame" alt={t('trace.alt')} hint={t('trace.hint')}
+      labels={[{ id: 'you', text: t('trace.n.you') }, { id: 'edge', text: t('trace.n.edge') }, { id: 'me', text: t('trace.n.me') }]} /></div>
+    <div class="panel" id="trace-panel" data-local={t('trace.local')} data-na={t('trace.na')}>
+      <div class="bar"><b>{t('trace.panel')}</b><button type="button" id="retrace">{t('trace.again')}</button></div>
+      <dl>{rows.map(r => <div><dt>{t(`trace.r.${r}` as any)}</dt><dd data-r={r}>…</dd></div>)}</dl>
+      <h3>{t('trace.timing')} <b data-r="total">…</b></h3>
+      <ul>{bars.map(b => <li><span>{t(`trace.b.${b}` as any)}</span><i><u data-bar={b}></u></i><b data-r={b}>…</b></li>)}</ul>
+      <p>{t('trace.note')}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trace { max-width: 1200px; margin: 80px auto; padding: 0 20px; font-family: var(--px); }
+  .grid { display: grid; gap: 24px; }
+  .panel dl { columns: 2; column-gap: 34px; }
+  .panel dl > div { break-inside: avoid; }
+  @media (max-width: 760px) { .panel dl { columns: 1; } }
+  .panel { padding: 20px 22px; background: var(--bg-dark-light); border: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent); border-left: 3px solid var(--primary-color); min-width: 0; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--accent-amber); font-size: .8rem; letter-spacing: 1px; }
+  button { padding: 7px 10px; font: bold .74rem var(--px); color: var(--primary-color); background: none; border: 1px solid var(--primary-color); transition: background .2s, color .2s; }
+  button:hover, button:focus-visible { background: var(--primary-color); color: var(--bg-dark); }
+  dl { margin: 0; }
+  dl div { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 6px 0; font-size: .82rem; border-bottom: 1px solid color-mix(in srgb, var(--accent-amber) 14%, transparent); }
+  dt { color: var(--accent-amber); } dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+  h3 { display: flex; justify-content: space-between; margin: 18px 0 8px; font-size: .8rem; letter-spacing: 1px; color: var(--accent-amber); }
+  h3 b { color: var(--primary-color); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 112px 1fr 64px; gap: 12px; align-items: center; padding: 4px 0; font-size: .78rem; color: var(--text-secondary); }
+  li b { text-align: right; color: var(--text-primary); }
+  li i { height: 8px; background: color-mix(in srgb, var(--primary-color) 10%, transparent); }
+  u { display: block; height: 100%; width: 0; background: var(--primary-color); box-shadow: 0 0 8px var(--primary-color); transition: width .9s ease, margin-left .9s ease; }
+  .panel p { margin: 14px 0 0; font-size: .74rem; line-height: 1.5; color: var(--text-secondary); }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .globe { height: 92vw; max-height: 520px; } .panel { padding: 16px; } dl div, li { grid-template-columns: 92px 1fr; } li { grid-template-columns: 92px 1fr 56px; } }
+</style>
+
+<script>
+  import { probe, pf } from '../scripts/probe';
+  // Nodos de borde de Vercel: código de región → [ciudad, lat, lon]
+  const EDGE: Record<string, [string, number, number]> = {
+    arn1: ['Estocolmo', 59.3, 18], bom1: ['Bombay', 19, 72.8], cdg1: ['París', 48.9, 2.4], cle1: ['Cleveland', 41.5, -81.7], cpt1: ['Ciudad del Cabo', -33.9, 18.4], dub1: ['Dublín', 53.3, -6.3], dxb1: ['Dubái', 25.2, 55.3],
+    fra1: ['Fráncfort', 50.1, 8.7], gru1: ['São Paulo', -23.5, -46.6], hkg1: ['Hong Kong', 22.3, 114.2], hnd1: ['Tokio', 35.7, 139.7], iad1: ['Washington D. C.', 38.9, -77], icn1: ['Seúl', 37.6, 127], kix1: ['Osaka', 34.7, 135.5],
+    lhr1: ['Londres', 51.5, -0.1], pdx1: ['Portland', 45.5, -122.7], sfo1: ['San Francisco', 37.8, -122.4], sin1: ['Singapur', 1.35, 103.8], syd1: ['Sídney', -33.9, 151.2], yul1: ['Montreal', 45.5, -73.6],
+  };
+  const EN: Record<string, string> = { arn1: 'Stockholm', bom1: 'Mumbai', cdg1: 'Paris', cpt1: 'Cape Town', dub1: 'Dublin', dxb1: 'Dubai', fra1: 'Frankfurt', hnd1: 'Tokyo', icn1: 'Seoul', lhr1: 'London', sin1: 'Singapore', syd1: 'Sydney' };
+  // Posición aproximada por zona horaria: no se usa ni la IP ni la geolocalización.
+  const TZ: Record<string, [number, number]> = {
+    'Europe/Madrid': [40.4, -3.7], 'Atlantic/Canary': [28.1, -15.4], 'Europe/London': [51.5, 0], 'Europe/Paris': [48.9, 2.4], 'Europe/Berlin': [52.5, 13.4], 'Europe/Rome': [41.9, 12.5], 'Europe/Lisbon': [38.7, -9.1], 'Europe/Amsterdam': [52.4, 4.9],
+    'America/New_York': [40.7, -74], 'America/Chicago': [41.9, -87.6], 'America/Los_Angeles': [34, -118.2], 'America/Mexico_City': [19.4, -99.1], 'America/Bogota': [4.7, -74.1], 'America/Lima': [-12, -77], 'America/Santiago': [-33.4, -70.7], 'America/Argentina/Buenos_Aires': [-34.6, -58.4], 'America/Sao_Paulo': [-23.5, -46.6],
+    'Asia/Tokyo': [35.7, 139.7], 'Asia/Kolkata': [22, 78], 'Asia/Shanghai': [31.2, 121.5], 'Australia/Sydney': [-33.9, 151.2],
+  };
+  const panel = document.getElementById('trace-panel')!;
+  const set = (k: string, v: string) => { const e = panel.querySelector(`[data-r="${k}"]`); if (e) e.textContent = v; };
+  const na = panel.dataset.na!;
+
+  async function run() {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const you = TZ[zone] ?? [30, -new Date(new Date().getFullYear(), 0, 1).getTimezoneOffset() / 4];
+    const ua = navigator.userAgent;
+    const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '?';
+    const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '?';
+    set('tz', zone); set('lang', navigator.languages.slice(0, 3).join(', ')); set('agent', `${br} · ${os}`);
+    set('screen', `${screen.width}×${screen.height} @${+devicePixelRatio.toFixed(2)}x`);
+    set('cores', navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : na);
+    const gl = document.createElement('canvas').getContext('webgl');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    set('gpu', gl ? String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).replace(/^ANGLE \([^,]+, |Direct3D.*$|\(0x.*$/g, '').trim() || na : na);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+
+    const n = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+    set('proto', `${location.protocol.replace(':', '').toUpperCase()} · ${n.nextHopProtocol || na}`);
+    const tls = n.secureConnectionStart > 0 ? n.connectEnd - n.secureConnectionStart : 0;
+    const time: Record<string, number> = { dns: n.domainLookupEnd - n.domainLookupStart, tcp: n.connectEnd - n.connectStart - tls, tls, ttfb: n.responseStart - n.requestStart, down: n.responseEnd - n.responseStart };
+    const total = Object.values(time).reduce((a, b) => a + b, 0) || 1;
+    set('total', `${Math.round(total)} ms`);
+    let off = 0;
+    panel.querySelectorAll<HTMLElement>('[data-bar]').forEach(b => {
+      const v = time[b.dataset.bar!]; set(b.dataset.bar!, `${Math.round(v)} ms`);
+      b.style.width = '0'; const m = off; off += v;
+      setTimeout(() => { b.style.marginLeft = `${(m / total) * 100}%`; b.style.width = `${Math.max(1.5, (v / total) * 98)}%`; }, 80);
+    });
+
+    const code = (await probe())?.get('x-vercel-id')?.split(':')[0] ?? '';
+    const edge = EDGE[code];
+    set('edge', edge ? `${code} · ${(document.documentElement.lang === 'en' && EN[code]) || edge[0]}` : code || panel.dataset.local!);
+    pf('trace', { you, edge: edge ? [edge[1], edge[2]] : EDGE.cdg1.slice(1) });
+  }
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { rootMargin: '200px' });
+  io.observe(panel);
+  document.getElementById('retrace')!.addEventListener('click', () => { run(); pf('retrace'); });
+</script>

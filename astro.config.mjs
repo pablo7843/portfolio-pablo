@@ -2,12 +2,16 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import vercel from '@astrojs/vercel';
+import { TRAPS } from './src/lib/traps.ts';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://pcliment.is-a.dev',
   adapter: vercel({
     webAnalytics: { enabled: true }
   }),
+  // Honeypot: una misma página para todas las rutas trampa
+  integrations: [{ name: 'honeypot', hooks: { 'astro:config:setup': ({ injectRoute }) => TRAPS.forEach(pattern => injectRoute({ pattern, entrypoint: './src/lib/trap.astro', prerender: false })) } }],
   vite: {
     plugins: [tailwindcss()]
   }

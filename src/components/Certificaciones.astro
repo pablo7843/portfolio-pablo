@@ -1,4 +1,5 @@
 ---
+import Stage from './Stage.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 interface Props {
@@ -56,6 +57,8 @@ const certs: Cert[] = [
     <p class="section-subtitle">{t('cert.subtitle')}</p>
   </div>
 
+  <Stage scene="press" ratio="300/80" alt={t('press.alt')} class="stage-frame press" />
+
   <div class="cert-panel" data-cert-panel>
     <div class="terminal-topbar">
       <div class="terminal-dots">
@@ -81,7 +84,7 @@ const certs: Cert[] = [
     <!-- ── Credential cards ── -->
     <div class="cert-grid">
       {certs.map(c => (
-        <article class="cred-card" style={`--accent: ${c.accent}`}>
+        <article class="cred-card" style={`--neon: ${c.accent}`}>
           <div class="cred-top">
             <span class="cred-seal">
               <span class="seal-ring"><span class="seal-check">✓</span></span>
@@ -158,12 +161,13 @@ const certs: Cert[] = [
 </div>
 
 <style>
+  .cert-section :global(.press) { margin-bottom: 26px; }
   .cert-section {
     position: relative;
     max-width: 1000px;
     margin: 80px auto;
     padding: 0 20px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
   }
 
   /* ── Header ── */
@@ -231,8 +235,10 @@ const certs: Cert[] = [
   .red    { background-color: #ff5f56; }
   .yellow { background-color: #ffbd2e; }
   .green  { background-color: #27c93f; }
-  .terminal-title { font-size: 0.78rem; color: var(--primary-color); opacity: 0.65; }
+  .terminal-title { font-size: 0.78rem; color: var(--primary-color); opacity: 0.65; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .terminal-dots, .dot { flex: none; }
   .dim { opacity: 0.25; margin-left: auto; }
+  @media (max-width: 420px) { .dim { display: none; } }
 
   /* ── Verification log ── */
   .verify-log {
@@ -441,7 +447,7 @@ const certs: Cert[] = [
     margin-top: 2px;
   }
   .cred-btn {
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
     font-size: 0.78rem;
     font-weight: bold;
     padding: 8px 16px;
@@ -526,14 +532,14 @@ const certs: Cert[] = [
     flex-shrink: 0;
     border-bottom: 1px solid rgba(0,255,0,0.2);
     padding-bottom: 8px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
   }
   .cert-modal-name { color: var(--primary-color); font-size: 0.85rem; text-shadow: 0 0 8px rgba(0,255,0,0.4); }
   .cert-modal-close {
     background: transparent;
     border: 1px solid var(--primary-color);
     color: var(--primary-color);
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
     font-size: 0.78rem;
     padding: 6px 14px;
     cursor: pointer;
@@ -549,7 +555,7 @@ const certs: Cert[] = [
     border: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent);
   }
   .cert-modal-img { width: 100%; height: auto; display: block; }
-  .cert-modal-hint { font-family: 'Courier New', monospace; font-size: 0.72rem; color: var(--text-secondary); opacity: 0.7; text-align: center; flex-shrink: 0; }
+  .cert-modal-hint { font-family: var(--px); font-size: 0.72rem; color: var(--text-secondary); opacity: 0.7; text-align: center; flex-shrink: 0; }
 
   /* ── Light mode panel accents (match ContactForm cyan/blue) ── */
   html.light-mode .cert-panel { background-color: #f0f0f0; border-color: rgba(0,102,204,0.3); }

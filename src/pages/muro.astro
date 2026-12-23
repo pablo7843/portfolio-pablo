@@ -1,0 +1,32 @@
+---
+// Página privada para aprobar un grafiti. Solo se abre con el enlace firmado que llega por email.
+export const prerender = false;
+import Layout from '../layouts/Layout.astro';
+import { canSign, db, ready, signed } from '../lib/db';
+import { INKS, SIZE } from '../lib/tag';
+const id = Astro.url.searchParams.get('id') ?? '', k = Astro.url.searchParams.get('k') ?? '', ok = ready && canSign && signed(id, k);
+let d: string | null = null, live = false;
+if (ok) try { d = await db<string | null>('HGET', 'wall:new', id); if (!d) { d = await db<string | null>('HGET', 'wall', id); live = !!d; } } catch { /* sin base de datos */ }
+if (!ok) Astro.response.status = 403;
+Astro.response.headers.set('X-Robots-Tag', 'noindex'); Astro.response.headers.set('Cache-Control', 'no-store'); Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+---
+<Layout title="Muro · PC//SEC" lang="es">
+  <main class="mod" data-id={id} data-k={k}>
+    {!ok ? <h1>Enlace no válido</h1> : !d ? <h1>Este grafiti ya no está</h1> : <>
+      <h1>{live ? 'Grafiti publicado' : 'Grafiti por aprobar'}</h1>
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} shape-rendering="crispEdges" role="img" aria-label="Grafiti">{[...d].map((c, i) => c !== '0' && <rect x={i % SIZE} y={Math.floor(i / SIZE)} width="1" height="1" fill={INKS[+c]} />)}</svg>
+      <div>{!live && <button data-ok="1">Aprobar</button>}<button data-ok="">{live ? 'Quitar del muro' : 'Borrar'}</button></div><p role="status"></p></>}
+  </main>
+</Layout>
+<style>
+  .mod { box-sizing: border-box; width: 100%; max-width: 420px; margin: 0 auto; padding: 40px 16px; text-align: center; font: 1rem/1.6 var(--px); color: var(--text-primary); } h1 { font-size: 1.3rem; } svg { width: 100%; background: #5a2f25; border: 4px solid var(--accent-amber); box-sizing: border-box; }
+  div { display: flex; gap: 12px; justify-content: center; margin-top: 16px; } button { padding: 12px 18px; font: bold 1rem var(--px); color: #050a07; background: #2bff6a; border: 0; } button[data-ok=''] { background: #ff7685; }
+</style>
+<script>
+  const m = document.querySelector<HTMLElement>('.mod')!, btns = [...m.querySelectorAll<HTMLButtonElement>('button')], out = m.querySelector('p');
+  btns.forEach(b => b.addEventListener('click', async () => {
+    btns.forEach(x => { x.disabled = true; }); const ok = !!b.dataset.ok;
+    const r = await fetch('/api/wall', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.dataset.id, k: m.dataset.k, ok }) }).catch(() => null);
+    out!.textContent = r?.ok ? (ok ? 'Publicado. Ya está en el muro.' : 'Borrado.') : 'No ha funcionado. Inténtalo otra vez.'; if (!r?.ok) btns.forEach(x => { x.disabled = false; });
+  }));
+</script>

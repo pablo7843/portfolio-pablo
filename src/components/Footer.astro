@@ -1,14 +1,15 @@
 ---
+import Stage from './Stage.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const currentYear = new Date().getFullYear();
-const myEmail = "pclimentsanfelix@gmail.com";
 ---
 
 <footer class="system-footer">
+  <Stage scene="city" ratio="330/96" />
   <div class="footer-top-divider"></div>
   
   <div class="footer-content">
@@ -37,16 +38,9 @@ const myEmail = "pclimentsanfelix@gmail.com";
           <span class="cmd">></span> LINKEDIN
         </a>
         
-        <button 
-          id="copy-email" 
-          class="social-link copy-trigger" 
-          data-email={myEmail}
-          data-original-text={t('footer.social.email')}
-          data-copied-text={t('footer.social.copied')}
-        >
-          <span class="cmd">></span> 
-          <span class="link-text">{t('footer.social.email')}</span>
-        </button>
+        <a href={`/${lang}/#contact`} class="social-link">
+          <span class="cmd">></span> {t('footer.social.form')}
+        </a>
       </div>
     </div>
   </div>
@@ -61,38 +55,12 @@ const myEmail = "pclimentsanfelix@gmail.com";
   </div>
 </footer>
 
-<script>
-  const copyBtn = document.getElementById('copy-email');
-  const linkText = copyBtn?.querySelector('.link-text');
-
-  copyBtn?.addEventListener('click', () => {
-    const email = copyBtn.getAttribute('data-email') || '';
-    const copiedText = copyBtn.getAttribute('data-copied-text') || '';
-    const originalText = copyBtn.getAttribute('data-original-text') || '';
-
-    // Lógica para copiar al portapapeles
-    navigator.clipboard.writeText(email).then(() => {
-      if (linkText) {
-        // Feedback Visual: Cambio de texto y clase
-        linkText.textContent = copiedText;
-        copyBtn.classList.add('copied-success');
-
-        // Restaurar estado original después de 2 segundos
-        setTimeout(() => {
-          linkText.textContent = originalText;
-          copyBtn.classList.remove('copied-success');
-        }, 2000);
-      }
-    });
-  });
-</script>
-
 <style>
   .system-footer {
-    margin-top: 100px;
+    margin-top: 70px;
     background-color: var(--bg-dark);
     color: var(--text-secondary);
-    font-family: 'Courier New', monospace;
+    font-family: var(--px);
     position: relative;
     border-top: 1px solid rgba(0, 255, 0, 0.1);
     padding-bottom: 20px;
@@ -150,7 +118,7 @@ const myEmail = "pclimentsanfelix@gmail.com";
   .status-label { color: var(--accent-amber); }
   .copy { font-size: 0.7rem; opacity: 0.5; margin-top: 5px; }
 
-  /* Links y Botón de Copiar */
+  /* Links */
   .social-grid {
     display: flex;
     flex-direction: column;
@@ -167,27 +135,6 @@ const myEmail = "pclimentsanfelix@gmail.com";
 
   .social-link:hover { color: var(--primary-color); transform: translateX(-5px); }
   .cmd { color: var(--accent-amber); font-weight: bold; }
-
-  /* Reset de estilos para el botón de copiar */
-  .copy-trigger {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    font-family: inherit;
-    text-align: right;
-  }
-
-  /* Estilo cuando el email se copia con éxito */
-  .copied-success .link-text {
-    color: var(--primary-color);
-    text-shadow: 0 0 10px var(--primary-color);
-    font-weight: bold;
-  }
-
-  .copied-success .cmd {
-    animation: blink 0.5s infinite;
-  }
 
   /* Barra inferior */
   .footer-bottom-bar {
@@ -236,6 +183,5 @@ const myEmail = "pclimentsanfelix@gmail.com";
   @media (max-width: 768px) {
     .footer-content { grid-template-columns: 1fr; text-align: center; }
     .social-grid { align-items: center; }
-    .copy-trigger { text-align: center; }
   }
 </style>

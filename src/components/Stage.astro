@@ -1,0 +1,40 @@
+---
+// Escenario pixel art: un <canvas> y etiquetas HTML reales (enlaces o botones) sobre los objetos.
+interface Label { id: string; text: string; href?: string; data?: Record<string, string | number> }
+interface Props { scene: string; labels?: Label[]; ratio: string; hint?: string; alt?: string; data?: Record<string, string | number>; focusable?: boolean; class?: string }
+const { scene, labels = [], ratio, hint, alt, data = {}, focusable, class: cls } = Astro.props;
+const attrs = (d: Record<string, string | number> = {}) => Object.fromEntries(Object.entries(d).map(([k, v]) => [`data-${k}`, v]));
+---
+<div class:list={['stage-box', cls]}>
+  <div class="stage" data-scene={scene} style={`aspect-ratio:${ratio}`} {...attrs(data)}>
+    <canvas role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : 'true'} tabindex={focusable ? 0 : undefined}></canvas>
+    {labels.map(l => l.href
+      ? <a class="stage-label" href={l.href} data-anchor={l.id} {...attrs(l.data)}>{l.text}</a>
+      : <button type="button" class="stage-label" data-anchor={l.id} {...attrs(l.data)}>{l.text}</button>)}
+  </div>
+  {hint && <p class="stage-hint" aria-hidden="true">{hint}</p>}
+</div>
+
+<style is:global>
+  .stage { position: relative; width: 100%; overflow: hidden; }
+  .stage.ready { aspect-ratio: auto !important; }
+  .stage canvas { position: absolute; left: 0; top: 0; max-width: none; image-rendering: pixelated; }
+  .stage canvas:focus-visible { outline: 4px solid var(--accent-amber-bright); outline-offset: -4px; }
+  .stage-label {
+    position: absolute; left: 0; top: 0; white-space: nowrap; text-decoration: none; opacity: 0;
+    font: .74rem/1 var(--px); padding: 4px 7px 3px; color: #b6ffc4; background: #050a07; border: 2px solid #1f7a44;
+  }
+  .stage.ready .stage-label { opacity: 1; }
+  .stage-label.hot, .stage-label.on, .stage-label:hover, .stage-label:focus-visible { color: #050a07; background: #ffe66d; border-color: #050a07; outline: none; z-index: 2; }
+  .stage-frame .stage-hint { margin: 9px 6px 8px; }
+  /* En el rack y el archivador el rótulo ya va pintado: la etiqueta solo aparece con el teclado */
+  .stage.ready:is([data-scene=rack], [data-scene=cabinet]) .stage-label:not(:focus-visible) { opacity: 0; }
+  .stage-hint { margin: 10px 0 0; text-align: center; font: .78rem var(--px); color: var(--text-secondary); }
+  @media (pointer: coarse) { .stage-label::after { content: ''; position: absolute; inset: -9px -4px; } } /* más sitio para el dedo */
+  @media (max-width: 700px) { .stage-label { font-size: .62rem; padding: 3px 4px 2px; } }
+</style>
+
+<script>
+  import { mount } from '../scripts/pixel/engine';
+  document.querySelectorAll<HTMLElement>('.stage').forEach(mount);
+</script>

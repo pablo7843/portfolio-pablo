@@ -1,0 +1,25 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const ids = ['top', 'about', 'terminal', 'stack', 'projects', 'experience', 'trace', 'audit', 'arcade', 'wall', 'certs', 'contact'];
+---
+<nav class="rail" aria-label={lang === 'es' ? 'Secciones' : 'Sections'}>
+  {ids.map(id => <a href={`#${id}`}><span>{t(`den.${id}` as any)}</span><i></i></a>)}
+</nav>
+<style>
+  .rail { position: fixed !important; right: 5px; top: 50%; translate: 0 -50%; z-index: 900 !important; display: flex; flex-direction: column; font: bold .7rem var(--px); }
+  a { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 7px 4px; text-decoration: none; color: var(--primary-color); }
+  span { padding: 3px 7px; background: var(--bg-dark); border: 1px solid color-mix(in srgb, var(--primary-color) 40%, transparent); opacity: 0; translate: 6px 0; transition: opacity .2s, translate .2s; pointer-events: none; }
+  i { width: 12px; height: 12px; border: 3px solid var(--accent-amber); }
+  a:hover span, a:focus-visible span { opacity: 1; translate: 0; }
+  a.on i { background: var(--primary-color); border-color: var(--primary-color); }
+  @media (max-width: 1000px) { .rail { display: none; } }
+</style>
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.hash === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach(l => { const s = document.querySelector(l.hash); if (s) io.observe(s); });
+</script>
