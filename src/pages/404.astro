@@ -4,12 +4,12 @@ import Layout from '../layouts/Layout.astro';
 import '../styles/terminal.css';
 
 const { pathname } = Astro.url;
-const currentLang = pathname.startsWith('/en') ? 'en' : 'es';
+const currentLang = pathname.startsWith('/es') ? 'es' : 'en';
 
 const title = "404 · PC//SEC";
 ---
 
-<Layout title={title}>
+<Layout title={title} lang={currentLang}>
     <div class="page-wrapper">
         <main class="terminal-window">
             <div class="window-header">

@@ -29,7 +29,7 @@ export async function getStaticPaths() {
 
 // 2. Obtenemos el idioma actual de la URL
 const { lang } = Astro.params;
-const currentLang = (lang as keyof typeof ui) || 'es';
+const currentLang = (lang as keyof typeof ui) || 'en';
 const t = useTranslations(currentLang);
 ---
 
