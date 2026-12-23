@@ -48,5 +48,6 @@ async function notify(id: string, d: string, site?: URL) {
   const link = new URL(`/muro?id=${id}&k=${sign(id)}`, site).href, key = process.env.RESEND_API_KEY ?? import.meta.env.RESEND_API_KEY;
   if (!key) { if (local) console.log(`[muro] ${new URL(link).pathname}${new URL(link).search}`); return; }
   const rows = Array.from({ length: SIZE }, (_, y) => `<tr>${[...d.slice(y * SIZE, (y + 1) * SIZE)].map(c => `<td width="8" height="8" style="background:${INKS[+c] || '#5a2f25'}"></td>`).join('')}</tr>`).join('');
-  await new Resend(key).emails.send({ from: 'onboarding@resend.dev', to: process.env.CONTACT_EMAIL ?? import.meta.env.CONTACT_EMAIL, subject: '[PORTFOLIO] Nuevo grafiti por aprobar', html: `<p>Alguien ha pintado en tu muro. No se ve en la web hasta que lo apruebes.</p><table cellspacing="0" cellpadding="0">${rows}</table><p><a href="${link}">Aprobar o borrar</a></p>` });
+  const { error } = await new Resend(key).emails.send({ from: 'onboarding@resend.dev', to: process.env.CONTACT_EMAIL ?? import.meta.env.CONTACT_EMAIL, subject: '[PORTFOLIO] Nuevo grafiti por aprobar', html: `<p>Alguien ha pintado en tu muro. No se ve en la web hasta que lo apruebes.</p><table cellspacing="0" cellpadding="0">${rows}</table><p><a href="${link}">Aprobar o borrar</a></p>` });
+  if (error) throw new Error(error.name); // Resend no lanza el fallo: lo devuelve
 }
