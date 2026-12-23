@@ -7,6 +7,8 @@ import { TRAPS } from './src/lib/traps.ts';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://pcliment.is-a.dev',
+  // Como en Astro 5: el modo nuevo ('jsx') se come espacios entre elementos
+  compressHTML: true,
   adapter: vercel({
     webAnalytics: { enabled: true }
   }),
