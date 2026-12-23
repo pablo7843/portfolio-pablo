@@ -54,5 +54,5 @@ const t = useTranslations(getLangFromUrl(Astro.url)), names = t('wall.inks').spl
     out.textContent = r?.ok ? msg.ok : msg[r?.error] ?? msg.server; send.disabled = false; if (r?.ok) { save(); d = d.map(() => '0'); draw(); pf('spray'); sfx('win'); } else sfx('bad');
   });
   draw();
-  new IntersectionObserver(async ([e], o) => { if (!e.isIntersecting) return; o.disconnect(); const r = await fetch('/api/wall').then(x => x.ok ? x.json() : null).catch(() => null); if (r?.tags?.length) pf('tags', { tags: r.tags }); }, { rootMargin: '400px' }).observe(sec);
+  new IntersectionObserver(async ([e], o) => { if (!e.isIntersecting) return; o.disconnect(); const r = await fetch('/api/wall').then(x => x.ok ? x.json() : null).catch(() => null); if (r?.tags?.length) pf('tags', { tags: r.tags }); if (r?.open === false) { out.textContent = msg.closed; send.disabled = true; } }, { rootMargin: '400px' }).observe(sec);
 </script>

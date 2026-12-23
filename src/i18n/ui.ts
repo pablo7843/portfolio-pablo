@@ -21,8 +21,9 @@ export const ui = {
     'terminal.projects.starwars': `[Star-Wars-Nexus.txt]\n────────────────────────────────\nApp Android de producción · Jetpack Compose · Clean Architecture + MVVM\n82 personajes · 60 planetas · 6 films · 36 naves\nPaginación offline-first (Room + Paging 3)\nComparador de personajes · Grafo en Canvas\nChatbot Force Oracle con Gemini AI\nHilt DI + WorkManager sync\nTech: Kotlin · Jetpack Compose · Gemini AI · Room`,
     'terminal.projects.secdash': `[SecDash.txt]\n────────────────────────────────\nThreat intelligence full-stack · Proxy hacia VirusTotal (70+ motores) y AbuseIPDB\nAnálisis de IPs, dominios, URLs y hashes en tiempo real\nEscaneo masivo de hasta 10 IPs simultáneas\nPuntuación de riesgo 0-100 · Historial últimos 50 análisis\nExportación JSON · Shortcuts · Rate limiting · Caché\nTech: Node.js · Express · Docker · VirusTotal API`,
     'terminal.projects.codereviewer': `[Code-Security-Reviewer.txt]\n────────────────────────────────\nAnálisis de seguridad de código con IA\nDetecta OWASP · SQLi · XSS y otros patrones de riesgo\nBackend Python · Anthropic Claude API\nFrontend React interactivo\nEstado: EN DESARROLLO\nTech: Python · React · Anthropic Claude API`,
-    'terminal.projects.botdiscord': `[Bot-Discord.txt]\n────────────────────────────────\nBot de Discord para gestión de eventos y calendario\nSlash commands modernos · Parsing de fechas en lenguaje natural\nAlmacenamiento en Supabase (PostgreSQL)\nZona horaria Europe/Madrid · Keep-alive con Flask\nTech: Python · Discord.py · Supabase · Docker`,
+    'terminal.projects.botdiscord': `[Bot-Discord.txt]\n────────────────────────────────\nBot de Discord con tu agenda de recordatorios\nFechas en español · Repeticiones · Aviso por mensaje directo\nBotones para completar o posponer desde el aviso\nSupabase (PostgreSQL) con RLS · Reintenta los avisos fallidos\nTech: Python · Discord.py · Supabase · Docker · GitHub Actions`,
     'terminal.projects.shrtnio': `[Shrtn.io.txt]\n────────────────────────────────\nAcortador de URLs full-stack con autenticación JWT\nGráficos de tráfico en tiempo real\nEstadísticas de clics por visita · Códigos personalizados\nbcrypt + SHA-256 pre-hash · Rate limiting · Security headers\nTech: FastAPI · Python · SQLite · Vanilla JS · Tailwind`,
+    'terminal.projects.oficina': `[Oficina-Viva.txt]\n────────────────────────────────\nOficina isométrica en pixel art para el escritorio\nReacciona a tests y commits · Se duerme si paras\nMuestra los diffs · Commit y push desde la ventana\nDecoración según la época del año · Ocho logros\nTech: Rust · Tauri · Canvas 2D`,
     'nav.code': 'Ver Código',
     'nav.demo': 'Ver Demo',
     'social.title': 'Conecta conmigo',
@@ -82,12 +83,15 @@ export const ui = {
     'projects.codereviewer.desc': 'Revisor de código con IA',
     'projects.codereviewer.details': 'Herramienta de análisis de seguridad de código impulsada por inteligencia artificial. Detecta vulnerabilidades OWASP, inyecciones SQL, XSS y otros patrones de riesgo en el código fuente. Backend en Python con integración de Anthropic Claude API y frontend en React para una revisión interactiva del código. — En desarrollo.',
     // Proyectos - Bot Discord
-    'projects.botdiscord.desc': 'Bot de eventos para Discord',
-    'projects.botdiscord.details': 'Bot de Discord para gestión de eventos y calendario en servidores. Permite crear, listar y eliminar eventos mediante slash commands modernos, con parsing de fechas en lenguaje natural (ej: "mañana a las 3pm"). Almacenamiento persistente en Supabase (PostgreSQL), soporte de zona horaria Europe/Madrid y keep-alive mediante Flask para despliegue gratuito. Contenerizado con Docker y docker-compose.',
+    'projects.botdiscord.desc': 'Bot de recordatorios para Discord',
+    'projects.botdiscord.details': 'Agenda personal dentro de Discord. Creas recordatorios con fechas en español (ej: "el viernes a las 3pm"), sueltos o repetidos, y el bot te avisa por mensaje directo con botones para completarlos o posponerlos. Cada aviso se reserva en la base de datos antes de enviarse: no se duplica, y si Discord falla se reintenta. Respuestas privadas, Supabase (PostgreSQL) con RLS, Docker y pruebas automáticas en GitHub Actions.',
 
     // Proyectos - Shrtn.io
     'projects.shrtnio.desc': 'Acortador de URLs full-stack',
     'projects.shrtnio.details': 'Acortador de URLs full-stack con sistema de usuarios, autenticación JWT y gráficos de tráfico en tiempo real. Cada usuario gestiona su propio espacio privado de links con estadísticas de clics detalladas por visita. Incluye códigos personalizados, página de perfil, soporte bilingüe ES/EN y sistema de seguridad con bcrypt + pre-hash SHA-256, rate limiting y security headers. Backend en FastAPI (Python) con SQLite y frontend en Vanilla JS con Tailwind CSS.',
+    // Proyectos - Oficina viva
+    'projects.oficinaviva.desc': 'Oficina en pixel art que reacciona a tu código',
+    'projects.oficinaviva.details': 'Aplicación de escritorio con una oficina isométrica en pixel art cuyo personaje reacciona a lo que programas: celebra los tests en verde, se desespera si fallan y se duerme cuando paras. También enseña los cambios de tus proyectos y permite hacer commit y subirlos a GitHub desde la propia ventana. Hecha con Rust y Tauri, y dibujada en Canvas 2D sin librerías.',
 
     'projects.label.comingSoon': 'Próximamente...',
     // ── Sobre mí ──
@@ -233,7 +237,7 @@ export const ui = {
     'den.game': 'jugar',
     'stage.rack.alt': 'Rack de servidores en pixel art: cada servidor es una categoría de conocimientos y sale al leer su ficha.',
     'stage.rack.hint': '// pulsa un servidor para sacarlo',
-    'stage.floppies.alt': 'Seis disquetes en pixel art sobre una mesa, uno por proyecto, precintados como clasificados.',
+    'stage.floppies.alt': 'Siete disquetes en pixel art sobre una mesa, uno por proyecto, precintados como clasificados.',
     'stage.floppies.hint': '// pulsa una prueba para abrir su ficha · desclasifícala para quitar el precinto',
     'stage.cabinet.alt': 'Archivador en pixel art: cada cajón es una etapa y guarda un recuerdo.',
     'stage.cabinet.hint': '// pulsa un cajón para abrirlo',
@@ -378,8 +382,9 @@ export const ui = {
     'terminal.projects.starwars': `[Star-Wars-Nexus.txt]\n────────────────────────────────\nProduction Android app · Jetpack Compose · Clean Architecture + MVVM\n82 characters · 60 planets · 6 films · 36 starships\nOffline-first pagination (Room + Paging 3)\nCharacter comparator · Canvas relationship graph\nForce Oracle AI chatbot powered by Gemini\nHilt DI + WorkManager background sync\nTech: Kotlin · Jetpack Compose · Gemini AI · Room`,
     'terminal.projects.secdash': `[SecDash.txt]\n────────────────────────────────\nFull-stack threat intelligence · Secure proxy to VirusTotal (70+ engines) and AbuseIPDB\nReal-time analysis of IPs, domains, URLs and file hashes\nBulk scan up to 10 IPs simultaneously\nCombined 0-100 risk score · Last 50 analyses history\nJSON export · Keyboard shortcuts · Rate limiting · Caching\nTech: Node.js · Express · Docker · VirusTotal API`,
     'terminal.projects.codereviewer': `[Code-Security-Reviewer.txt]\n────────────────────────────────\nAI-powered code security analysis\nDetects OWASP · SQLi · XSS and other risk patterns\nPython backend · Anthropic Claude API integration\nInteractive React frontend\nStatus: IN DEVELOPMENT\nTech: Python · React · Anthropic Claude API`,
-    'terminal.projects.botdiscord': `[Bot-Discord.txt]\n────────────────────────────────\nDiscord bot for event and calendar management\nModern slash commands · Natural language date parsing\nPersistent storage in Supabase (PostgreSQL)\nEurope/Madrid timezone · Flask keep-alive\nTech: Python · Discord.py · Supabase · Docker`,
+    'terminal.projects.botdiscord': `[Bot-Discord.txt]\n────────────────────────────────\nDiscord bot that keeps your reminders\nNatural dates in Spanish · Recurring reminders · Direct messages\nButtons to complete or snooze from the reminder itself\nSupabase (PostgreSQL) with RLS · Retries failed deliveries\nTech: Python · Discord.py · Supabase · Docker · GitHub Actions`,
     'terminal.projects.shrtnio': `[Shrtn.io.txt]\n────────────────────────────────\nFull-stack URL shortener with JWT authentication\nReal-time traffic charts\nPer-visit click stats · Custom short codes\nbcrypt + SHA-256 pre-hash · Rate limiting · Security headers\nTech: FastAPI · Python · SQLite · Vanilla JS · Tailwind`,
+    'terminal.projects.oficina': `[Oficina-Viva.txt]\n────────────────────────────────\nIsometric pixel-art office for your desktop\nReacts to tests and commits · Sleeps when you stop\nShows your diffs · Commit and push from the window\nSeasonal decorations · Eight achievements\nTech: Rust · Tauri · Canvas 2D`,
     'nav.code': 'View Code',
     'nav.demo': 'Live Demo',
     'social.title': 'Connect with me',
@@ -439,12 +444,15 @@ export const ui = {
     'projects.codereviewer.desc': 'AI-powered code reviewer',
     'projects.codereviewer.details': 'AI-powered code security analysis tool. Detects OWASP vulnerabilities, SQL injection, XSS and other risk patterns in source code. Python backend with Anthropic Claude API integration and a React frontend for interactive code review. — In development.',
     // Projects - Bot Discord
-    'projects.botdiscord.desc': 'Discord event management bot',
-    'projects.botdiscord.details': 'Discord bot for event and calendar management in servers. Create, list and delete events via modern slash commands with natural language date parsing (e.g. "tomorrow at 3pm"). Persistent storage in Supabase (PostgreSQL), Europe/Madrid timezone support and Flask-based keep-alive for free-tier deployment. Containerized with Docker and docker-compose.',
+    'projects.botdiscord.desc': 'Reminder bot for Discord',
+    'projects.botdiscord.details': 'A personal planner inside Discord. Create one-off or recurring reminders with natural dates in Spanish (e.g. "el viernes a las 3pm") and the bot sends you a direct message with buttons to complete or snooze them. Each reminder is claimed in the database before it is sent: no duplicates, and if Discord fails it is retried. Private replies, Supabase (PostgreSQL) with RLS, Docker and automated tests on GitHub Actions.',
 
     // Projects - Shrtn.io
     'projects.shrtnio.desc': 'Full-stack URL shortener',
     'projects.shrtnio.details': 'Full-stack URL shortener with user management, JWT authentication and real-time traffic charts. Each user manages their own private link space with detailed per-visit click stats. Features custom short codes, profile page, bilingual ES/EN support and security hardening with bcrypt + SHA-256 pre-hash, rate limiting and security headers. FastAPI (Python) backend with SQLite and Vanilla JS + Tailwind CSS frontend.',
+    // Projects - Oficina viva
+    'projects.oficinaviva.desc': 'Pixel-art office that reacts to your code',
+    'projects.oficinaviva.details': 'Desktop app with an isometric pixel-art office whose character reacts to your coding: it celebrates green tests, despairs when they fail and falls asleep when you stop. It also shows the changes in your projects and lets you commit and push them to GitHub from the same window. Built with Rust and Tauri, and drawn on Canvas 2D with no libraries.',
 
     'projects.label.comingSoon': 'Coming soon...',
     // ── About me ──
@@ -590,7 +598,7 @@ export const ui = {
     'den.game': 'play',
     'stage.rack.alt': 'Pixel art server rack: each server is a skill category and slides out as you read its card.',
     'stage.rack.hint': '// click a server to pull it out',
-    'stage.floppies.alt': 'Six pixel art floppy disks on a table, one per project, sealed as classified.',
+    'stage.floppies.alt': 'Seven pixel art floppy disks on a table, one per project, sealed as classified.',
     'stage.floppies.hint': '// click an exhibit to open its card · declassify it to break the seal',
     'stage.cabinet.alt': 'Pixel art filing cabinet: each drawer is a stage of my journey and holds a keepsake.',
     'stage.cabinet.hint': '// click a drawer to open it',
