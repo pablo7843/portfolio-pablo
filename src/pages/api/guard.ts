@@ -6,7 +6,7 @@ export const prerender = false;
 // El plan gratuito de Groq da unas 100 peticiones al día para toda la web
 const PER_IP = 20, PER_DAY = 100, GUESSES = 30;
 // Vale cualquier servicio compatible con la API de OpenAI: GUARD_AI_URL y GUARD_AI_MODEL lo cambian
-const key = process.env.GUARD_AI_KEY ?? import.meta.env.GUARD_AI_KEY;
+const key = process.env.GUARD_AI_KEY ?? import.meta.env.GUARD_AI_KEY ?? process.env.GUARD_API_KEY ?? import.meta.env.GUARD_API_KEY;
 const custom = process.env.GUARD_AI_URL ?? import.meta.env.GUARD_AI_URL;
 const url = custom ?? 'https://api.groq.com/openai/v1/chat/completions';
 const model = process.env.GUARD_AI_MODEL ?? import.meta.env.GUARD_AI_MODEL ?? 'openai/gpt-oss-120b';
