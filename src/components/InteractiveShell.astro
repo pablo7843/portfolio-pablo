@@ -485,7 +485,11 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'mode': {
                 const M = { verde: 'verde', green: 'verde', ambar: 'ambar', 'ámbar': 'ambar', amber: 'ambar', gameboy: 'gameboy', normal: '' }, m = (args[0] || '').toLowerCase();
                 if (!Object.hasOwn(M, m)) return isEs ? 'Uso: modo verde | ambar | gameboy | normal   (o el código Konami: ↑↑↓↓←→←→BA)' : 'Usage: mode green | amber | gameboy | normal   (or the Konami code: ↑↑↓↓←→←→BA)';
-                pf('crt', { id: M[m] }); return isEs ? 'Monitor cambiado.' : 'Monitor changed.';
+                // Repetir el modo que ya está puesto vuelve al normal (así el botón sirve para ponerlo y quitarlo)
+                const id = M[m] === (document.documentElement.dataset.crt ?? '') ? '' : M[m];
+                pf('crt', { id });
+                if (!id) return isEs ? 'Monitor normal.' : 'Monitor back to normal.';
+                return isEs ? 'Monitor cambiado. Para volver: repite el comando o escribe «modo normal».' : 'Monitor changed. To go back: run it again or type "mode normal".';
             }
             case 'clima':
             case 'weather': return weather((args[0] || '').toLowerCase());
