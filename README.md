@@ -1,6 +1,10 @@
+<div align="center">
+<a href="https://pcliment.is-a.dev/"><img src=".github/banner.svg" alt="portfolio-pablo: una terminal pixel-art ejecutando neofetch para pcliment.is-a.dev" width="100%"></a>
+</div>
+
 # Pablo Climent — Portfolio
 
-Portfolio personal desarrollado con **Astro 5** y desplegado en **Vercel**. Diseño con estética terminal/hacker, soporte bilingüe (ES/EN) y formulario de contacto funcional.
+Portfolio personal desarrollado con **Astro 7** y desplegado en **Vercel**. Diseño con estética terminal/hacker, soporte bilingüe (ES/EN) y formulario de contacto funcional.
 
 ---
 
@@ -37,7 +41,7 @@ Portfolio personal desarrollado con **Astro 5** y desplegado en **Vercel**. Dise
 
 | Capa | Tecnología |
 |---|---|
-| Framework | [Astro 5](https://astro.build) — output `hybrid` |
+| Framework | [Astro 7](https://astro.build) — output `hybrid` |
 | Pixel art | Canvas 2D nativo |
 | Estilos | [Tailwind CSS 4](https://tailwindcss.com) |
 | Email | [Resend](https://resend.com) |
@@ -66,7 +70,7 @@ Portfolio personal desarrollado con **Astro 5** y desplegado en **Vercel**. Dise
 
 | Proyecto | Stack | Estado |
 |---|---|---|
-| [Star WikiWars](https://github.com/pablo7843/StarWarsApp) | Kotlin | ✅ Publicado |
+| [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | Kotlin | ✅ Publicado |
 | [Qr-Shield](https://github.com/pablo7843/qr_shield) | Flutter, Supabase | ✅ Publicado |
 | [HarmoniQ](https://github.com/pablo7843/HarmoniQ) | React, Supabase | ✅ Publicado |
 | HarmoniQ v2 | React, Supabase | 🚧 En desarrollo |
