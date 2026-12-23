@@ -41,7 +41,7 @@ const art: Draw[] = [
   },
   (p, t, W) => { // Bot Discord
     p.r(0, 0, W, 74, '#171a35'); p.dots(0, 0, W, 74, '#20244a', 8); p.spr('robot', 16, 16 + wave(t * 2), { k: 3 });
-    ['/BAN @SPAM', '/PLAY LOFI', 'PONG!'].forEach((s, i) => { if (Math.floor(t * 0.9) % 5 <= i) return; const w = s.length * 4 + 7; p.r(72, 10 + i * 19, w, 13, i === 2 ? C.n : '#5865F2'); p.r(70, 14 + i * 19, 2, 4, i === 2 ? C.n : '#5865F2'); p.t(s, 76, 14 + i * 19, i === 2 ? C.k : C.w); });
+    ['/NUEVO REGAR', 'EN 2 HORAS', 'HECHO!'].forEach((s, i) => { if (Math.floor(t * 0.9) % 5 <= i) return; const w = s.length * 4 + 7; p.r(72, 10 + i * 19, w, 13, i === 2 ? C.n : '#5865F2'); p.r(70, 14 + i * 19, 2, 4, i === 2 ? C.n : '#5865F2'); p.t(s, 76, 14 + i * 19, i === 2 ? C.k : C.w); });
   },
   (p, t, W) => { // Shrtn.io
     p.r(0, 0, W, 74, '#06201d'); p.dots(0, 0, W, 74, '#0a2e29', 8); const q = t * 0.45 % 1, long = 'HTTPS://UNA-URL-LARGUISIMA.COM/A/B/C?ID=1337', x = W / 2;
