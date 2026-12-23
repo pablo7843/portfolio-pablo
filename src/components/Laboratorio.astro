@@ -1,0 +1,30 @@
+---
+// Laboratorio: rastreo y auditoría en una sola sección con dos pestañas.
+import Rastreo from './Rastreo.astro';
+import Auditoria from './Auditoria.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+<div id="lab" data-tab="trace">
+  <div class="tabs" role="group" aria-label={t('den.lab')}>
+    {(['trace', 'audit'] as const).map(id => <button type="button" data-show={id} aria-pressed={id === 'trace' ? 'true' : 'false'}>{t(`den.${id}`)}</button>)}
+  </div>
+  <Rastreo />
+  <Auditoria />
+</div>
+<style>
+  #lab { margin: 80px 0; }
+  .tabs { display: flex; justify-content: center; gap: 10px; padding: 0 20px; }
+  button { padding: 11px 20px; font: bold 1rem var(--px); text-transform: uppercase; color: var(--primary-color); background: none; border: 3px solid var(--primary-color); cursor: pointer; }
+  button:is([aria-pressed=true], :hover, :focus-visible) { color: var(--bg-dark); background: var(--primary-color); }
+  #lab > :global(section) { margin-top: 30px; margin-bottom: 0; }
+  #lab[data-tab=trace] > :global(#audit), #lab[data-tab=audit] > :global(#trace) { display: none; }
+</style>
+<script>
+  import { onReveal } from '../scripts/reveal';
+  const lab = document.getElementById('lab')!, tabs = [...lab.querySelectorAll<HTMLButtonElement>('[data-show]')];
+  const show = (id: string) => { lab.dataset.tab = id; tabs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.show === id))); };
+  tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.show!)));
+  onReveal(['trace', 'audit'], show);
+</script>

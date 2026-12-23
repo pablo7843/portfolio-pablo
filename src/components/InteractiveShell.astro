@@ -327,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'neofetch','tree','curl','contact','ping','nmap','hack','grep','base64','pwd','goto','trace','audit','play','clima','weather','modo','mode','rot13','cesar','caesar','ctf','flag','diploma'
     ];
     const sections = ['about','stack','projects','experience','trace','audit','game','arcade','wall','certs','contact'];
-    const goTo = (id) => { closeModal(false); if (id === 'top') return scrollTo({ top: 0, behavior: 'smooth' }); document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); };
+    const goTo = (id) => { closeModal(false); pf('reveal', { id }); if (id === 'top') return scrollTo({ top: 0, behavior: 'smooth' }); document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); };
 
     const solved = () => { try { return JSON.parse(localStorage.getItem('ctf') ?? '[]').filter(n => n >= 1 && n <= 5); } catch { return []; } };
 

@@ -4,13 +4,10 @@ import { useTranslations } from '../../i18n/utils';
 
 import Hero from '../../components/Hero.astro';
 import SideNav from '../../components/SideNav.astro';
-import Rastreo from '../../components/Rastreo.astro';
-import Auditoria from '../../components/Auditoria.astro';
+import Laboratorio from '../../components/Laboratorio.astro';
 import Arcade from '../../components/Arcade.astro';
-import Muro from '../../components/Muro.astro';
 import Extras from '../../components/Extras.astro';
 import Malware from '../../components/Malware.astro';
-import Story from '../../components/Story.astro';
 import Header from '../../components/Header.astro';
 import Tecnologias from '../../components/Tecnologias.astro';
 import Layout from '../../layouts/Layout.astro';
@@ -37,8 +34,6 @@ const t = useTranslations(currentLang);
   <Header currentLang={currentLang} />
   <SideNav />
   <Hero />
-  <Story n={1} />
-
   <main>
     <SobreMi />
   </main>
@@ -46,8 +41,6 @@ const t = useTranslations(currentLang);
   <section>
     <InteractiveShell />
   </section>
-
-  <Story n={2} />
 
   <section>
     <Tecnologias />
@@ -57,27 +50,17 @@ const t = useTranslations(currentLang);
     <Trabajos lang={currentLang} />
   </section>
 
-  <Story n={3} />
-
   <section>
     <Experiencia />
   </section>
 
-  <Rastreo />
-
-  <Auditoria />
+  <Laboratorio />
 
   <Arcade />
-
-  <Muro />
-
-  <Story n={4} />
 
   <section id="certs">
     <Certificaciones lang={currentLang} />
   </section>
-
-  <Story n={5} />
 
   <section>
     <ContactForm />

@@ -1,13 +1,12 @@
 ---
 // Muro de grafitis: dibujas en 24×24, lo envías y sale cuando Pablo lo aprueba.
 import Stage from './Stage.astro';
-import SectionHead from './SectionHead.astro';
 import { INKS } from '../lib/tag';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 const t = useTranslations(getLangFromUrl(Astro.url)), names = t('wall.inks').split(',');
 ---
-<section id="wall" class="wall" data-msg={t('wall.msg')}>
-  <SectionHead kicker={t('wall.kicker')} title={t('wall.title')} sub={t('wall.sub')} />
+<div id="wall" class="wall" data-msg={t('wall.msg')}>
+  <p class="intro">{t('wall.sub')}</p>
   <Stage scene="mural" ratio="312/130" class="stage-frame" alt={t('wall.alt')} />
   <div class="can">
     <canvas id="w-cv" width="24" height="24" tabindex="0" role="application" aria-label={t('wall.canvas')}></canvas>
@@ -17,9 +16,10 @@ const t = useTranslations(getLangFromUrl(Astro.url)), names = t('wall.inks').spl
       <p id="w-out" role="status">{t('wall.hint')}</p>
     </div>
   </div>
-</section>
+</div>
 <style>
-  .wall { max-width: 1000px; margin: 80px auto; padding: 0 20px; font-family: var(--px); }
+  .wall { font-family: var(--px); scroll-margin-top: 60px; }
+  .intro { margin: 0 auto 14px; max-width: 640px; text-align: center; font-size: .85rem; line-height: 1.6; color: var(--text-secondary); }
   .can { display: grid; grid-template-columns: minmax(0, 312px) minmax(0, 1fr); gap: 24px; align-items: center; max-width: 760px; margin: 24px auto 0; }
   #w-cv { box-sizing: border-box; display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; touch-action: none; border: 4px solid var(--accent-amber); } #w-cv:focus-visible { outline: 4px solid var(--accent-amber-bright); }
   .inks { display: grid; grid-template-columns: repeat(8, minmax(0, 44px)); gap: 8px; } .inks button { aspect-ratio: 1; padding: 0; font: bold 1.2rem var(--px); color: #f4fff2; background: #4a2620; border: 3px solid #5b6c62; } .inks button[aria-pressed=true] { border-color: var(--accent-amber-bright); box-shadow: 0 0 0 3px var(--accent-amber-bright); }
