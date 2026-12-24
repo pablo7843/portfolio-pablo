@@ -2,7 +2,14 @@
 import { bake, C, rng, wave, type P, type Scene } from './kit';
 type Draw = (p: P, t: number, W: number) => void;
 const R0 = rng(11), stars = Array.from({ length: 46 }, () => [R0(), R0(), R0()]);
-const qr = bake(21, 21, p => { const R = rng(5); for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (R() > 0.5) p.r(x, y, 1, 1, C.w); for (const [x, y] of [[0, 0], [14, 0], [0, 14]]) { p.r(x - 1, y - 1, 9, 9, C.k); p.r(x, y, 7, 7, C.w); p.r(x + 1, y + 1, 5, 5, C.k); p.r(x + 2, y + 2, 3, 3, C.w); } });
+// QRiatura: un código de mentira y dos criaturas sacadas de la app. Cada letra es un color de su bicho.
+const INK = '#17122b', R1 = rng(5), QR = Array.from({ length: 21 }, () => Array.from({ length: 21 }, () => R1() > 0.5));
+for (const [x, y] of [[0, 0], [14, 0], [0, 14]]) for (let j = -1; j < 8; j++) for (let i = -1; i < 8; i++) if (QR[y + j]?.[x + i] !== undefined) { const d = Math.max(Math.abs(i - 3), Math.abs(j - 3)); QR[y + j][x + i] = d === 3 || d < 2; }
+const beast = (rows: string, b: string, s: string, a: string) => ({ rows: rows.split(' '), col: { k: INK, w: '#fff', e: '#ffe14d', b, s, a } as Record<string, string> });
+const BEASTS = [
+  { ...beast('.....kk..........kk..... ....kaak........kaak.... ....kaak........kaak.... ...kkkbkkkkkkkkkkbkkk... .kkbbbbbbbbbbbbbbbbbbkk. kbbbbbsbsbbbbbbsbsbbbbbk kbssbbbsssbbbbsssbbbssbk ksbskkkkkkkbbkkkkkkksbsk kbbbkwwwwwkbbkwwwwwkbbbk kbbbkwwkkwkbbkwwkkwkbbbk kbbbkwkkkwkbbkwkkkwkbbbk kbbbkwkkkwksskwkkkwkbbbk ksbbkwwwwwkbbkwwwwwkbbsk kbbbkkkkkkkbbkkkkkkkbbbk .kbsbbbssbsbbsbssbbbsbk. ..kbbbbsbskbbksbsbbbbk.. ..kbbbbbbbbkkbbbbbbbbk.. ..ksbsbbbbbbbbbbbbsbsk.. ..kbbbsssbbssbbsssbbbk.. ..kbbbbbsbbssbbsbbbbbk.. ...kbbbbbbssssbbbbbbk... ...kbbbbkkkkkkkkbbbbk... ..kbbbbbk......kbbbbbk.. ...kkkkk........kkkkk...', '#ff8fcb', '#ee6fb4', '#fff'), bg: '#c4f53b', says: 'ES MANSA' },
+  { ...beast('..k...k...kkkk...k...k.. .kbk.kbk.kbbbbk.kbk.kbk. .kbbkkbbkkbbbbkkbbkkbbk. .kbbbkbbbbbbbbbbbbkbbbk. .kbbbbbbbbbbbbbbbbbbbbk. .kbbbbbbbbbbbbbbbbbbbbk. .kbbsssbbbbbbbbbbsssbbk. .kbskkkkkkkbbkkkkkkksbk. .kbbkkksssksskssskkkbbk. .ksskekkkskbbkskkkekssk. .kbbkekkkkkbbkkkkkekbbk. .kbskekkkekbbkekkkeksbk. .kbbkeeeeekbbkeeeeekbbk. .kbskkkkkkkbbkkkkkkksbk. .kbbsbbbbbbssbbbbbbsbbk. .kbsbskkkkkkkkkkkksbsbk. .kbbsbkwwkwwkwwkwkbsbbk. .kbbsskkwkkwkkwkkkssbbk. .kbbbbbkkkkkkkkkkbbbbbk. .kbbbbbbbsbssbsbbbbbbbk. .kbbbbsbbbbbbbbbbsbbbbk. .kbbkkbbkkbbbbkkbbkkbbk. .kbbkkbbkkbbbbkkbbkkbbk. ..kk..kk..kkkk..kk..kk..', '#5a1a78', '#451160', '#fff1cc'), bg: '#ff4d68', says: 'MUERDE!' },
+];
 // Oficina viva: suelo en isométrica. u baja hacia la derecha y v hacia la izquierda, de 0 a 40.
 const X = (u: number, v: number) => 41 + u - v, Y = (u: number, v: number, z = 0) => 29 + (u + v) / 2 - z;
 const block = (p: P, u: number, v: number, w: number, d: number, z: number, h: number, top: string, left: string, right: string) => {
@@ -26,9 +33,14 @@ const art: Draw[] = [
     const y = 33 + Math.sin(t * 1.6) * 5, l = t * 90 % 70; p.spr('xwing', 20, y); if (l < 50) { p.r(38 + l, y, 7, 1, C.r); p.r(38 + l, y + 9, 7, 1, C.r); } p.r(15 - wave(t * 9), y + 4, 4, 2, C.A);
     p.tc('NEXUS', W / 2, 60, C.y, 2);
   },
-  (p, t, W) => { // QR-Shield
-    p.r(0, 0, W, 74, '#06170f'); p.dots(0, 0, W, 74, '#0a2418', 8); const x = W / 2 - 44; p.box(x - 4, 11, 52, 52, C.k, C.n); p.c.save(); p.c.scale(2, 2); p.c.imageSmoothingEnabled = false; p.c.drawImage(qr, Math.round((x + 1) / 2), 8); p.c.restore();
-    const s = 14 + Math.abs(t * 0.5 % 2 - 1) * 45; p.r(x - 6, s, 56, 1, C.r); p.dots(x - 4, s + 1, 52, 3, '#7a1f2c'); p.spr('shield', W / 2 + 18, 18, { col: '#3ECF8E', k: 3 }); if (t % 4 > 3) p.tc('OK', W / 2 + 35, 58, C.n);
+  (p, t, W) => { // QRiatura: el código se deshace celda a celda y aparece quien vivía dentro
+    const q = t % 6, { rows, col, bg, says } = BEASTS[Math.floor(t / 6) % 2], out = Math.min(1, Math.max(0, (q - 1.4) / 1.1)), x0 = Math.floor((W - 122) / 2);
+    p.r(0, 0, W, 74, out ? bg : '#b79cff'); p.dots(0, 0, W, 74, '#ffffff22', 8);
+    rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if ((x * 73 + y * 151 + x * y * 31) % 97 / 97 >= out) { if (x < 21 && y < 21 && QR[y][x]) p.r(x0 + 3 + x * 2, 16 + y * 2, 2, 2, INK); }
+      else if (ch !== '.') p.r(x0 + x * 2, 13 + y * 2 - (y < 20 ? wave(t * 2) : 0), 2, y === 19 ? 4 : 2, col[ch]);
+    }));
+    p.t('QRIATURA', x0 + 57, 20, INK, 2); p.r(x0 + 57, 39, 65, 15, INK); p.tc(out ? says : 'MUERDE O NO?', x0 + 89, 44, out ? bg : C.w);
   },
   (p, t, W) => { // SecDash
     p.r(0, 0, W, 74, '#050d18'); p.r(0, 0, W, 9, '#0d1f36'); [C.r, C.A, C.n].forEach((c, i) => p.r(4 + i * 5, 3, 3, 3, c)); p.t('SECDASH', W - 34, 2, C.c);
