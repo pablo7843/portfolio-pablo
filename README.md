@@ -1,173 +1,145 @@
 <div align="center">
-<a href="https://pcliment.is-a.dev/"><img src=".github/banner.svg" alt="portfolio-pablo: una terminal pixel-art ejecutando neofetch para pcliment.is-a.dev" width="100%"></a>
+<a href="https://pcliment.is-a.dev/es/"><img src=".github/banner.svg" alt="Una terminal en pixel art ejecuta neofetch para pcliment.is-a.dev" width="100%"></a>
+
+# PC//SEC · La guarida de Pablo Climent
+
+**Mi portfolio, contado como la guarida de un hacker en pixel art.**
+Se explora, se juega y se puede auditar.
+
+**[Entrar en la web](https://pcliment.is-a.dev/es/)** · [In English](https://pcliment.is-a.dev/en/) · [Sonsacarle la contraseña a una IA](https://pcliment.is-a.dev/es/guardian/)
+
 </div>
 
-# Pablo Climent — Portfolio
+<a href="https://pcliment.is-a.dev/es/"><img src=".github/portada.webp" alt="Portada: la guarida vista en sección, de noche. El encapuchado teclea y cada objeto lleva a una parte de la web" width="100%"></a>
 
-Portfolio personal desarrollado con **Astro 7** y desplegado en **Vercel**. Diseño con estética terminal/hacker, soporte bilingüe (ES/EN) y formulario de contacto funcional.
+Cada objeto de la guarida abre una sección: el tablón lleva a los proyectos, el rack a los conocimientos, el archivador a la trayectoria. Los dibujos de las escenas no son imágenes: los pinta el código, píxel a píxel.
 
----
+## Qué hay dentro
 
-## Características
-
-- **Modo oscuro / claro** con persistencia en `localStorage`
-- **Internacionalización (i18n)** — Español e Inglés (`/es/`, `/en/`)
-- **Terminal interactiva** con sistema de ficheros simulado, historial de comandos y autocompletado con `Tab`
-- **Animaciones** con AOS (Animate On Scroll) y efecto typewriter en el héroe
-- **Escenas en pixel art** dibujadas por código en `<canvas>`, sin imágenes ni librerías: guarida, rack, disquetes, archivador, mapa, cámara acorazada, pesca, persecución, sellado de certificados y celda del 404
-- **Rastreo del visitante** y **auditoría de seguridad en vivo** con datos reales, calculados en el navegador
-- **Proyectos** con carátulas pixeladas y ficha que se desclasifica
-- **Intro animada**: el encapuchado se cuela en el sistema (una vez por sesión, se puede saltar)
-- **Sala arcade** con cuatro minijuegos en la misma pantalla: **FIREWALL.EXE** (bloquear malware), **HUIDA.EXE** (escapar de la policía), **PHISHING.EXE** (correo real o estafa) y **VÓLEY.EXE** (partido contra un robot)
-- **Jefe final**: despierta con los diez logros (o con `sudo jefe`) y, al ganarle, el encapuchado viste de oro en toda la web
-- **Historia al bajar**: cinco viñetas entre secciones que avanzan con el scroll
-- **Modo hacker**: código Konami (↑↑↓↓←→←→BA) o `modo verde|ambar|gameboy|normal`
-- **Gato** que sigue al ratón, se deja acariciar y se sienta en el teclado de la terminal (`cat` / `cat fuera`)
-- **CV en impresora matricial**, con el PDF descargable en todo momento
-- **Fechas especiales**: Halloween, Navidad y Nochevieja (`clima halloween|navidad|nochevieja`)
-- **Ocho malware escondidos** por la web
-- **Diez logros** guardados en el navegador y **sonido de 8 bits** (apagado por defecto), sin archivos de audio
-- **CTF de cinco niveles** (`ctf` en la terminal) con diploma descargable: Base64, César, análisis de un registro, honeypot y un mensaje cifrado con AES-GCM
-- **Honeypot**: rutas trampa (`/admin`, `/wp-login.php`, `/.env`…; lista en `src/lib/traps.ts`) con contador de visitas, sin guardar IP
-- **Muro de grafitis**: dibujos de 24×24 que solo se publican cuando los apruebas desde el enlace firmado que llega por email
-- **Guarida según la hora** del visitante: amanecer, día, atardecer, noche y lluvia (`clima` en la terminal)
-- **Imagen para compartir** en pixel art (`public/og-es.png` y `og-en.png`)
-- **Formulario de contacto** con envío real via Resend, rate limiting, honeypot y sanitización de inputs
-- **Diseño responsive** adaptado a móvil, tablet y escritorio
-
----
-
-## Stack
-
-| Capa | Tecnología |
+| <img src=".github/proyectos.webp" alt="Una fila de disquetes precintados y las fichas de los proyectos con su carátula"> | <img src=".github/arcade.webp" alt="Sala recreativa con cinco máquinas y un marcador"> |
 |---|---|
-| Framework | [Astro 7](https://astro.build) — output `hybrid` |
-| Pixel art | Canvas 2D nativo |
-| Estilos | [Tailwind CSS 4](https://tailwindcss.com) |
-| Email | [Resend](https://resend.com) |
-| Hosting | [Vercel](https://vercel.com) |
-| Tipografías | VT323 y PC Sec Head (Press Start 2P con las tildes redibujadas, licencia OFL) |
+| **Proyectos clasificados.** Un disquete por proyecto. Pide acceso y la ficha se desclasifica. | **Sala arcade.** Cuatro minijuegos, un muro de grafitis y un jefe final que hay que despertar. |
+| <img src=".github/auditoria.webp" alt="Una cámara acorazada abierta junto a la lista de comprobaciones superadas"> | <img src=".github/guardian.webp" alt="Chat en pixel art con Pulpi, un pulpo que guarda una contraseña"> |
+| **Auditoría en vivo.** Tu navegador comprueba nueve protecciones de la web. Si pasan todas, se abre la cámara. | **Engaña al guardián.** Una IA guarda una contraseña y tienes cinco niveles para sacársela. |
 
----
+También hay una terminal que funciona, un mapa con lo que cualquier web sabe de ti al abrirla, los certificados, un CV que sale de una impresora matricial y un formulario de contacto.
 
-## Secciones
+## Cosas que probar
 
-1. **Portada** — Guarida en sección: cada objeto lleva a una sección
-2. **Expediente** — Bio, redes sociales y descarga del CV
-3. **Terminal interactiva** — `help`, `neofetch`, `nmap`, `goto`, `trace`, `audit`, `play`… (tecla `º` para abrirla)
-4. **Conocimientos** — Rack con 5 categorías: Frontend, Backend, .NET/Microsoft, Infraestructura, Seguridad
-5. **Proyectos** — Disquetes y fichas que se abren y desclasifican con animación pixelada
-6. **Trayectoria** — Archivador con experiencia y formación
-7. **Rastreo** — Mapa con la ruta de la visita y tiempos reales de carga
-8. **Auditoría** — 9 comprobaciones de seguridad contra el propio servidor, y el honeypot
-9. **Sala arcade** — FIREWALL.EXE, HUIDA.EXE, PHISHING.EXE, VÓLEY.EXE y el jefe final en la misma pantalla, y tus marcas
-10. **Muro de grafitis**
-11. **Certificados** y **Contacto**
+- **Pulsa `º`** en cualquier sitio para abrir la terminal, y escribe `help`.
+- **`ctf`** empieza un reto de cinco niveles con diploma. Las pistas están repartidas por la web; el código de este repositorio te lo destripa.
+- **`clima noche`**, `lluvia` o `halloween` cambian el cielo. Sin tocar nada, va con la hora y la fecha de tu ordenador.
+- **`modo gameboy`** cambia el monitor. También hay `verde` y `ambar`.
+- **`cat`** llama a un gato que persigue el ratón.
+- **Tira de la lámpara** para pasar del modo oscuro al claro.
+- **Busca los ocho malware escondidos.** Son parte de los diez logros.
 
----
+## Proyectos
 
-## Proyectos incluidos
+De más a menos complejo, como en la web:
 
-| Proyecto | Stack | Estado |
+| Proyecto | Qué es | Hecho con |
 |---|---|---|
-| [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | Kotlin | ✅ Publicado |
-| [Qr-Shield](https://github.com/pablo7843/qr_shield) | Flutter, Supabase | ✅ Publicado |
-| [HarmoniQ](https://github.com/pablo7843/HarmoniQ) | React, Supabase | ✅ Publicado |
-| [Oficina viva](https://github.com/pablo7843/oficina-viva) | Rust, Tauri | ✅ Publicado |
-| [Vigía](https://github.com/pablo7843/vigia) | Rust, SQLite, Docker | ✅ Publicado |
-| HarmoniQ v2 | React, Supabase | 🚧 En desarrollo |
+| [Vigía](https://github.com/pablo7843/vigia) | Lee los logs de tu servidor y te dice si te han entrado | Rust, SQLite, Docker |
+| [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | App para explorar el universo Star Wars, también sin conexión | Kotlin, Android |
+| [QR-Shield](https://github.com/pablo7843/qr_shield) | Escáner de QR que avisa de los enlaces peligrosos | Flutter, Supabase |
+| [Oficina viva](https://github.com/pablo7843/oficina-viva) | Oficina en pixel art que reacciona a tu código | Rust, Tauri |
+| [Shrtn.io](https://github.com/pablo7843/shrtn.io) | Acortador de URL con usuarios y estadísticas | Python, FastAPI |
+| [Bot Discord](https://github.com/pablo7843/discord-bot) | Recordatorios que entienden fechas en español | Python, Supabase, Docker |
+| [SecDash](https://github.com/pablo7843/SecDash) | Consulta la reputación de IP, dominios, URL y archivos | Node.js, Docker |
+| [Code Security Reviewer](https://github.com/pablo7843/code-security-reviewer) | Revisor de código con IA local, en desarrollo | Python, React |
+| [Engaña al guardián](https://pcliment.is-a.dev/es/guardian/) | El juego de la IA; su código está en este repositorio | Astro, TypeScript, Groq |
 
----
+## Cómo está hecho
 
-## Instalación local
+| Parte | Con qué |
+|---|---|
+| Web | [Astro 7](https://astro.build) y TypeScript, en español e inglés |
+| Dibujos y juegos | Canvas 2D, sin librerías |
+| Estilos | CSS y [Tailwind CSS 4](https://tailwindcss.com) |
+| Correo | [Resend](https://resend.com) |
+| Datos | Redis de [Upstash](https://upstash.com), por HTTP |
+| IA del guardián | [Groq](https://groq.com), o cualquier servicio compatible con la API de OpenAI |
+| Alojamiento | [Vercel](https://vercel.com) |
+
+- **Un motor propio para todas las escenas.** Cada una se dibuja en un lienzo pequeño que se amplía sin perder nitidez, a 30 imágenes por segundo. Lo que no se ve en pantalla no se dibuja.
+- **Los objetos son enlaces y botones de verdad**, colocados encima del dibujo. También se llega a ellos con el teclado.
+- **Si pides menos movimiento** en tu sistema, las escenas se quedan quietas y solo se mueven los juegos.
+- **Las reglas de los juegos están separadas del dibujo**, y unas pruebas comprueban, por ejemplo, que HUIDA.EXE siempre se puede superar y que al jefe final se le puede ganar.
+
+## Seguridad y privacidad
+
+- **Cabeceras de seguridad** en [`vercel.json`](vercel.json): CSP, HSTS y permisos cerrados. La auditoría las revisa delante de ti.
+- **Sin cookies.** Los logros y las marcas se guardan solo en tu navegador.
+- **Rutas trampa.** `/admin`, `/.env` y otras siete no llevan a nada: cuentan a los curiosos, sin guardar su IP.
+- **El muro se modera.** Ningún grafiti sale hasta que lo apruebo desde un enlace firmado que me llega por correo.
+- **Límites de uso** en el formulario, el muro y el guardián. En estos dos últimos, la IP se guarda cifrada y caduca.
+- **La clave de la IA no sale del servidor**, y desde el nivel 3 se revisa cada respuesta antes de enviarla.
+
+¿Has encontrado un fallo? Avísame por el [formulario](https://pcliment.is-a.dev/es/#contact).
+
+## Ponerlo en marcha
+
+Necesitas [Node.js 24](https://nodejs.org). No hace falta ninguna clave para verlo funcionar.
 
 ```bash
-# 1. Clonar el repositorio
 git clone https://github.com/pablo7843/portfolio-pablo.git
 cd portfolio-pablo
-
-# 2. Instalar dependencias
 npm install
-
-# 3. Configurar variables de entorno
-cp .env.example .env.local
-# Editar .env.local con tus valores
-
-# 4. Arrancar el servidor de desarrollo
 npm run dev
 ```
 
-Abre [http://localhost:4321](http://localhost:4321) en el navegador.
+Abre <http://localhost:4321>.
 
----
+En tu ordenador, el muro guarda los dibujos en memoria y escribe en la consola el enlace para aprobarlos, y el guardián da respuestas fijas. La auditoría no llega a nueve de nueve, porque las cabeceras las pone Vercel.
 
-## Variables de entorno
+Para pasar las comprobaciones de los juegos, el CTF y el guardián:
 
-Crea un archivo `.env.local` en la raíz con:
-
-```env
-RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxx
-CONTACT_EMAIL=tu@email.com
+```bash
+node --test "src/**/*.check.ts"
 ```
 
-| Variable | Descripción |
-|---|---|
-| `RESEND_API_KEY` | API key de [Resend](https://resend.com) para el envío de emails |
-| `CONTACT_EMAIL` | Dirección donde recibirás los mensajes del formulario y los grafitis por aprobar |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Base Redis del contador y del muro. Las crea Vercel sola al añadir la base |
+### Variables de entorno
 
-En local no hace falta base de datos: todo queda en memoria y el enlace de aprobación sale por la consola. En Vercel, sin base de datos, el contador no aparece y el muro se queda cerrado; el resto funciona igual.
+Todas son opcionales. En local van en un archivo `.env.local`, que git ignora.
 
-> En producción, añade estas variables en **Vercel → Settings → Environment Variables**.
+| Variable | Para qué sirve | Si falta |
+|---|---|---|
+| `RESEND_API_KEY` | Enviar correos y firmar los enlaces del muro | El formulario no envía. En Vercel, el muro y el guardián se cierran |
+| `CONTACT_EMAIL` | Dirección que recibe los mensajes y los grafitis | No llega ningún correo |
+| `KV_REST_API_URL` y `KV_REST_API_TOKEN` | Base de datos | En Vercel se cierran el muro, el guardián y el contador de las trampas |
+| `GUARD_AI_KEY` | Clave de Groq para el guardián | En Vercel, el guardián se cierra |
+| `GUARD_AI_URL` y `GUARD_AI_MODEL` | Usar otro servicio de IA | Usa Groq |
 
----
+### Publicarlo en Vercel
 
-## Comandos
+1. Importa el repositorio en [Vercel](https://vercel.com/new).
+2. En **Storage**, crea una base **Upstash for Redis** y conéctala: añade sola sus variables.
+3. Añade las demás variables en **Settings → Environment Variables**.
+4. Despliega. Las páginas se generan al compilar; solo `/api`, `/muro` y las rutas trampa se ejecutan en el servidor.
 
-| Comando | Acción |
-|---|---|
-| `npm run dev` | Servidor de desarrollo en `localhost:4321` |
-| `npm run build` | Build de producción en `./dist/` |
-| `npm run preview` | Preview del build en local |
-| `node src/scripts/pixel/firewall.check.ts` | Comprueba las reglas de FIREWALL.EXE |
-| `node src/scripts/pixel/runner.check.ts` | Comprueba que HUIDA.EXE siempre se puede superar |
-| `node src/scripts/pixel/extras.check.ts` | Comprueba que el jefe se puede ganar, los correos de PHISHING.EXE y las fechas especiales |
-| `node src/scripts/pixel/volley.check.ts` | Juega partidos de VÓLEY.EXE para comprobar que son ganables y terminan |
-| `node src/scripts/ctf.check.ts` | Resuelve los cinco niveles desde sus pistas y comprueba que el mensaje no lleva ningún correo |
-
----
-
-## Despliegue en Vercel
-
-El proyecto está configurado con `@astrojs/vercel` en modo `hybrid`: las páginas se generan de forma estática y las rutas dinámicas (`/api/*`, `/muro` y las trampas del honeypot) se despliegan como funciones serverless.
-
-Para desplegar tu propia instancia:
-
-1. Conecta el repositorio en [vercel.com](https://vercel.com)
-2. Añade `RESEND_API_KEY` y `CONTACT_EMAIL` en las variables de entorno del proyecto
-3. En **Storage**, crea una base **Upstash for Redis** (plan gratuito) y conéctala al proyecto
-4. Despliega — Vercel detecta Astro automáticamente
-
----
-
-## Estructura del proyecto
+## Dónde está cada cosa
 
 ```
-/
-├── public/               # Assets estáticos (CV, fotos, favicon)
-├── src/
-│   ├── components/       # Componentes Astro (Header, Footer, ContactForm…)
-│   ├── i18n/             # Traducciones ES/EN
-│   ├── layouts/          # Layout principal
-│   ├── lib/              # Base de datos (db), honeypot (trap, traps) y formato de los grafitis (tag)
-│   ├── pages/
-│   │   ├── [lang]/       # Rutas dinámicas /es/ y /en/
-│   │   └── api/
-│   │       ├── contact.ts  # Formulario
-│   │       ├── trap.ts     # Contador del honeypot
-│   │       └── wall.ts     # Muro: ver, enviar y aprobar
-│   ├── scripts/pixel/    # Motor (engine), pincel (kit), sprites y una escena por archivo
-│   └── styles/           # CSS global y estilos del terminal
-├── astro.config.mjs
-└── package.json
+src/
+├── components/       una sección o pieza de la web por archivo
+├── i18n/ui.ts        todos los textos, en español e inglés
+├── lib/              base de datos, reglas del guardián y rutas trampa
+├── pages/
+│   ├── [lang]/       portada y guardián
+│   ├── api/          formulario, muro, trampas y guardián
+│   └── muro.astro    aprobar grafitis
+├── scripts/
+│   ├── ctf.ts        el reto (con spoilers, igual que levels.ts)
+│   └── pixel/        motor, dibujos y juegos: una escena por archivo
+└── styles/
+public/               CV, certificados, iconos e imágenes para compartir
 ```
+
+Para añadir un proyecto: su ficha va en `Trabajos.astro`, los textos en `ui.ts` y la carátula en `scripts/pixel/cover.ts`.
+
+## Licencia
+
+El repositorio no tiene licencia abierta: contiene mi CV, mis fotos y mis certificados. Puedes leer el código y aprender de él; si quieres reutilizar algo, escríbeme por el [formulario](https://pcliment.is-a.dev/es/#contact).
+
+La letra de los títulos deriva de Press Start 2P, con [licencia OFL](src/assets/fonts/pcsec-head-OFL.txt). La del resto es [VT323](https://fonts.google.com/specimen/VT323).
