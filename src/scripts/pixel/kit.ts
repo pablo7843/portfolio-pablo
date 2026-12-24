@@ -83,6 +83,12 @@ export function rainfall(p: P, W: number, x0: number, ground: number, t: number,
 export function snowfall(p: P, W: number, x0: number, ground: number, t: number) {
   const R = rng(5); for (let i = 0; i < W / 4; i++) { const v = 0.5 + R(), x = (R() * W + Math.sin(t * v + i) * 6 + t * 5) % W, y = (R() * ground + t * 16 * v) % ground, k = i % 4 ? 1 : 2; p.r(x0 + x, y, k, k, i % 3 ? '#e9f5f2' : '#a9c9d2'); }
 }
+/** Nieve cuajada en la acera: montones desiguales. Se pinta antes que los personajes, para que la pisen. */
+export function snowbank(p: P, W: number, ground: number, light: boolean) {
+  const [top, low] = SNOW(light);
+  for (let x = 0; x < W; x++) { const h = Math.round(1.2 + Math.sin(x * 0.11) * 1.9 + Math.sin(x * 0.047 + 2) * 1.6); if (h < 1) continue; p.r(x, ground - h, 1, h + 1, low); p.r(x, ground - h, 1, Math.ceil(h / 2), top); if (x * 7 % 11 < 4) p.r(x, ground + 1, 1, 1, low); }
+}
+const SNOW = (light: boolean) => light ? ['#ffffff', '#c6d8de'] : ['#d5e6e6', '#7fa0a8'];
 /** Fuegos artificiales de Nochevieja. */
 export function fireworks(p: P, W: number, x0: number, top: number, t: number) {
   for (let i = 0; i < 4; i++) {
@@ -92,22 +98,23 @@ export function fireworks(p: P, W: number, x0: number, top: number, t: number) {
 }
 
 /** Cielo, luna o sol y dos capas de ciudad. Lo comparten la portada y el pie. */
-export function skyline(W: number, H: number, ground: number, light: boolean, seed = 7, ph: Phase = skyNow().phase) {
+export function skyline(W: number, H: number, ground: number, light: boolean, seed = 7, ph: Phase = skyNow().phase, snow = false) {
   return bake(W, H, p => {
     const R = rng(seed);
     const sky = SKY[ph + (light ? 'L' : '')];
     const bh = Math.ceil(ground / sky.length);
     sky.forEach((c, i) => { p.r(0, i * bh, W, bh, c); if (i) { p.dots(0, i * bh - 3, W, 3, c); p.dots(0, i * bh - 6, W, 3, c, 4); } });
     if (!light) for (let i = 0; i < W / (ph === 'night' ? 4 : 9); i++) p.r(R() * W, R() * ground * 0.6, 1, 1, R() > 0.7 ? '#4eae6a' : '#1d4a31');
-    const layer = (min: number, max: number, col: string, win: string[], q: number) => {
+    const layer = (min: number, max: number, col: string, win: string[], q: number, cap: string) => {
       for (let x = -4; x < W;) {
         const w = 12 + Math.floor(R() * 18), h = min + Math.floor(R() * (max - min)), y = ground - h;
-        p.r(x, y, w, h, col); if (R() > 0.6) p.r(x + w / 2, y - 7, 1, 7, col); if (R() > 0.7) p.r(x + 3, y - 3, w - 6, 3, col);
+        p.r(x, y, w, h, col); if (R() > 0.6) p.r(x + w / 2, y - 7, 1, 7, col); const attic = R() > 0.7; if (attic) p.r(x + 3, y - 3, w - 6, 3, col);
+        if (snow) for (let i = 0; i < w; i++) { const up = attic && i > 2 && i < w - 3 ? 3 : 0; p.r(x + i, y - up - 1, 1, (x + i) * 5 % 7 < 3 ? 3 : 2, cap); }
         for (let j = y + 4; j < ground - 4; j += 5) for (let i = x + 3; i < x + w - 3; i += 4) if (R() < q) p.r(i, j, 2, 2, win[Math.floor(R() * win.length)]);
         x += w + Math.floor(R() * 3);
       }
     };
-    if (light) { layer(40, 92, '#b9cdbd', ['#dfe9da'], 0.35); layer(18, 56, '#93b09b', ['#c8d9c8', '#e8d9a8'], 0.35); }
-    else { layer(40, 92, '#0b1f15', ['#16432a'], 0.35); layer(18, 56, '#0f2c1d', ['#1f7a44', '#d8a657', '#2b5c40'], 0.3); }
+    if (light) { layer(40, 92, '#b9cdbd', ['#dfe9da'], 0.35, '#dfe9ea'); layer(18, 56, '#93b09b', ['#c8d9c8', '#e8d9a8'], 0.35, SNOW(true)[0]); }
+    else { layer(40, 92, '#0b1f15', ['#16432a'], 0.35, '#3d5a60'); layer(18, 56, '#0f2c1d', ['#1f7a44', '#d8a657', '#2b5c40'], 0.3, '#a9c4c8'); }
   });
 }

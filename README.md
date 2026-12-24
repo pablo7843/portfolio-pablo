@@ -74,6 +74,7 @@ Portfolio personal desarrollado con **Astro 7** y desplegado en **Vercel**. Dise
 | [Qr-Shield](https://github.com/pablo7843/qr_shield) | Flutter, Supabase | ✅ Publicado |
 | [HarmoniQ](https://github.com/pablo7843/HarmoniQ) | React, Supabase | ✅ Publicado |
 | [Oficina viva](https://github.com/pablo7843/oficina-viva) | Rust, Tauri | ✅ Publicado |
+| [Vigía](https://github.com/pablo7843/vigia) | Rust, SQLite, Docker | ✅ Publicado |
 | HarmoniQ v2 | React, Supabase | 🚧 En desarrollo |
 
 ---

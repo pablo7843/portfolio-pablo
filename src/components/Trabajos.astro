@@ -25,6 +25,7 @@ const techData: Record<string, { icon: string; color: string }> = {
   'groq':     { icon: '', color: '#F55036' },
   'rust':     { icon: `${D}/rust/rust-original.svg`,         color: '#DEA584' },
   'tauri':    { icon: `${D}/tauri/tauri-original.svg`,       color: '#24C8DB' },
+  'sqlite':   { icon: `${D}/sqlite/sqlite-original.svg`,     color: '#0F80CC' },
   'fastapi':  { icon: `${D}/fastapi/fastapi-original.svg`,   color: '#009688' },
 };
 
@@ -38,6 +39,7 @@ const dcls = lang === 'es' ? 'DESCLASIFICADO' : 'DECLASSIFIED';
 const req  = lang === 'es' ? 'SOLICITAR_ACCESO' : 'REQUEST_ACCESS';
 
 interface Trabajo {
+  art: number;
   title: string;
   description: string;
   technologies: string[];
@@ -48,8 +50,19 @@ interface Trabajo {
   play?: string;
 }
 
+// De más a menos complejo. El orden se cambia aquí; `art` es su dibujo en cover.ts y floppies.ts.
 const trabajos: Trabajo[] = [
   {
+    art: 8,
+    title: 'Vigía',
+    description: t('projects.vigia.desc'),
+    technologies: ['Rust', 'SQLite', 'Docker'],
+    details: t('projects.vigia.details'),
+    github: 'https://github.com/pablo7843/vigia',
+    accent: '#ff8a3d',
+  },
+  {
+    art: 0,
     title: 'Star Wars Nexus',
     description: t('projects.starwarsnexus.desc'),
     technologies: ['Kotlin', 'Android'],
@@ -58,6 +71,7 @@ const trabajos: Trabajo[] = [
     accent: '#7F52FF',
   },
   {
+    art: 1,
     title: 'QR-Shield',
     description: t('projects.qrshield.desc'),
     technologies: ['Flutter', 'Supabase'],
@@ -66,6 +80,34 @@ const trabajos: Trabajo[] = [
     accent: '#3ECF8E',
   },
   {
+    art: 6,
+    title: 'Oficina viva',
+    description: t('projects.oficinaviva.desc'),
+    technologies: ['Rust', 'Tauri'],
+    details: t('projects.oficinaviva.details'),
+    github: 'https://github.com/pablo7843/oficina-viva',
+    accent: '#a074ff',
+  },
+  {
+    art: 5,
+    title: 'Shrtn.io',
+    description: t('projects.shrtnio.desc'),
+    technologies: ['Python', 'FastAPI'],
+    details: t('projects.shrtnio.details'),
+    github: 'https://github.com/pablo7843/shrtn.io',
+    accent: '#009688',
+  },
+  {
+    art: 4,
+    title: 'Bot Discord',
+    description: t('projects.botdiscord.desc'),
+    technologies: ['Python', 'Supabase', 'Docker'],
+    details: t('projects.botdiscord.details'),
+    github: 'https://github.com/pablo7843/discord-bot',
+    accent: '#5865F2',
+  },
+  {
+    art: 2,
     title: 'SecDash',
     description: t('projects.secdash.desc'),
     technologies: ['NodeJS', 'Docker'],
@@ -74,6 +116,7 @@ const trabajos: Trabajo[] = [
     accent: '#2496ED',
   },
   {
+    art: 3,
     title: 'Code Security Reviewer',
     description: t('projects.codereviewer.desc'),
     technologies: ['Python', 'React'],
@@ -83,30 +126,7 @@ const trabajos: Trabajo[] = [
     inDevelopment: true,
   },
   {
-    title: 'Bot Discord',
-    description: t('projects.botdiscord.desc'),
-    technologies: ['Python', 'Supabase', 'Docker'],
-    details: t('projects.botdiscord.details'),
-    github: 'https://github.com/pablo7843/discord-bot',
-    accent: '#5865F2',
-  },
-  {
-    title: 'Shrtn.io',
-    description: t('projects.shrtnio.desc'),
-    technologies: ['Python', 'FastAPI'],
-    details: t('projects.shrtnio.details'),
-    github: 'https://github.com/pablo7843/shrtn.io',
-    accent: '#009688',
-  },
-  {
-    title: 'Oficina viva',
-    description: t('projects.oficinaviva.desc'),
-    technologies: ['Rust', 'Tauri'],
-    details: t('projects.oficinaviva.details'),
-    github: 'https://github.com/pablo7843/oficina-viva',
-    accent: '#a074ff',
-  },
-  {
+    art: 7,
     title: lang === 'es' ? 'Engaña al guardián' : 'Fool the guardian',
     description: t('projects.guardian.desc'),
     technologies: ['Astro', 'TypeScript', 'Groq'],
@@ -127,8 +147,8 @@ const trabajos: Trabajo[] = [
   }</h2>
 
   <div class="trabajos-stage">
-    <Stage scene="floppies" ratio="436/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
-      labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-0${i + 1}`, data: { accent: p.accent, card: i } }))} />
+    <Stage scene="floppies" ratio="490/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
+      labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-0${i + 1}`, data: { accent: p.accent, card: i, art: p.art } }))} />
   </div>
 
   <div class="trabajos-container">
@@ -147,7 +167,7 @@ const trabajos: Trabajo[] = [
                   {lang === 'es' ? 'En desarrollo' : 'In development'}
                 </span>
               )}
-              <Stage scene="cover" ratio="132/74" data={{ n: index }} alt={trabajo.title} class="cover" />
+              <Stage scene="cover" ratio="132/74" data={{ n: trabajo.art }} alt={trabajo.title} class="cover" />
             </div>
 
             <div class="card-body">
