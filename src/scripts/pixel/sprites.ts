@@ -41,6 +41,7 @@ export const S: Record<string, string[]> = {
   worm: ['........xxx', '.......xx.x', '.xx....xxxx', 'xxxx..xxx..', 'xx.xxxxx...', '....xxx....'],
   key: ['.xxx.......', 'xx.xx......', 'x...xxxxxxx', 'xx.xx..x.xx', '.xxx...x..x'],
   lock: ['...xxxxx...', '..xx...xx..', '..x.....x..', '..x.....x..', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxxxx.xxxxx', 'xxxxx.xxxxx', 'xxxxxxxxxxx', 'xxxxxxxxxxx'],
+  criatura: ['.x.......x.', 'xxx.....xxx', 'xxxxxxxxxxx', 'x...xxx...x', 'x.x.xxx.x.x', 'x...xxx...x', 'xxxxxxxxxxx', 'xx.x.x.x.xx', 'xxxxxxxxxxx', 'xxx.xxx.xxx'],
   shield: ['.....x.....', '..xxxxxxx..', 'xxxxxxxxxxx', 'xxxxxxxx.xx', 'xxxxxxx.xxx', 'xx.xxx.xxxx', 'xxx.x.xxxxx', '.xxx.xxxxx.', '.xxxxxxxxx.', '..xxxxxxx..', '...xxxxx...', '.....x.....'],
   mail: ['xxxxxxxxxxxxx', 'xx.........xx', 'x.x.......x.x', 'x..xx...xx..x', 'x....xxx....x', 'x...........x', 'x...........x', 'xxxxxxxxxxxxx'],
   download: ['.....xx.....', '.....xx.....', '.....xx.....', '.....xx.....', '..x..xx..x..', '...x.xx.x...', '....xxxx....', '.....xx.....', 'xx........xx', 'xx........xx', 'xxxxxxxxxxxx'],
