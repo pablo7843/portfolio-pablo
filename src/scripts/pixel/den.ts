@@ -1,7 +1,7 @@
 // Portada: la guarida en sección, con la ciudad detrás. Cada objeto es una sección de la web.
 import { bake, C, damp, fireworks, P, party, rainfall, skyline, snowfall, skyNow, skyTop, wave, type Scene } from './kit';
 
-const LOG = ['$ NMAP -SV OBJETIVO', '80/TCP  OPEN HTTP', '443/TCP OPEN HTTPS', '1433    MS-SQL', '$ CAT FLAG.TXT', 'FLAG{CONTRATA_A_PABLO}', '$ ./DEPLOY.PS1', 'IIS ...... OK', 'SQL ...... OK', '$ TAIL -F LOGS', 'LOGIN OK ROOT', 'ACCESO CONCEDIDO'];
+const LOG = ['$ NMAP -SV OBJETIVO', '80/TCP  OPEN HTTP', '443/TCP OPEN HTTPS', '1433    MS-SQL', '$ CAT FLAG.TXT', 'FLAG{HOLA_CURIOSO}', '$ ./DEPLOY.PS1', 'IIS ...... OK', 'SQL ...... OK', '$ TAIL -F LOGS', 'LOGIN OK ROOT', 'ACCESO CONCEDIDO'];
 
 export default function den(el: HTMLElement): Scene {
   const wide = el.clientWidth > 900, H = 236, G = 216;

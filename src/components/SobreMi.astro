@@ -26,8 +26,6 @@ const fields = [
   { k: eduLabel,                            v: 'DAW · DAM · Ciberseguridad' },
   { k: t('about.f.focus').toUpperCase(),    v: t('about.card.focus') },
 ];
-const statusLabel = t('about.f.status').toUpperCase();
-const statusVal   = t('about.card.status');
 
 const traits = t('about.traits').split(',');
 
@@ -103,10 +101,6 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
               <span class="dsr-val">{f.v}</span>
             </div>
           ))}
-          <div class="dsr-row">
-            <span class="dsr-key">{statusLabel}</span>
-            <span class="dsr-val dsr-status">{statusVal}</span>
-          </div>
         </div>
 
         <!-- Notas en el hueco bajo los datos -->
@@ -335,11 +329,6 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
   .dsr-key { color: var(--accent-amber); letter-spacing: 1px; }
   .dsr-val { color: color-mix(in srgb, var(--primary-color) 72%, #ffffff); }
   html.light-mode .dsr-val { color: var(--text-secondary); }
-  .dsr-status {
-    color: var(--primary-color);
-    font-weight: bold;
-    text-shadow: 0 0 6px color-mix(in srgb, var(--primary-color) 50%, transparent);
-  }
 
   /* ── Mugshot ── */
   .dsr-mug {
