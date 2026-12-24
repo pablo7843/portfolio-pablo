@@ -30,7 +30,7 @@ const currentLang = (lang as keyof typeof ui) || 'en';
 const t = useTranslations(currentLang);
 ---
 
-<Layout title={currentLang === 'es' ? 'PC//SEC · La guarida de Pablo Climent' : "PC//SEC · Pablo Climent's den"} lang={currentLang} image={`/og-${currentLang}.png`} description={`Pablo Climent Sanfélix · ${t('hero.role')}. ${t('hero.now')}.`}>
+<Layout title={currentLang === 'es' ? 'PC//SEC · La guarida de Pablo Climent' : "PC//SEC · Pablo Climent's den"} lang={currentLang} image={`/og-${currentLang}.png`} description={`Pablo Climent Sanfélix · ${t('hero.role')}.`}>
   <Header currentLang={currentLang} />
   <SideNav />
   <Hero />

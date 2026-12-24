@@ -11,7 +11,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 <section id="arcade" class="arcade">
   <SectionHead kicker={t('arcade.kicker')} title={t('arcade.title')} sub={t('arcade.sub')} />
   <Stage scene="arcade" ratio="312/124" alt={t('arcade.alt')} class="stage-frame"
-    labels={[{ id: 'fw', text: 'firewall', data: { load: 'fw' } }, { id: 'run', text: t('arcade.run'), data: { load: 'run' } }, { id: 'phish', text: t('arcade.phish'), data: { load: 'phish' } }, { id: 'volley', text: t('arcade.volley'), data: { load: 'volley' } }, { id: 'wall', text: t('den.wall'), data: { load: 'wall' } }, { id: 'omega', href: '#experience', text: t('arcade.omega') }]} />
+    labels={[{ id: 'fw', text: 'firewall', data: { load: 'fw' } }, { id: 'run', text: t('arcade.run'), data: { load: 'run' } }, { id: 'phish', text: t('arcade.phish'), data: { load: 'phish' } }, { id: 'volley', text: t('arcade.volley'), data: { load: 'volley' } }, { id: 'wall', text: t('den.wall'), data: { load: 'wall' } }]} />
   <button type="button" id="boss-btn" data-load="boss" hidden><Px name="skull" size={2} /> {t('boss.btn')}</button>
   <a id="guard-link" href={`/${getLangFromUrl(Astro.url)}/guardian/`}><Px name="shield" size={2} /> {getLangFromUrl(Astro.url) === 'es' ? 'Engaña al guardián (IA)' : 'Fool the guardian (AI)'}</a>
   <div id="game">

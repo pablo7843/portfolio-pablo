@@ -1,14 +1,14 @@
-// Sala arcade: guiño a los eventos gaming. Cinco recreativas que cargan su juego en la pantalla de abajo y un marcador con tus récords.
+// Sala arcade: cinco recreativas que cargan su juego en la pantalla de abajo y un marcador con tus récords.
 import { bake, C, wave, type P, type Scene } from './kit';
 const O = '#ff6b3d', read = (k: string) => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } };
 export default function arcade(el: HTMLElement): Scene {
   const big = el.clientWidth > 700, w = big ? 312 : 190, dy = big ? 0 : 33, h = 124 + dy, F = 100, en = document.documentElement.lang === 'en', c = w / 2;
-  const X = big ? { fw: 18, run: 53, phish: 88, volley: 123, wall: 158, board: 188, vr: 196, omega: 260 } : { fw: 1, run: 30, phish: 59, volley: 88, wall: 117, board: 41, vr: -99, omega: 146 };
+  const X = big ? { fw: 18, run: 53, phish: 88, volley: 123, wall: 158, board: 188, vr: 196, prize: 260 } : { fw: 1, run: 30, phish: 59, volley: 88, wall: 117, board: 41, vr: -99, prize: 146 };
   let room: HTMLCanvasElement, key = 0, sel = 'fw';
   const machine = (p: P, x: number, name: string, a: string, b: string, d: string) => { p.box(x, 48, 28, 52, a, b, d); p.r(x + 2, 50, 24, 9, C.y); p.tc(name, x + 14, 52, C.R); p.r(x + 3, 61, 22, 17, C.k); p.r(x + 1, 80, 26, 5, b); p.r(x + 6, 77, 1, 3, C.s); p.r(x + 5, 76, 3, 2, C.r); p.r(x + 15, 81, 2, 2, C.y); p.r(x + 20, 81, 2, 2, C.n); p.r(x + 8, 88, 12, 8, d); p.r(x + 13, 90, 2, 3, C.y); };
   return {
     w, h,
-    spots: { fw: [X.fw, 48 + dy, 28, 52], run: [X.run, 48 + dy, 28, 52], phish: [X.phish, 48 + dy, 28, 52], volley: [X.volley, 48 + dy, 28, 52], wall: [X.wall, 48 + dy, 28, 52], omega: [X.omega, 57 + dy, 44, 43] },
+    spots: { fw: [X.fw, 48 + dy, 28, 52], run: [X.run, 48 + dy, 28, 52], phish: [X.phish, 48 + dy, 28, 52], volley: [X.volley, 48 + dy, 28, 52], wall: [X.wall, 48 + dy, 28, 52] },
     on(type, d) { if (type === 'cabinet') sel = d.id; },
     draw(p, { t, W, ox, hot }) {
       const L = -ox;
@@ -33,8 +33,8 @@ export default function arcade(el: HTMLElement): Scene {
       if (big) p.r(X.board + 34, 72, 3, 12, C.S);
       // Realidad virtual (en móvil no cabe)
       const v = X.vr, s = Math.round(Math.sin(t * 2) * 2); if (big) { p.r(v - 6, F - 1, 28, 2, C.c); p.spr('back', v + 1, F - 18); p.r(v + 4, F - 15, 8, 4, C.k); p.r(v + 5, F - 14, 6, 2, wave(t * 2) ? C.c : C.w); p.r(v - 4 + s, F - 14 + s, 3, 4, C.k); p.r(v - 3 + s, F - 13 + s, 1, 1, C.c); p.r(v + 17 + s, F - 12 - s, 3, 4, C.k); p.r(v + 18 + s, F - 11 - s, 1, 1, C.r); }
-      // Mostrador del evento
-      const o = X.omega; p.r(o + 2, 58, 2, 42, C.S); p.r(o + 40, 58, 2, 42, C.S); p.box(o, 56, 44, 13, C.k, O); p.tc('OMEGA', o + 22, 60, O); p.box(o + 2, 84, 40, 16, O, '#ff9a72', '#a5482f'); p.spr('trophy', o + 6, 74, { col: C.y }); p.r(o + 23, 79, 15, 5, C.k); p.r(o + 24, 80, 13, 3, C.s); p.r(o + 26, 81, 3, 1, C.k); p.r(o + 33, 81, 2, 1, C.r); p.tc('GG', o + 22, 90, C.k);
+      // Mostrador de premios
+      const o = X.prize; p.r(o + 2, 58, 2, 42, C.S); p.r(o + 40, 58, 2, 42, C.S); p.box(o, 56, 44, 13, C.k, O); p.tc(en ? 'PRIZES' : 'PREMIOS', o + 22, 60, O); p.box(o + 2, 84, 40, 16, O, '#ff9a72', '#a5482f'); p.spr('trophy', o + 6, 74, { col: C.y }); p.r(o + 23, 79, 15, 5, C.k); p.r(o + 24, 80, 13, 3, C.s); p.r(o + 26, 81, 3, 1, C.k); p.r(o + 33, 81, 2, 1, C.r); p.tc('GG', o + 22, 90, C.k);
       p.spr('cat', L + W - 20 - Math.round(Math.sin(t * .4) * 5), F + 6); p.c.restore();
     },
   };

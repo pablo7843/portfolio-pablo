@@ -25,8 +25,6 @@ const i18nData = {
     projectOficina:       t('terminal.projects.oficina'),
     projectGuardian:      t('terminal.projects.guardian'),
     projectVigia:         t('terminal.projects.vigia'),
-    expLoteria:           t('terminal.exp.lot'),
-    expOmega:             t('terminal.exp.omega'),
     expXsi:               t('terminal.exp.xsi'),
     errCmd:               t('terminal.error.cmd'),
     errDir:               t('terminal.error.dir'),
@@ -36,7 +34,7 @@ const i18nData = {
 const expandLabel = lang === 'es' ? 'Ampliar terminal' : 'Expand terminal';
 const closeLabel  = lang === 'es' ? 'Cerrar'           : 'Close';
 const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para comandos.' : 'Session expanded. Type "help" for commands.';
-const chips = ['help', 'neofetch', 'cat Loteria-Manises.txt', 'nmap', 'sudo hire pablo', 'play', lang === 'es' ? 'clima' : 'weather', lang === 'es' ? 'modo ambar' : 'mode amber', 'cat', 'ctf', 'hack'];
+const chips = ['help', 'neofetch', 'cat Vigia.txt', 'nmap', 'sudo hire pablo', 'play', lang === 'es' ? 'clima' : 'weather', lang === 'es' ? 'modo ambar' : 'mode amber', 'cat', 'ctf', 'hack'];
 ---
 
 <!-- Compact terminal -->
@@ -311,8 +309,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 "Guardian.txt":               i18n.projectGuardian,
             },
             "experience": {
-                "Loteria-Manises.txt": i18n.expLoteria,
-                "Omega-World-Games.txt": i18n.expOmega,
                 "XSI.txt":             i18n.expXsi,
             },
             "contact": {
