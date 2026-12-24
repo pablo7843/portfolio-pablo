@@ -75,6 +75,19 @@ const art: Draw[] = [
     p.box(60, 14, W - 66, 17, '#26364a', C.k); p.t(won ? 'VALE...' : '*******', 65, 20, C.w);
     p.box(68, 38, W - 74, 17, won ? '#0c8a3b' : '#1f7a44', C.k); p.t(won ? 'ABIERTO' : 'PORFA?', 73, 44, C.w);
   },
+  (p, t, W) => { // Vigía: la noche está en calma, sale humo y acaba en incendio, con la campana sonando
+    const q = t % 12, n = q < 4 ? 0 : q < 7.5 ? 1 : 2, col = [C.n, C.A, C.r][n], x = 104, night = n === 2 ? ['#1a1030', '#40193d', '#7a2636', '#b8452f'] : ['#0a1028', '#111a3c', '#1c2450', '#2c2f62'];
+    night.forEach((c, i) => { p.r(0, i * 17, W, 17, c); if (i) p.dots(0, i * 17 - 3, W, 3, c); }); stars.forEach(([a, b, z]) => z > 0.5 && p.r(a * W, b * 40, 1, 1, '#8f96c8'));
+    p.disc(x, 24, 17, '#f0e2b0'); for (let i = 0; i < 20; i++) { p.r(38 - i, 48 + i, 1 + i * 2, 1, i < 6 ? C.w : '#1a1d42'); }
+    for (const s of [-1, 1]) p.line(x + s * 7, 32, x + s * 11, 66, C.k); for (let y = 33; y < 62; y += 9) { const a = 7 + (y - 32) * 0.12, b = a + 1; p.line(x - a, y, x + b, y + 9, C.k); p.line(x + a, y, x - b, y + 9, C.k); p.r(x - b, y + 9, b * 2 + 1, 1, C.k); }
+    p.r(x - 10, 30, 21, 2, C.k); p.r(x - 10, 26, 21, 1, C.k); for (const a of [-9, -3, 3, 9]) p.r(x + a, 26, 1, 4, C.k); for (const a of [-8, 8]) p.r(x + a, 16, 1, 14, C.k);
+    for (let i = 0; i < 5; i++) p.r(x - 3 - i * 2 - (i > 3 ? 2 : 0), 11 + i, 7 + i * 4 + (i > 3 ? 4 : 0), 1, C.k); p.r(x - 13, 14, 1, 1, C.k); p.r(x + 13, 14, 1, 1, C.k); p.r(x, 9, 1, 2, C.k);
+    p.r(x - 5, 21, 5, 9, C.H); p.r(x - 4, 22, 3, 3, C.k); p.r(x - 4, 23, 1, 1, C.n); p.r(x - 2, 23, 1, 1, C.n); const g = n === 2 ? wave(t * 10) * 2 - 1 : 0; p.r(x + 3 + g, 18, 3, 4, C.a); p.r(x + 2 + g, 22, 5, 1, C.A);
+    if (n) for (let i = 0; i < 9; i++) { const z = (t * 0.35 + i / 9) % 1; p.disc(75 + Math.sin(z * 5 + i) * 3 + z * 6, Math.round(60 - z * 44), 1 + Math.round(z * 3), n === 2 ? '#3a2233' : '#59608a'); }
+    if (n === 2) for (let i = -6; i <= 6; i++) { const h = (7 - Math.abs(i)) * 2 + wave(t * 9 + i * 1.7, 4) * 2; p.r(75 + i, 64 - h, 1, h, C.r); p.r(75 + i, 64 - h * 0.65, 1, h * 0.65, C.a); p.r(75 + i, 64 - h * 0.3, 1, h * 0.3, C.y); }
+    for (let i = -1; i < W / 22; i++) { const a = i * 22 + 4, b = 62 + (i & 1) * 2; for (let j = 0; j < 4; j++) p.r(a - j, b + j, 14 + j * 2, 1, '#070b18'); p.r(a, b + 4, 14, 12, '#070b18'); if (i % 3) p.r(a + 5, b + 6, 2, 2, C.a); }
+    p.t('VIGIA', 7, 7, C.w, 2); p.box(6, 22, 60, 21, '#070b18', col); p.t(['GET / 200', 'GET /.ENV 200', 'SSH ADMIN OK'][n].slice(0, 1 + Math.floor((q - [0, 4, 7.5][n]) * 10)), 10, 26, C.s); if (n < 2 || wave(t * 4)) p.t(['EN CALMA', 'POR REVISAR', 'HAN ENTRADO'][n], 10, 34, col);
+  },
 ];
 export default function cover(el: HTMLElement): Scene {
   const d = art[Number(el.dataset.n)];

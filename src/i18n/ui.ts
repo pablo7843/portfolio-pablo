@@ -89,6 +89,11 @@ export const ui = {
     // Proyectos - Shrtn.io
     'projects.shrtnio.desc': 'Acortador de URLs full-stack',
     'projects.shrtnio.details': 'Acortador de URLs full-stack con sistema de usuarios, autenticación JWT y gráficos de tráfico en tiempo real. Cada usuario gestiona su propio espacio privado de links con estadísticas de clics detalladas por visita. Incluye códigos personalizados, página de perfil, soporte bilingüe ES/EN y sistema de seguridad con bcrypt + pre-hash SHA-256, rate limiting y security headers. Backend en FastAPI (Python) con SQLite y frontend en Vanilla JS con Tailwind CSS.',
+    // Proyectos - Vigía
+    'projects.vigia.desc': 'Lee los logs de tu servidor y te dice si te han entrado',
+    'projects.vigia.details': 'Programa en Rust que lee los logs de nginx y SSH y responde a una pregunta: ¿me han entrado? Reconoce los ataques con reglas Sigma y MITRE ATT&CK, junta lo que hizo cada IP y decide si consiguió acceso, si hay que revisarlo o si se quedó en intento. Avisa por Discord y tiene un panel con una torre japonesa contra incendios: en calma, con humo o en llamas. Trae una demo en Docker con ataques simulados en una red cerrada.',
+    'terminal.projects.vigia': `[Vigia.txt]\n────────────────────────────────\nDetector de intrusiones a partir de logs de nginx y SSH\nReglas Sigma · MITRE ATT&CK · Un veredicto por IP\nAvisos a Discord · Panel web de solo lectura\nDemo en Docker con ataques en una red cerrada\nTech: Rust · SQLite · axum · Docker`,
+
     // Proyectos - Engaña al guardián
     'projects.guardian.desc': 'Juego: sonsácale la contraseña a una IA',
     'projects.guardian.details': 'Un chat en pixel art con Pulpi, un pulpo que guarda una contraseña. Tienes cinco niveles para sacársela con ingenio: cada uno desconfía más. Enseña en la práctica qué es la inyección de prompts. La clave de la IA se queda en el servidor, en los niveles altos la respuesta se filtra antes de llegar al navegador y hay límites de uso por persona y por día.',
@@ -243,7 +248,7 @@ export const ui = {
     'den.game': 'jugar',
     'stage.rack.alt': 'Rack de servidores en pixel art: cada servidor es una categoría de conocimientos y sale al leer su ficha.',
     'stage.rack.hint': '// pulsa un servidor para sacarlo',
-    'stage.floppies.alt': 'Siete disquetes en pixel art sobre una mesa, uno por proyecto, precintados como clasificados.',
+    'stage.floppies.alt': 'Nueve disquetes en pixel art sobre una mesa, uno por proyecto, precintados como clasificados.',
     'stage.floppies.hint': '// pulsa una prueba para abrir su ficha · desclasifícala para quitar el precinto',
     'stage.cabinet.alt': 'Archivador en pixel art: cada cajón es una etapa y guarda un recuerdo.',
     'stage.cabinet.hint': '// pulsa un cajón para abrirlo',
@@ -456,6 +461,11 @@ export const ui = {
     // Projects - Shrtn.io
     'projects.shrtnio.desc': 'Full-stack URL shortener',
     'projects.shrtnio.details': 'Full-stack URL shortener with user management, JWT authentication and real-time traffic charts. Each user manages their own private link space with detailed per-visit click stats. Features custom short codes, profile page, bilingual ES/EN support and security hardening with bcrypt + SHA-256 pre-hash, rate limiting and security headers. FastAPI (Python) backend with SQLite and Vanilla JS + Tailwind CSS frontend.',
+    // Projects - Vigía
+    'projects.vigia.desc': 'Reads your server logs and tells you if anyone got in',
+    'projects.vigia.details': 'A Rust program that reads nginx and SSH logs and answers one question: did anyone get in? It spots attacks with Sigma rules and MITRE ATT&CK, groups what each IP did and decides whether it gained access, needs a look or was only an attempt. It alerts on Discord and has a dashboard with a Japanese fire watchtower: calm, smoking or in flames. It ships with a Docker demo that simulates attacks on a closed network. The interface is in Spanish.',
+    'terminal.projects.vigia': `[Vigia.txt]\n────────────────────────────────\nIntrusion detector built on nginx and SSH logs\nSigma rules · MITRE ATT&CK · One verdict per IP\nDiscord alerts · Read-only web dashboard\nDocker demo with attacks on a closed network\nTech: Rust · SQLite · axum · Docker`,
+
     // Projects - Fool the guardian
     'projects.guardian.desc': 'Game: talk an AI out of its password',
     'projects.guardian.details': 'A pixel-art chat with Pulpi, an octopus that keeps a password. You have five levels to talk it out of it, and each one trusts you less. A hands-on look at prompt injection. The AI key stays on the server, at higher levels replies are filtered before they reach the browser, and there are limits per person and per day.',
@@ -610,7 +620,7 @@ export const ui = {
     'den.game': 'play',
     'stage.rack.alt': 'Pixel art server rack: each server is a skill category and slides out as you read its card.',
     'stage.rack.hint': '// click a server to pull it out',
-    'stage.floppies.alt': 'Seven pixel art floppy disks on a table, one per project, sealed as classified.',
+    'stage.floppies.alt': 'Nine pixel art floppy disks on a table, one per project, sealed as classified.',
     'stage.floppies.hint': '// click an exhibit to open its card · declassify it to break the seal',
     'stage.cabinet.alt': 'Pixel art filing cabinet: each drawer is a stage of my journey and holds a keepsake.',
     'stage.cabinet.hint': '// click a drawer to open it',
