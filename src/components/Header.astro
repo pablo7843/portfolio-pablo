@@ -6,7 +6,7 @@ const { currentLang } = Astro.props;
 <header>
     <div class="header-container">
         <div class="logo">
-            <a href={`/${currentLang}/`} aria-label="Volver al inicio">
+            <a href={`/${currentLang}/`} aria-label={currentLang === 'es' ? 'Volver al inicio' : 'Back to home'}>
                 <Px name="me" size={2.75} class="logo-px" />
             </a>
         </div>
