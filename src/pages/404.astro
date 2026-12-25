@@ -3,13 +3,10 @@ import Stage from '../components/Stage.astro';
 import Layout from '../layouts/Layout.astro';
 import '../styles/terminal.css';
 
-const { pathname } = Astro.url;
-const currentLang = pathname.startsWith('/es') ? 'es' : 'en';
-
 const title = "404 · PC//SEC";
 ---
 
-<Layout title={title} lang={currentLang}>
+<Layout title={title} lang="en">
     <div class="page-wrapper">
         <main class="terminal-window">
             <div class="window-header">
@@ -28,7 +25,7 @@ const title = "404 · PC//SEC";
                     </div>
                 </header>
 
-                <Stage scene="jail" ratio="200/92" alt={currentLang === 'es' ? 'El encapuchado, encerrado en una celda; fuera, un gato lleva la llave.' : 'The hooded figure locked in a cell; outside, a cat carries the key.'} class="stage-frame jail" />
+                <Stage scene="jail" ratio="200/92" alt="The hooded figure locked in a cell; outside, a cat carries the key." class="stage-frame jail" />
 
                 <h1 class="glitch-text" data-text="404 - ACCESS DENIED">
                     404 - ACCESS DENIED
@@ -45,7 +42,7 @@ const title = "404 · PC//SEC";
                     
                     <div class="error-box">
                         <span class="error-label">[ERROR]</span>
-                        <span class="error-text">Path not recognized. Unauthorized access detected.</span>
+                        <span class="error-text" data-es="Ruta no reconocida. Se ha detectado un acceso no autorizado.">Path not recognized. Unauthorized access detected.</span>
                     </div>
 
                     <div class="help-section">
@@ -53,22 +50,28 @@ const title = "404 · PC//SEC";
                         <span class="command">run help.exe</span>
                         
                         <nav class="terminal-nav">
-                            <a href={`/${currentLang}/`} class="nav-btn">./home</a>
-                            <a href={`/${currentLang}/#projects`} class="nav-btn">./projects</a>
-                            <a href={`/${currentLang}/#contact`} class="nav-btn">./contact</a>
+                            <a href="/en/" class="nav-btn">./home</a>
+                            <a href="/en/#projects" class="nav-btn">./projects</a>
+                            <a href="/en/#contact" class="nav-btn">./contact</a>
                         </nav>
                     </div>
 
-                    <p class="final-msg">
-                        {currentLang === 'es' 
-                            ? "> El sistema ha bloqueado la ruta. Selecciona un comando arriba para volver." 
-                            : "> Navigation path blocked. Select a valid command above to return."
-                        }
-                    </p>
+                    <p class="final-msg" data-es="> El sistema ha bloqueado la ruta. Selecciona un comando arriba para volver.">&gt; Navigation path blocked. Select a valid command above to return.</p>
                 </div>
             </div>
         </main>
     </div>
+    {/* Hay una sola página 404, generada al compilar: el idioma se elige al abrirla, por la ruta o por el navegador. */}
+    <script is:inline>
+        (() => {
+            const section = location.pathname.split('/')[1];
+            if (section !== 'es' && (section === 'en' || !navigator.language.startsWith('es'))) return;
+            document.documentElement.lang = 'es';
+            document.querySelectorAll('[data-es]').forEach(e => { e.textContent = e.dataset.es; });
+            document.querySelectorAll('.terminal-nav a').forEach(a => { a.href = a.getAttribute('href').replace('/en/', '/es/'); });
+            document.querySelector('.jail canvas').setAttribute('aria-label', 'El encapuchado, encerrado en una celda; fuera, un gato lleva la llave.');
+        })();
+    </script>
 </Layout>
 
 <style>

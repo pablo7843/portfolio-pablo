@@ -19,11 +19,11 @@ const attrLabel    = isEs ? 'ATRIBUTOS'        : 'ATTRIBUTES';
 
 // ── Data fields (amber label · value) ──
 const fields = [
-  { k: 'NAME',                              v: 'Pablo Climent Sanfélix' },
+  { k: isEs ? 'NOMBRE' : 'NAME',            v: 'Pablo Climent Sanfélix' },
   { k: t('about.f.role').toUpperCase(),     v: t('about.card.role') },
   { k: t('about.f.location').toUpperCase(), v: t('about.card.location') },
   { k: t('about.f.langs').toUpperCase(),    v: t('about.card.langs') },
-  { k: eduLabel,                            v: 'DAW · DAM · Ciberseguridad' },
+  { k: eduLabel,                            v: `DAW · DAM · ${isEs ? 'Ciberseguridad' : 'Cybersecurity'}` },
   { k: t('about.f.focus').toUpperCase(),    v: t('about.card.focus') },
 ];
 

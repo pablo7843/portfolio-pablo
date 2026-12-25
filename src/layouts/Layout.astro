@@ -42,7 +42,7 @@ const { title = 'PC//SEC', lang = 'en', description, image } = Astro.props;
 
 		<!-- Scroll progress terminal bar -->
 		<aside id="scroll-bar" aria-hidden="true">
-			<span id="sp-section">&gt; INICIO_</span>
+			<span id="sp-section">&gt; {lang === 'es' ? 'INICIO' : 'HOME'}_</span>
 			<span id="sp-blocks"></span>
 			<span id="sp-pct">[00%]</span>
 			<span id="sp-run"><Px name="police" size={1.5} /><Px name="run1" size={1.5} /><Px name="run2" size={1.5} /></span>
@@ -256,7 +256,7 @@ const initScrollBar = () => {
     const headings = Array.from(
       document.querySelectorAll<HTMLElement>('h1, h2.glitch-text')
     );
-    let label = 'INICIO';
+    let label = document.documentElement.lang === 'es' ? 'INICIO' : 'HOME';
     for (const h of headings) {
       const rect = h.getBoundingClientRect();
       if (rect.top <= window.innerHeight * 0.55) {
