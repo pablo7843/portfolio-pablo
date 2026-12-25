@@ -42,7 +42,7 @@ De más a menos complejo, como en la web:
 |---|---|---|
 | [Vigía](https://github.com/pablo7843/vigia) | Lee los logs de tu servidor y te dice si te han entrado | Rust, SQLite, Docker |
 | [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | App para explorar el universo Star Wars, también sin conexión | Kotlin, Android |
-| [QRiatura](https://github.com/pablo7843/qr_shield) | Lector de QR que convierte cada código en una criatura y avisa si muerde | Flutter, Android |
+| [QRiatura](https://github.com/pablo7843/qriatura) | Lector de QR que convierte cada código en una criatura y avisa si muerde | Flutter, Android |
 | [Oficina viva](https://github.com/pablo7843/oficina-viva) | Oficina en pixel art que reacciona a tu código | Rust, Tauri |
 | [Shrtn.io](https://github.com/pablo7843/shrtn.io) | Acortador de URL con usuarios y estadísticas | Python, FastAPI |
 | [Bot Discord](https://github.com/pablo7843/discord-bot) | Recordatorios que entienden fechas en español | Python, Supabase, Docker |
