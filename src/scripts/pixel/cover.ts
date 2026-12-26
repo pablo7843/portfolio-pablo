@@ -3,12 +3,13 @@ import { bake, C, rng, wave, type P, type Scene } from './kit';
 type Draw = (p: P, t: number, W: number) => void;
 const R0 = rng(11), stars = Array.from({ length: 46 }, () => [R0(), R0(), R0()]);
 // QRiatura: un código de mentira y dos criaturas sacadas de la app. Cada letra es un color de su bicho.
+const en = document.documentElement.lang === 'en'; // los rótulos van en el idioma de la página
 const INK = '#17122b', R1 = rng(5), QR = Array.from({ length: 21 }, () => Array.from({ length: 21 }, () => R1() > 0.5));
 for (const [x, y] of [[0, 0], [14, 0], [0, 14]]) for (let j = -1; j < 8; j++) for (let i = -1; i < 8; i++) if (QR[y + j]?.[x + i] !== undefined) { const d = Math.max(Math.abs(i - 3), Math.abs(j - 3)); QR[y + j][x + i] = d === 3 || d < 2; }
 const beast = (rows: string, b: string, s: string, a: string) => ({ rows: rows.split(' '), col: { k: INK, w: '#fff', e: '#ffe14d', b, s, a } as Record<string, string> });
 const BEASTS = [
-  { ...beast('.....kk..........kk..... ....kaak........kaak.... ....kaak........kaak.... ...kkkbkkkkkkkkkkbkkk... .kkbbbbbbbbbbbbbbbbbbkk. kbbbbbsbsbbbbbbsbsbbbbbk kbssbbbsssbbbbsssbbbssbk ksbskkkkkkkbbkkkkkkksbsk kbbbkwwwwwkbbkwwwwwkbbbk kbbbkwwkkwkbbkwwkkwkbbbk kbbbkwkkkwkbbkwkkkwkbbbk kbbbkwkkkwksskwkkkwkbbbk ksbbkwwwwwkbbkwwwwwkbbsk kbbbkkkkkkkbbkkkkkkkbbbk .kbsbbbssbsbbsbssbbbsbk. ..kbbbbsbskbbksbsbbbbk.. ..kbbbbbbbbkkbbbbbbbbk.. ..ksbsbbbbbbbbbbbbsbsk.. ..kbbbsssbbssbbsssbbbk.. ..kbbbbbsbbssbbsbbbbbk.. ...kbbbbbbssssbbbbbbk... ...kbbbbkkkkkkkkbbbbk... ..kbbbbbk......kbbbbbk.. ...kkkkk........kkkkk...', '#ff8fcb', '#ee6fb4', '#fff'), bg: '#c4f53b', says: 'ES MANSA' },
-  { ...beast('..k...k...kkkk...k...k.. .kbk.kbk.kbbbbk.kbk.kbk. .kbbkkbbkkbbbbkkbbkkbbk. .kbbbkbbbbbbbbbbbbkbbbk. .kbbbbbbbbbbbbbbbbbbbbk. .kbbbbbbbbbbbbbbbbbbbbk. .kbbsssbbbbbbbbbbsssbbk. .kbskkkkkkkbbkkkkkkksbk. .kbbkkksssksskssskkkbbk. .ksskekkkskbbkskkkekssk. .kbbkekkkkkbbkkkkkekbbk. .kbskekkkekbbkekkkeksbk. .kbbkeeeeekbbkeeeeekbbk. .kbskkkkkkkbbkkkkkkksbk. .kbbsbbbbbbssbbbbbbsbbk. .kbsbskkkkkkkkkkkksbsbk. .kbbsbkwwkwwkwwkwkbsbbk. .kbbsskkwkkwkkwkkkssbbk. .kbbbbbkkkkkkkkkkbbbbbk. .kbbbbbbbsbssbsbbbbbbbk. .kbbbbsbbbbbbbbbbsbbbbk. .kbbkkbbkkbbbbkkbbkkbbk. .kbbkkbbkkbbbbkkbbkkbbk. ..kk..kk..kkkk..kk..kk..', '#5a1a78', '#451160', '#fff1cc'), bg: '#ff4d68', says: 'MUERDE!' },
+  { ...beast('.....kk..........kk..... ....kaak........kaak.... ....kaak........kaak.... ...kkkbkkkkkkkkkkbkkk... .kkbbbbbbbbbbbbbbbbbbkk. kbbbbbsbsbbbbbbsbsbbbbbk kbssbbbsssbbbbsssbbbssbk ksbskkkkkkkbbkkkkkkksbsk kbbbkwwwwwkbbkwwwwwkbbbk kbbbkwwkkwkbbkwwkkwkbbbk kbbbkwkkkwkbbkwkkkwkbbbk kbbbkwkkkwksskwkkkwkbbbk ksbbkwwwwwkbbkwwwwwkbbsk kbbbkkkkkkkbbkkkkkkkbbbk .kbsbbbssbsbbsbssbbbsbk. ..kbbbbsbskbbksbsbbbbk.. ..kbbbbbbbbkkbbbbbbbbk.. ..ksbsbbbbbbbbbbbbsbsk.. ..kbbbsssbbssbbsssbbbk.. ..kbbbbbsbbssbbsbbbbbk.. ...kbbbbbbssssbbbbbbk... ...kbbbbkkkkkkkkbbbbk... ..kbbbbbk......kbbbbbk.. ...kkkkk........kkkkk...', '#ff8fcb', '#ee6fb4', '#fff'), bg: '#c4f53b', says: en ? 'IT IS TAME' : 'ES MANSA' },
+  { ...beast('..k...k...kkkk...k...k.. .kbk.kbk.kbbbbk.kbk.kbk. .kbbkkbbkkbbbbkkbbkkbbk. .kbbbkbbbbbbbbbbbbkbbbk. .kbbbbbbbbbbbbbbbbbbbbk. .kbbbbbbbbbbbbbbbbbbbbk. .kbbsssbbbbbbbbbbsssbbk. .kbskkkkkkkbbkkkkkkksbk. .kbbkkksssksskssskkkbbk. .ksskekkkskbbkskkkekssk. .kbbkekkkkkbbkkkkkekbbk. .kbskekkkekbbkekkkeksbk. .kbbkeeeeekbbkeeeeekbbk. .kbskkkkkkkbbkkkkkkksbk. .kbbsbbbbbbssbbbbbbsbbk. .kbsbskkkkkkkkkkkksbsbk. .kbbsbkwwkwwkwwkwkbsbbk. .kbbsskkwkkwkkwkkkssbbk. .kbbbbbkkkkkkkkkkbbbbbk. .kbbbbbbbsbssbsbbbbbbbk. .kbbbbsbbbbbbbbbbsbbbbk. .kbbkkbbkkbbbbkkbbkkbbk. .kbbkkbbkkbbbbkkbbkkbbk. ..kk..kk..kkkk..kk..kk..', '#5a1a78', '#451160', '#fff1cc'), bg: '#ff4d68', says: en ? 'IT BITES!' : 'MUERDE!' },
 ];
 // Oficina viva: suelo en isométrica. u baja hacia la derecha y v hacia la izquierda, de 0 a 40.
 const X = (u: number, v: number) => 41 + u - v, Y = (u: number, v: number, z = 0) => 29 + (u + v) / 2 - z;
@@ -40,12 +41,12 @@ const art: Draw[] = [
       if ((x * 73 + y * 151 + x * y * 31) % 97 / 97 >= out) { if (x < 21 && y < 21 && QR[y][x]) p.r(x0 + 3 + x * 2, 16 + y * 2, 2, 2, INK); }
       else if (ch !== '.') p.r(x0 + x * 2, 13 + y * 2 - (y < 20 ? wave(t * 2) : 0), 2, y === 19 ? 4 : 2, col[ch]);
     }));
-    p.t('QRIATURA', x0 + 57, 20, INK, 2); p.r(x0 + 57, 39, 65, 15, INK); p.tc(out ? says : 'MUERDE O NO?', x0 + 89, 44, out ? bg : C.w);
+    p.t('QRIATURA', x0 + 57, 20, INK, 2); p.r(x0 + 57, 39, 65, 15, INK); p.tc(out ? says : en ? 'DOES IT BITE?' : 'MUERDE O NO?', x0 + 89, 44, out ? bg : C.w);
   },
   (p, t, W) => { // SecDash
     p.r(0, 0, W, 74, '#050d18'); p.r(0, 0, W, 9, '#0d1f36'); [C.r, C.A, C.n].forEach((c, i) => p.r(4 + i * 5, 3, 3, 3, c)); p.t('SECDASH', W - 34, 2, C.c);
     p.disc(34, 42, 26, '#0b2036'); p.disc(34, 42, 25, '#07131f'); p.r(9, 42, 51, 1, '#143a5a'); p.r(34, 17, 1, 51, '#143a5a'); for (let i = 0; i < 9; i++) { const a = t * 1.8 - i * 0.07; p.line(34, 42, 34 + Math.cos(a) * 24, 42 + Math.sin(a) * 24, i ? '#12507e' : C.c); } [[24, 30], [46, 50], [40, 28]].forEach(([x, y], i) => wave(t * 2 + i * 0.6) && p.r(x, y, 3, 3, i ? C.r : C.A));
-    for (let i = 0; i < 7; i++) { const v = 8 + Math.abs(Math.sin(t * 0.8 + i)) * 26; p.r(70 + i * 7, 50 - v, 5, v, i === 4 ? C.r : '#2496ED'); } p.r(68, 51, W - 74, 1, '#143a5a'); p.t('IP 45.9.1.7  72/100', 68, 56, C.r); p.t('HASH ....... LIMPIO', 68, 64, C.n);
+    for (let i = 0; i < 7; i++) { const v = 8 + Math.abs(Math.sin(t * 0.8 + i)) * 26; p.r(70 + i * 7, 50 - v, 5, v, i === 4 ? C.r : '#2496ED'); } p.r(68, 51, W - 74, 1, '#143a5a'); p.t('IP 45.9.1.7 72/100', 60, 56, C.r); p.t(en ? 'HASH ....... CLEAN' : 'HASH ...... LIMPIO', 60, 64, C.n);
   },
   (p, t, W) => { // Code Security Reviewer
     p.r(0, 0, W, 74, '#0c1220'); p.r(0, 0, 12, 74, '#141c30'); const c = ['#61DAFB', C.p, C.A, C.n]; for (let i = 0; i < 12; i++) { p.t(String((i + 1) % 10), 4, 4 + i * 6, '#33415f'); let x = 16 + (i % 4) * 5; for (let j = 0; j < 4; j++) { const w = 6 + (i * 7 + j * 11) % 20; if (x + w > W - 6) break; p.r(x, 5 + i * 6, w, 2, i === 6 ? C.r : c[(i + j) % 4]); x += w + 3; } }
@@ -53,10 +54,10 @@ const art: Draw[] = [
   },
   (p, t, W) => { // Bot Discord
     p.r(0, 0, W, 74, '#171a35'); p.dots(0, 0, W, 74, '#20244a', 8); p.spr('robot', 16, 16 + wave(t * 2), { k: 3 });
-    ['/NUEVO REGAR', 'EN 2 HORAS', 'HECHO!'].forEach((s, i) => { if (Math.floor(t * 0.9) % 5 <= i) return; const w = s.length * 4 + 7; p.r(72, 10 + i * 19, w, 13, i === 2 ? C.n : '#5865F2'); p.r(70, 14 + i * 19, 2, 4, i === 2 ? C.n : '#5865F2'); p.t(s, 76, 14 + i * 19, i === 2 ? C.k : C.w); });
+    (en ? ['/NEW LAUNDRY', 'IN 2 HOURS', 'DONE!'] : ['/NUEVO REGAR', 'EN 2 HORAS', 'HECHO!']).forEach((s, i) => { if (Math.floor(t * 0.9) % 5 <= i) return; const w = s.length * 4 + 7; p.r(72, 10 + i * 19, w, 13, i === 2 ? C.n : '#5865F2'); p.r(70, 14 + i * 19, 2, 4, i === 2 ? C.n : '#5865F2'); p.t(s, 76, 14 + i * 19, i === 2 ? C.k : C.w); });
   },
   (p, t, W) => { // Shrtn.io
-    p.r(0, 0, W, 74, '#06201d'); p.dots(0, 0, W, 74, '#0a2e29', 8); const q = t * 0.45 % 1, long = 'HTTPS://UNA-URL-LARGUISIMA.COM/A/B/C?ID=1337', x = W / 2;
+    p.r(0, 0, W, 74, '#06201d'); p.dots(0, 0, W, 74, '#0a2e29', 8); const q = t * 0.45 % 1, long = `HTTPS://${en ? 'A-REALLY-LONG-URL' : 'UNA-URL-LARGUISIMA'}.COM/A/B/C?ID=1337`, x = W / 2;
     p.box(4, 12, W - 8, 13, C.k, '#0c6b60'); const off = Math.floor(q * long.length); p.t(long.slice(off, off + Math.floor((W - 16) / 4)), 8, 16, C.c);
     p.box(x - 20, 29, 40, 15, '#009688', '#5fe0d2', '#00594f'); for (let i = 0; i < 4; i++) p.r(x - 14 + i * 8, 34 + wave(t * 6 + i), 4, 4, C.k); p.spr('arrow', x + 24, 33, { col: C.n });
     p.box(x - 32, 49, 64, 15, C.k, C.n); p.tc('SHRTN.IO/' + 'X7F2K'.slice(0, 1 + Math.floor(q * 5)), x, 54, C.n);
@@ -84,8 +85,8 @@ const art: Draw[] = [
     const q = t % 8, won = q > 5.5; p.r(0, 0, W, 74, '#0b2236'); p.dots(0, 0, W, 74, '#123a5a', 8); p.r(0, 64, W, 10, C.a);
     for (let i = 0; i < 5; i++) { const y = 62 - (t * 9 + i * 17) % 62; p.r(12 + i * 27, y, 2, 2, C.c); }
     p.c.save(); p.c.translate(14, Math.round(22 + wave(t * 3) * 2)); p.c.scale(4, 4); p.spr('pulpo', 0, 0, { col: C.p }); p.c.restore();
-    p.box(60, 14, W - 66, 17, '#26364a', C.k); p.t(won ? 'VALE...' : '*******', 65, 20, C.w);
-    p.box(68, 38, W - 74, 17, won ? '#0c8a3b' : '#1f7a44', C.k); p.t(won ? 'ABIERTO' : 'PORFA?', 73, 44, C.w);
+    p.box(60, 14, W - 66, 17, '#26364a', C.k); p.t(won ? (en ? 'FINE...' : 'VALE...') : '*******', 65, 20, C.w);
+    p.box(68, 38, W - 74, 17, won ? '#0c8a3b' : '#1f7a44', C.k); p.t(won ? (en ? 'OPEN' : 'ABIERTO') : en ? 'PLEASE?' : 'PORFA?', 73, 44, C.w);
   },
   (p, t, W) => { // Vigía: la noche está en calma, sale humo y acaba en incendio, con la campana sonando
     const q = t % 12, n = q < 4 ? 0 : q < 7.5 ? 1 : 2, col = [C.n, C.A, C.r][n], x = 104, night = n === 2 ? ['#1a1030', '#40193d', '#7a2636', '#b8452f'] : ['#0a1028', '#111a3c', '#1c2450', '#2c2f62'];
@@ -98,7 +99,7 @@ const art: Draw[] = [
     if (n) for (let i = 0; i < 9; i++) { const z = (t * 0.35 + i / 9) % 1; p.disc(75 + Math.sin(z * 5 + i) * 3 + z * 6, Math.round(60 - z * 44), 1 + Math.round(z * 3), n === 2 ? '#3a2233' : '#59608a'); }
     if (n === 2) for (let i = -6; i <= 6; i++) { const h = (7 - Math.abs(i)) * 2 + wave(t * 9 + i * 1.7, 4) * 2; p.r(75 + i, 64 - h, 1, h, C.r); p.r(75 + i, 64 - h * 0.65, 1, h * 0.65, C.a); p.r(75 + i, 64 - h * 0.3, 1, h * 0.3, C.y); }
     for (let i = -1; i < W / 22; i++) { const a = i * 22 + 4, b = 62 + (i & 1) * 2; for (let j = 0; j < 4; j++) p.r(a - j, b + j, 14 + j * 2, 1, '#070b18'); p.r(a, b + 4, 14, 12, '#070b18'); if (i % 3) p.r(a + 5, b + 6, 2, 2, C.a); }
-    p.t('VIGIA', 7, 7, C.w, 2); p.box(6, 22, 60, 21, '#070b18', col); p.t(['GET / 200', 'GET /.ENV 200', 'SSH ADMIN OK'][n].slice(0, 1 + Math.floor((q - [0, 4, 7.5][n]) * 10)), 10, 26, C.s); if (n < 2 || wave(t * 4)) p.t(['EN CALMA', 'POR REVISAR', 'HAN ENTRADO'][n], 10, 34, col);
+    p.t('VIGIA', 7, 7, C.w, 2); p.box(6, 22, 60, 21, '#070b18', col); p.t(['GET / 200', 'GET /.ENV 200', 'SSH ADMIN OK'][n].slice(0, 1 + Math.floor((q - [0, 4, 7.5][n]) * 10)), 10, 26, C.s); if (n < 2 || wave(t * 4)) p.t((en ? ['ALL QUIET', 'NEEDS REVIEW', 'THEY GOT IN'] : ['EN CALMA', 'POR REVISAR', 'HAN ENTRADO'])[n], 10, 34, col);
   },
 ];
 export default function cover(el: HTMLElement): Scene {

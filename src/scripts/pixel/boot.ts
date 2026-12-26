@@ -25,7 +25,7 @@ export default function boot(el: HTMLElement): Scene {
       // Teclado numérico con la clave cayendo cifra a cifra
       p.box(D - 21, 54, 13, 18, C.S, C.s); p.r(D - 19, 57, 9, 5, C.k); p.r(D - 18, 59, Math.ceil(hack * 7), 1, ok ? C.n : C.A); for (let i = 0; i < 6; i++) p.r(D - 19 + (i % 3) * 3, 65 + (i > 2 ? 3 : 0), 2, 2, wave(t * 8 + i, 5) ? C.k : C.n);
       if (q < 0.28) run(-ox - 16 + (D - 34 + ox + 16) * q / 0.28); else if (q <= 0.86) { p.spr('back', D - 34, F - 16 - (ok ? 0 : wave(t * 7))); }
-      if (q > 0.28 && q <= 0.86) { const s = ok ? 'ACCESO OK' : Array.from('PC5EC7', (c, i) => hack * 6 > i + 0.5 ? c : String.fromCharCode(65 + (Math.floor(t * 20) + i * 7) % 26)).join(' '), n = s.length * 4 + 7; p.r(D - 40 - n, F - 34, n, 11, C.k); p.frame(D - 40 - n, F - 34, n, 11, ok ? C.n : C.G); p.t(s, D - 36 - n, F - 31, ok ? C.n : C.A); }
+      if (q > 0.28 && q <= 0.86) { const s = ok ? (document.documentElement.lang === 'en' ? 'ACCESS OK' : 'ACCESO OK') : Array.from('PC5EC7', (c, i) => hack * 6 > i + 0.5 ? c : String.fromCharCode(65 + (Math.floor(t * 20) + i * 7) % 26)).join(' '), n = s.length * 4 + 7; p.r(D - 40 - n, F - 34, n, 11, C.k); p.frame(D - 40 - n, F - 34, n, 11, ok ? C.n : C.G); p.t(s, D - 36 - n, F - 31, ok ? C.n : C.A); }
       p.spr('cat', D - 72, F - 7); p.frame(-ox, 0, W, h, C.G);
     },
   };
