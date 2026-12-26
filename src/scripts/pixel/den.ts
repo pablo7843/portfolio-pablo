@@ -1,7 +1,7 @@
 // Portada: la guarida en sección, con la ciudad detrás. Cada objeto es una sección de la web.
 import { bake, C, damp, fireworks, P, party, rainfall, skyline, snowfall, skyNow, skyTop, wave, type Scene } from './kit';
 
-const LOG = ['$ NMAP -SV OBJETIVO', '80/TCP  OPEN HTTP', '443/TCP OPEN HTTPS', '1433    MS-SQL', '$ CAT FLAG.TXT', 'FLAG{HOLA_CURIOSO}', '$ ./DEPLOY.PS1', 'IIS ...... OK', 'SQL ...... OK', '$ TAIL -F LOGS', 'LOGIN OK ROOT', 'ACCESO CONCEDIDO'];
+const en = document.documentElement.lang === 'en', LOG = [en ? '$ NMAP -SV TARGET' : '$ NMAP -SV OBJETIVO', '80/TCP  OPEN HTTP', '443/TCP OPEN HTTPS', '1433    MS-SQL', '$ CAT FLAG.TXT', 'FLAG{HOLA_CURIOSO}', '$ ./DEPLOY.PS1', 'IIS ...... OK', 'SQL ...... OK', '$ TAIL -F LOGS', 'LOGIN OK ROOT', en ? 'ACCESS GRANTED' : 'ACCESO CONCEDIDO'];
 
 export default function den(el: HTMLElement): Scene {
   const wide = el.clientWidth > 900, H = 236, G = 216;
@@ -34,7 +34,7 @@ export default function den(el: HTMLElement): Scene {
     p.box(71, 64, 20, 16, '#7a4a22', C.a); p.r(73, 66, 16, 12, '#f0ead2'); p.r(76, 68, 10, 1, '#7a6a40'); p.r(75, 71, 12, 1, '#b5ab8a'); p.r(75, 73, 8, 1, '#b5ab8a'); p.r(84, 73, 3, 3, C.r);
     // Se busca
     p.r(199, 58, 24, 32, C.k); p.r(200, 59, 22, 30, '#dcc894'); p.t('SE', 203, 61, '#5a3b1a'); p.t('BUSCA', 201, 61, '#dcc894'); p.r(200, 59, 22, 8, '#dcc894');
-    p.tc(document.documentElement.lang === 'en' ? 'FOUND' : 'BUSCA', 211, 61, '#5a3b1a'); p.r(204, 68, 14, 13, '#0f2219'); p.r(207, 69, 8, 9, C.h); p.r(208, 72, 6, 5, C.k); p.r(209, 73, 1, 2, C.n); p.r(212, 73, 1, 2, C.n); p.r(205, 77, 12, 4, C.H); p.tc('$1337', 211, 83, C.R);
+    p.tc(en ? 'FOUND' : 'BUSCA', 211, 61, '#5a3b1a'); p.r(204, 68, 14, 13, '#0f2219'); p.r(207, 69, 8, 9, C.h); p.r(208, 72, 6, 5, C.k); p.r(209, 73, 1, 2, C.n); p.r(212, 73, 1, 2, C.n); p.r(205, 77, 12, 4, C.H); p.tc('$1337', 211, 83, C.R);
     // Mesa
     p.box(97, 107, 100, 5, '#8a5a2b', C.a, '#5a3717'); p.r(101, 112, 5, 16, '#5a3717'); p.box(176, 112, 18, 16, '#6b431e', '#8a5a2b'); p.r(181, 116, 8, 1, C.a); p.r(181, 122, 8, 1, C.a);
     // Silla
@@ -119,7 +119,7 @@ export default function den(el: HTMLElement): Scene {
       else if (mood === 'happy') { for (const e of [0, 4]) { p.r(fx + e, fy + 1, 1, 1, C.n); p.r(fx + e + 1, fy, 1, 1, C.n); p.r(fx + e + 2, fy + 1, 1, 1, C.n); } p.r(fx + 1, fy + 3, 4, 1, C.n); }
       else { const h = shut ? 1 : 2; p.r(fx + look, fy + (shut ? 1 : 0), 2, h, C.n); p.r(fx + 4 + look, fy + (shut ? 1 : 0), 2, h, C.n); p.r(fx + 2 + look, fy + 3, 2, 1, C.G); }
       if (snow) p.spr('santa', hx + 1, hy - 3);
-      if (mood) { p.r(hx + 18, hy - 11, alarm ? 5 : 27, 11, C.k); p.t(alarm ? '!' : 'HOLA!', hx + 20, hy - 8, alarm ? C.r : C.n); }
+      if (mood) { p.r(hx + 18, hy - 11, alarm ? 5 : 27, 11, C.k); p.t(alarm ? '!' : en ? 'HELLO' : 'HOLA!', hx + 20, hy - 8, alarm ? C.r : C.n); }
 
       // Teléfono rojo
       const ringing = hot === 'contact' || t % 9 < 1.2, sh = ringing ? wave(t * 14) : 0; p.r(182, 101, 12, 6, C.k); p.r(183, 101, 10, 5, C.r); p.r(186, 102, 4, 3, C.w); p.r(181 + sh, 97, 14, 3, C.k); p.r(182 + sh, 97, 12, 2, C.r); p.r(181 + sh, 99, 3, 2, C.r); p.r(192 + sh, 99, 3, 2, C.r);

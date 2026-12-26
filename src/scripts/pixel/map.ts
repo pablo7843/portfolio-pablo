@@ -16,7 +16,7 @@ export default function map(): Scene {
       p.r(-ox, 0, W, 132, '#04100a'); for (let x = -ox; x < W; x += 24) p.r(x, 0, 1, 132, '#0a2015'); for (let y = 0; y < 132; y += 24) p.r(-ox, y, W, 1, '#0a2015');
       p.img(land, 2, 6);
       const sx = t * 40 % (W + 40) - ox; p.dots(sx - 10, 0, 10, 132, '#0f3a22'); p.r(sx, 0, 1, 132, C.G);
-      p.t('TRACEROUTE', 4 - ox, 4, C.a); p.t(known ? (u < 3 ? 'RASTREANDO' + '.'.repeat(wave(t * 4, 4)) : 'LOCALIZADO') : 'EN ESPERA', 4 - ox, 12, u < 3 ? C.r : C.n);
+      const en = document.documentElement.lang === 'en'; p.t('TRACEROUTE', 4 - ox, 4, C.a); p.t(known ? (u < 3 ? (en ? 'TRACING' : 'RASTREANDO') + '.'.repeat(wave(t * 4, 4)) : en ? 'LOCATED' : 'LOCALIZADO') : en ? 'STANDBY' : 'EN ESPERA', 4 - ox, 12, u < 3 ? C.r : C.n);
       const arc = (a: number[], b: number[], f: number, col: string) => { const n = 40, hgt = Math.min(30, Math.hypot(a[0] - b[0], a[1] - b[1]) * 0.4 + 5); for (let i = 0; i <= n * Math.min(1, f); i++) { const q = i / n; if ((i - Math.floor(t * 12)) % 4) p.r(2 + a[0] + (b[0] - a[0]) * q, 6 + a[1] + (b[1] - a[1]) * q - Math.sin(q * Math.PI) * hgt, 1, 1, col); } if (f > 1) { const q = t * 0.7 % 1; p.r(1 + a[0] + (b[0] - a[0]) * q, 5 + a[1] + (b[1] - a[1]) * q - Math.sin(q * Math.PI) * hgt, 3, 3, C.w); } };
       if (known) { arc(you, edge, u - 0.6, C.r); arc(edge, me, u - 1.8, C.c); }
       const pin = (q: number[], col: string, on: boolean, r: number) => { if (!on) return; const x = 2 + q[0], y = 6 + q[1], g = 2 + Math.floor((t * 5 + r) % 6); p.frame(x - g, y - g, g * 2 + 1, g * 2 + 1, col); p.r(x - 1, y - 1, 3, 3, col); };

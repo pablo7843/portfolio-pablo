@@ -15,7 +15,7 @@ export default function phishing(el: HTMLElement): Scene {
       const bx = 60, by = sea - 21 + wave(t * 1.2); // barca y pescador
       p.spr('hacker', bx - 6, by - 6); p.r(bx + 2, by - 1, 2, 2, C.n); p.r(bx + 5, by - 1, 2, 2, C.n); p.r(bx - 20, by + 14, 46, 9, C.k); p.r(bx - 19, by + 14, 44, 2, C.a); p.r(bx - 17, by + 16, 40, 4, '#8a5a2b'); p.r(bx - 13, by + 20, 32, 2, '#5a3717'); p.t('ROOT', bx - 10, by + 16, C.A);
       p.line(bx + 10, by + 9, bx + 48, by - 14, C.B); const hy = damp(sea + 34, by + 2, 99 * up, 1) * up + (sea + 34 + Math.sin(t) * 3) * (1 - up); p.line(bx + 48, by - 14, bx + 48, hy, C.s); p.r(bx + 47, hy, 1, 5, C.w); p.r(bx + 44, hy + 5, 4, 1, C.w); p.r(bx + 44, hy + 3, 1, 2, C.w); p.spr('envelope', bx + 42, hy + 6);
-      if (up > 0.6) { p.r(bx + 60, by - 12, 63, 11, C.k); p.t('+1 MENSAJE :', bx + 63, by - 9, C.n); }
+      if (up > 0.6) { p.r(bx + 60, by - 12, 63, 11, C.k); p.t(document.documentElement.lang === 'en' ? '+1 MESSAGE :' : '+1 MENSAJE :', bx + 63, by - 9, C.n); }
     },
   };
 }
