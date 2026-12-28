@@ -42,6 +42,7 @@ De más a menos complejo, como en la web:
 
 | Proyecto | Qué es | Hecho con |
 |---|---|---|
+| [Byte Heist](https://github.com/pablo7843/byte-heist) | Juego en pixel art donde robas un programa por dentro ([demo](https://pablo7843.github.io/byte-heist/)) | Rust, WebAssembly, C, TypeScript |
 | [Vigía](https://github.com/pablo7843/vigia) | Lee los logs de tu servidor y te dice si te han entrado | Rust, SQLite, Docker |
 | [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | App para explorar el universo Star Wars, también sin conexión | Kotlin, Android |
 | [QRiatura](https://github.com/pablo7843/qriatura) | Lector de QR que convierte cada código en una criatura y avisa si muerde | Flutter, Android |

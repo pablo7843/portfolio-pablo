@@ -101,6 +101,18 @@ const art: Draw[] = [
     for (let i = -1; i < W / 22; i++) { const a = i * 22 + 4, b = 62 + (i & 1) * 2; for (let j = 0; j < 4; j++) p.r(a - j, b + j, 14 + j * 2, 1, '#070b18'); p.r(a, b + 4, 14, 12, '#070b18'); if (i % 3) p.r(a + 5, b + 6, 2, 2, C.a); }
     p.t('VIGIA', 7, 7, C.w, 2); p.box(6, 22, 60, 21, '#070b18', col); p.t(['GET / 200', 'GET /.ENV 200', 'SSH ADMIN OK'][n].slice(0, 1 + Math.floor((q - [0, 4, 7.5][n]) * 10)), 10, 26, C.s); if (n < 2 || wave(t * 4)) p.t((en ? ['ALL QUIET', 'NEEDS REVIEW', 'THEY GOT IN'] : ['EN CALMA', 'POR REVISAR', 'HAN ENTRADO'])[n], 10, 34, col);
   },
+  (p, t, W) => { // Byte Heist: las letras rojas llenan la torre hasta la nota de vuelta y la caja se abre
+    const q = t % 9, n = Math.min(20, Math.floor(q * 4.5)), won = q > 5.2, x0 = 58, vx = W - 17, vy = 47;
+    ['#0a0d1c', '#0e1328', '#141b38', '#1d2648'].forEach((c, i) => { p.r(0, i * 17, W, 17, c); if (i) p.dots(0, i * 17 - 3, W, 3, c); }); stars.forEach(([a, b, z]) => z > 0.4 && p.r(a * W, b * 40, 1, 1, '#5a6699'));
+    p.r(0, 66, W, 8, '#0b0f1e'); p.r(0, 66, W, 1, '#3a4675'); p.t('BYTE', 7, 7, C.y, 2); p.t('HEIST', 7, 21, C.y, 2);
+    p.spr(!won && wave(t * 4) ? 'run2' : 'run1', 8, 49); if (n < 20) { const u = q * 4.5 % 1, y = 60 - Math.floor(n / 4) * 11; p.t('A', 24 + u * (x0 - 26), 54 + (y - 54) * u - Math.sin(u * Math.PI) * 8, C.r); }
+    p.r(x0 - 3, 7, 44, 3, '#8090d0'); p.r(x0 - 2, 10, 42, 56, C.k);
+    for (let i = 0; i < 20; i++) { const x = x0 + i % 4 * 10, y = 55 - Math.floor(i / 4) * 11, red = i < n; p.r(x, y, 8, 9, red ? C.r : i > 15 ? '#5a4312' : '#26305a'); p.r(x + 1, y + 1, 6, 7, red ? '#7a1424' : i > 15 ? '#3a2b0c' : '#182044'); p.t(red ? 'A' : '0', x + 3, y + 2, red ? '#ffd0d6' : i > 15 ? C.y : '#3c4a82'); }
+    p.r(vx - 16, 30, 33, 36, '#26305a'); p.r(vx - 18, 27, 37, 3, '#4a5896'); p.disc(vx, vy, 14, C.k); p.disc(vx, vy, 12, won ? '#5a3a12' : '#5a689f');
+    if (n === 20) for (let i = 0; i < 24; i += 3) p.r(x0 + 40 + i * (vx - x0 - 46) / 24, 15 + i * 26 / 24, 2, 1, wave(t * 6 + i) ? C.r : '#7a1424');
+    if (won) { for (let i = 0; i < 3; i++) p.r(vx - 8 + i * 6, 52, 5, 3, C.a); p.r(vx - 5, 48, 5, 3, C.A); p.r(vx + 1, 48, 5, 3, C.A); p.r(vx - 14, vy - 11, 4, 23, '#7f8dc4'); for (let i = 0; i < 10; i++) { const u = (t * 0.8 + i / 10) % 1; p.r(vx + Math.cos(i * 2.4) * u * 18, vy - Math.sin(u * Math.PI) * 26 + u * 14, 1, 1, i % 3 ? C.y : C.w); } }
+    else { p.disc(vx, vy, 8, '#7f8dc4'); p.r(vx - 5, vy, 11, 1, C.y); p.r(vx, vy - 5, 1, 11, C.y); }
+  },
 ];
 export default function cover(el: HTMLElement): Scene {
   const d = art[Number(el.dataset.n)];

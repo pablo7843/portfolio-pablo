@@ -43,6 +43,7 @@ From most to least complex, as on the website:
 
 | Project | What it is | Made with |
 |---|---|---|
+| [Byte Heist](https://github.com/pablo7843/byte-heist) | Pixel art game where you rob a program from the inside ([demo](https://pablo7843.github.io/byte-heist/)) | Rust, WebAssembly, C, TypeScript |
 | [Vigía](https://github.com/pablo7843/vigia) | Reads your server's logs and tells you if anyone has got in | Rust, SQLite, Docker |
 | [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | App to explore the Star Wars universe, offline too | Kotlin, Android |
 | [QRiatura](https://github.com/pablo7843/qriatura) | QR reader that turns each code into a creature and warns you if it bites | Flutter, Android |

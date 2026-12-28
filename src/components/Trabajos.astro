@@ -25,6 +25,8 @@ const techData: Record<string, { icon: string; color: string }> = {
   'groq':     { icon: '', color: '#F55036' },
   'rust':     { icon: `${D}/rust/rust-original.svg`,         color: '#DEA584' },
   'tauri':    { icon: `${D}/tauri/tauri-original.svg`,       color: '#24C8DB' },
+  'webassembly': { icon: `${D}/wasm/wasm-original.svg`,      color: '#654FF0' },
+  'c':        { icon: `${D}/c/c-original.svg`,               color: '#A8B9CC' },
   'sqlite':   { icon: `${D}/sqlite/sqlite-original.svg`,     color: '#0F80CC' },
   'fastapi':  { icon: `${D}/fastapi/fastapi-original.svg`,   color: '#009688' },
 };
@@ -53,6 +55,16 @@ interface Trabajo {
 
 // De más a menos complejo. El orden se cambia aquí; `art` es su dibujo en cover.ts y floppies.ts.
 const trabajos: Trabajo[] = [
+  {
+    art: 9,
+    title: 'Byte Heist',
+    description: t('projects.byteheist.desc'),
+    technologies: ['Rust', 'TypeScript', 'WebAssembly', 'C'],
+    details: t('projects.byteheist.details'),
+    github: 'https://github.com/pablo7843/byte-heist',
+    demo: 'https://pablo7843.github.io/byte-heist/',
+    accent: '#ffe14d',
+  },
   {
     art: 8,
     title: 'Vigía',
@@ -149,8 +161,8 @@ const trabajos: Trabajo[] = [
   }</h2>
 
   <div class="trabajos-stage">
-    <Stage scene="floppies" ratio="490/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
-      labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-0${i + 1}`, data: { accent: p.accent, card: i, art: p.art } }))} />
+    <Stage scene="floppies" ratio="544/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
+      labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-${String(i + 1).padStart(2, '0')}`, data: { accent: p.accent, card: i, art: p.art } }))} />
   </div>
 
   <div class="trabajos-container">

@@ -1,8 +1,8 @@
 // Sala de pruebas: un disquete por proyecto, precintado hasta que se desclasifica su ficha.
 import { C, damp, wave, type Scene } from './kit';
-const ICON = ['xwing', 'criatura', 'skull', 'bug', 'robot', 'key', 'cat', 'pulpo', 'torre'];
+const ICON = ['xwing', 'criatura', 'skull', 'bug', 'robot', 'key', 'cat', 'pulpo', 'torre', 'lock'];
 export default function floppies(el: HTMLElement): Scene {
-  const L = [...el.querySelectorAll<HTMLElement>('[data-anchor]')], small = el.clientWidth < 984, cols = small ? 5 : 9;
+  const L = [...el.querySelectorAll<HTMLElement>('[data-anchor]')], small = el.clientWidth < 984, cols = small ? 5 : 10;
   const open = L.map(() => false), up = L.map(() => 0), jump = L.map(() => 0), spots: Record<string, number[]> = {};
   const w = cols * 54 + 4, h = small ? 176 : 96;
   return {
