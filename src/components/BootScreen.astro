@@ -52,8 +52,11 @@ import Stage from './Stage.astro';
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    font-size: clamp(.82rem, 1.5vw, 1.05rem);
-    line-height: 1.55;
+    /* PxHead es de 8×8: con size-adjust 60%, 13.333px = 8px reales, píxel nítido */
+    font-family: var(--px-head);
+    font-size: clamp(13.333px, min(2.2vh, 1.7vw), 20px);
+    text-shadow: 2px 2px 0 #0b4a22;
+    line-height: 1.6;
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -79,7 +82,9 @@ import Stage from './Stage.astro';
 
   .boot-skip {
     margin: 16px 0 0;
-    font-size: 0.7rem;
+    font-family: var(--px-head);
+    font-size: 13.333px;
+    text-shadow: none;
     letter-spacing: 2px;
     opacity: 0;
     animation: boot-blink 1s step-end infinite;
