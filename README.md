@@ -50,7 +50,7 @@ From most to least complex, as on the website:
 | [Shrtn.io](https://github.com/pablo7843/shrtn.io) | URL shortener with accounts and statistics | Python, FastAPI |
 | [Discord bot](https://github.com/pablo7843/discord-bot) | Reminders that understand dates in English and Spanish | Python, Supabase, Docker |
 | [SecDash](https://github.com/pablo7843/SecDash) | Checks the reputation of IPs, domains, URLs and files | Node.js, Docker |
-| [Code Security Reviewer](https://github.com/pablo7843/code-security-reviewer) | Code reviewer with a local AI, in development | Python, React |
+| [Code Security Reviewer](https://github.com/pablo7843/code-security-reviewer) | Finds vulnerabilities by following the data, in the browser ([demo](https://pablo7843.github.io/code-security-reviewer/)) | JavaScript, React, Python |
 | [Fool the guardian](https://pcliment.is-a.dev/en/guardian/) | The AI game; its code is in this repository | Astro, TypeScript, Groq |
 
 ## How it is made

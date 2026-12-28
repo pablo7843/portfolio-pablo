@@ -49,7 +49,7 @@ De más a menos complejo, como en la web:
 | [Shrtn.io](https://github.com/pablo7843/shrtn.io) | Acortador de URL con usuarios y estadísticas | Python, FastAPI |
 | [Bot Discord](https://github.com/pablo7843/discord-bot) | Recordatorios que entienden fechas en español e inglés | Python, Supabase, Docker |
 | [SecDash](https://github.com/pablo7843/SecDash) | Consulta la reputación de IP, dominios, URL y archivos | Node.js, Docker |
-| [Code Security Reviewer](https://github.com/pablo7843/code-security-reviewer) | Revisor de código con IA local, en desarrollo | Python, React |
+| [Code Security Reviewer](https://github.com/pablo7843/code-security-reviewer) | Busca vulnerabilidades siguiendo el dato, en el navegador ([demo](https://pablo7843.github.io/code-security-reviewer/)) | JavaScript, React, Python |
 | [Engaña al guardián](https://pcliment.is-a.dev/es/guardian/) | El juego de la IA; su código está en este repositorio | Astro, TypeScript, Groq |
 
 ## Cómo está hecho
