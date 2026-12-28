@@ -48,6 +48,7 @@ interface Trabajo {
   accent: string;
   inDevelopment?: boolean;
   play?: string;
+  demo?: string;
 }
 
 // De más a menos complejo. El orden se cambia aquí; `art` es su dibujo en cover.ts y floppies.ts.
@@ -112,7 +113,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.secdash.desc'),
     technologies: ['NodeJS', 'Docker'],
     details: t('projects.secdash.details'),
-    github: 'https://github.com/pablo7843/secdash',
+    github: 'https://github.com/pablo7843/SecDash',
+    demo: 'https://pablo7843.github.io/SecDash/',
     accent: '#2496ED',
   },
   {
@@ -243,6 +245,7 @@ const trabajos: Trabajo[] = [
               )}
 
               {trabajo.play && <a href={trabajo.play} class="action-link github hidden" id={`play-${index}`}>▶ {t('projects.label.play')}</a>}
+              {trabajo.demo && <a href={trabajo.demo} target="_blank" rel="noopener" class="action-link github hidden" id={`play-${index}`}>▶ {t('projects.label.demo')}</a>}
               <button
                 class="back-btn"
                 data-flip={index}
