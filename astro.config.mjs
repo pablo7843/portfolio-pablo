@@ -5,6 +5,9 @@ import tailwindcss from '@tailwindcss/vite';
 import vercel from '@astrojs/vercel';
 import { TRAPS } from './src/lib/traps.ts';
 
+// En local, las claves de .env.local se leen con process.env, como en Vercel.
+try { process.loadEnvFile('.env.local'); } catch { /* en Vercel no existe */ }
+
 // El adaptador manda guardar un año todo /assets/, también los 404: quien pidiera un CSS a mitad de
 // una publicación se quedaba con la web sin estilos. Aquí la respuesta 404 pide no guardarse.
 const no404Cache = {

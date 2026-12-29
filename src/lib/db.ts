@@ -1,6 +1,6 @@
 // Base de datos mínima: Redis de Upstash por HTTP, sin librerías. En local, sin claves, todo se queda en memoria.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-const env = (k: string): string | undefined => process.env[k] ?? import.meta.env?.[k];
+const env = (k: string): string | undefined => process.env[k];
 const url = env('KV_REST_API_URL') ?? env('UPSTASH_REDIS_REST_URL'), token = env('KV_REST_API_TOKEN') ?? env('UPSTASH_REDIS_REST_TOKEN');
 export const local = !env('VERCEL');
 /** En Vercel la memoria se borra y cada petición puede caer en otro servidor: sin base de datos, estas funciones se apagan. */

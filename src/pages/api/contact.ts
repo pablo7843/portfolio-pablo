@@ -3,8 +3,6 @@ import { Resend } from 'resend';
 
 export const prerender = false;
 
-const resend = new Resend(process.env.RESEND_API_KEY ?? import.meta.env.RESEND_API_KEY);
-
 interface RateLimitMap {
   [key: string]: { timestamp: number }[];
 }
@@ -151,13 +149,14 @@ export const POST: APIRoute = async (context) => {
       </div>
     `;
 
-    await resend.emails.send({
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'onboarding@resend.dev',
-      to: process.env.CONTACT_EMAIL ?? import.meta.env.CONTACT_EMAIL,
+      to: process.env.CONTACT_EMAIL!,
       replyTo: safeEmail,
       subject: `[PORTFOLIO] ${safeSubject}`,
       html: emailHTML,
     });
+    if (error) throw new Error(error.name); // Resend no lanza el fallo: lo devuelve
 
     return new Response(JSON.stringify({ success: true }), { status: 200 });
   } catch (error) {
