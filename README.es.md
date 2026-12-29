@@ -38,14 +38,14 @@ También hay una terminal que funciona, un mapa con lo que cualquier web sabe de
 
 ## Proyectos
 
-De más a menos complejo, como en la web:
+Primero los tres principales y luego de más a menos complejo, como en la web:
 
 | Proyecto | Qué es | Hecho con |
 |---|---|---|
-| [Byte Heist](https://github.com/pablo7843/byte-heist) | Juego en pixel art donde robas un programa por dentro ([demo](https://pablo7843.github.io/byte-heist/)) | Rust, WebAssembly, C, TypeScript |
-| [Vigía](https://github.com/pablo7843/vigia) | Lee los logs de tu servidor y te dice si te han entrado | Rust, SQLite, Docker |
-| [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | App para explorar el universo Star Wars, también sin conexión | Kotlin, Android |
 | [QRiatura](https://github.com/pablo7843/qriatura) | Lector de QR que convierte cada código en una criatura y avisa si muerde | Flutter, Android |
+| [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | App para explorar el universo Star Wars, también sin conexión | Kotlin, Android |
+| [Vigía](https://github.com/pablo7843/vigia) | Lee los logs de tu servidor y te dice si te han entrado | Rust, SQLite, Docker |
+| [Byte Heist](https://github.com/pablo7843/byte-heist) | Juego en pixel art donde robas un programa por dentro ([demo](https://pablo7843.github.io/byte-heist/)) | Rust, WebAssembly, C, TypeScript |
 | [Oficina viva](https://github.com/pablo7843/oficina-viva) | Oficina en pixel art que reacciona a tu código | Rust, Tauri |
 | [Shrtn.io](https://github.com/pablo7843/shrtn.io) | Acortador de URL con usuarios y estadísticas | Python, FastAPI |
 | [Bot Discord](https://github.com/pablo7843/discord-bot) | Recordatorios que entienden fechas en español e inglés | Python, Supabase, Docker |

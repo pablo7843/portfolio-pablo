@@ -53,26 +53,16 @@ interface Trabajo {
   demo?: string;
 }
 
-// De más a menos complejo. El orden se cambia aquí; `art` es su dibujo en cover.ts y floppies.ts.
+// Primero los tres principales (los elige Pablo) y luego de más a menos complejo. El orden se cambia aquí; `art` es su dibujo en cover.ts y floppies.ts.
 const trabajos: Trabajo[] = [
   {
-    art: 9,
-    title: 'Byte Heist',
-    description: t('projects.byteheist.desc'),
-    technologies: ['Rust', 'TypeScript', 'WebAssembly', 'C'],
-    details: t('projects.byteheist.details'),
-    github: 'https://github.com/pablo7843/byte-heist',
-    demo: 'https://pablo7843.github.io/byte-heist/',
-    accent: '#ffe14d',
-  },
-  {
-    art: 8,
-    title: 'Vigía',
-    description: t('projects.vigia.desc'),
-    technologies: ['Rust', 'SQLite', 'Docker'],
-    details: t('projects.vigia.details'),
-    github: 'https://github.com/pablo7843/vigia',
-    accent: '#ff8a3d',
+    art: 1,
+    title: 'QRiatura',
+    description: t('projects.qriatura.desc'),
+    technologies: ['Flutter', 'Android'],
+    details: t('projects.qriatura.details'),
+    github: 'https://github.com/pablo7843/qriatura',
+    accent: '#c4f53b',
   },
   {
     art: 0,
@@ -84,13 +74,23 @@ const trabajos: Trabajo[] = [
     accent: '#7F52FF',
   },
   {
-    art: 1,
-    title: 'QRiatura',
-    description: t('projects.qriatura.desc'),
-    technologies: ['Flutter', 'Android'],
-    details: t('projects.qriatura.details'),
-    github: 'https://github.com/pablo7843/qriatura',
-    accent: '#c4f53b',
+    art: 8,
+    title: 'Vigía',
+    description: t('projects.vigia.desc'),
+    technologies: ['Rust', 'SQLite', 'Docker'],
+    details: t('projects.vigia.details'),
+    github: 'https://github.com/pablo7843/vigia',
+    accent: '#ff8a3d',
+  },
+  {
+    art: 9,
+    title: 'Byte Heist',
+    description: t('projects.byteheist.desc'),
+    technologies: ['Rust', 'TypeScript', 'WebAssembly', 'C'],
+    details: t('projects.byteheist.details'),
+    github: 'https://github.com/pablo7843/byte-heist',
+    demo: 'https://pablo7843.github.io/byte-heist/',
+    accent: '#ffe14d',
   },
   {
     art: 6,
