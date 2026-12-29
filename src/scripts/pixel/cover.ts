@@ -113,6 +113,18 @@ const art: Draw[] = [
     if (won) { for (let i = 0; i < 3; i++) p.r(vx - 8 + i * 6, 52, 5, 3, C.a); p.r(vx - 5, 48, 5, 3, C.A); p.r(vx + 1, 48, 5, 3, C.A); p.r(vx - 14, vy - 11, 4, 23, '#7f8dc4'); for (let i = 0; i < 10; i++) { const u = (t * 0.8 + i / 10) % 1; p.r(vx + Math.cos(i * 2.4) * u * 18, vy - Math.sin(u * Math.PI) * 26 + u * 14, 1, 1, i % 3 ? C.y : C.w); } }
     else { p.disc(vx, vy, 8, '#7f8dc4'); p.r(vx - 5, vy, 11, 1, C.y); p.r(vx, vy - 5, 1, 11, C.y); }
   },
+  (p, t, W) => { // Pixelator: la cubeta revela a la mascota de cuadros gordos a finos y la cuelga en la cuerda
+    const q = t % 8, x0 = W - 49, k = q < 1 ? 16 : q < 2 ? 8 : q < 3 ? 4 : q < 4 ? 2 : 1, sun = ['#fff1cc', '#ffb84d', '#ff5a4d', '#a3202c', '#4a0f1a'], px = (u: number, v: number) => k > 1 && u > 3 && u < 28 && v > 13 && v < 44 ? C.h : Math.hypot(u - 34, v - 9) < 6 ? sun[0] : sun[Math.min(4, 1 + Math.floor((v + ((u * 7 + v * 3) % 5)) / 10))];
+    p.r(0, 0, W, 74, '#1c070d'); p.dots(0, 0, W, 74, '#2a0b13', 4); p.r(0, 66, W, 8, '#4a1c14'); p.r(0, 66, W, 1, '#8a3a24');
+    for (let i = 0; i < W; i += 4) p.r(i, 5 + Math.round(Math.sin(i / W * Math.PI) * 2), 3, 1, C.a);
+    p.t('PIXELATOR', 6, 16, '#7a1420', 2); p.t('PIXELATOR', 5, 15, '#ffe8c9', 2);
+    const say = en ? ['STAND STILL', 'DEVELOPING', 'READY!'] : ['NO TE MUEVAS', 'REVELANDO', 'LISTA!'], n = q < 1 ? 0 : q < 4 ? 1 : 2; p.box(5, 31, 56, 13, C.k, '#7a1420', '#7a1420'); p.t(say[n], 9, 35, n === 2 ? C.n : '#ff5a4d');
+    for (let i = 0; i < 5; i++) { p.r(5 + i * 11, 50, 9, 9, C.k); p.r(6 + i * 11, 51, 7, 7, i <= q ? sun[i] : '#3a141b'); }
+    p.r(x0 - 3, 7, 50, 56, C.k); p.r(x0 - 2, 8, 48, 54, '#ffe8c9'); p.r(x0 + 20, 3, 5, 8, C.a); p.r(x0 + 20, 3, 5, 1, C.w);
+    for (let v = 0; v < 44; v += k) for (let u = 0; u < 44; u += k) p.r(x0 + u, 10 + v, Math.min(k, 44 - u), Math.min(k, 44 - v), px(Math.min(43, u + k / 2), Math.min(43, v + k / 2)));
+    if (k < 8) { const y = 22 + (n === 2 ? wave(t * 3) : 0); p.c.save(); p.c.beginPath(); p.c.rect(x0, 10, 44, 44); p.c.clip(); p.spr('me', x0 - 1, y, { k: 2 }); if (k > 1) for (let v = 0; v < 44; v += k) for (let u = 0; u < 44; u += k) if ((u + v) / k % (k > 2 ? 2 : 4) === 0) p.r(x0 + u, 10 + v, k, k, px(u, v)); p.c.restore(); }
+    if (q > 0.7 && q < 1) p.r(0, 0, W, 74, '#fff6e8'); for (let i = 0; i < 3; i++) { const z = (t * 0.9 + i / 3) % 1; p.r(x0 + 6 + i * 15, 63 + z * 6, 1, 2, z < 0.8 ? '#ff5a4d' : '#7a1420'); }
+  },
 ];
 export default function cover(el: HTMLElement): Scene {
   const d = art[Number(el.dataset.n)];

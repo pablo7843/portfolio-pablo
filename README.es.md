@@ -46,6 +46,7 @@ Primero los tres principales y luego de más a menos complejo, como en la web:
 | [Star Wars Nexus](https://github.com/pablo7843/StarWarsNexus) | App para explorar el universo Star Wars, también sin conexión | Kotlin, Android |
 | [Vigía](https://github.com/pablo7843/vigia) | Lee los logs de tu servidor y te dice si te han entrado | Rust, SQLite, Docker |
 | [Byte Heist](https://github.com/pablo7843/byte-heist) | Juego en pixel art donde robas un programa por dentro ([demo](https://pablo7843.github.io/byte-heist/)) | Rust, WebAssembly, C, TypeScript |
+| [Pixelator](https://github.com/pablo7843/pixelator) | Cuarto oscuro que revela tus fotos en pixel art ([demo](https://pablo7843.github.io/pixelator/)) | Blood, WebAssembly, JavaScript |
 | [Oficina viva](https://github.com/pablo7843/oficina-viva) | Oficina en pixel art que reacciona a tu código | Rust, Tauri |
 | [Shrtn.io](https://github.com/pablo7843/shrtn.io) | Acortador de URL con usuarios y estadísticas | Python, FastAPI |
 | [Bot Discord](https://github.com/pablo7843/discord-bot) | Recordatorios que entienden fechas en español e inglés | Python, Supabase, Docker |
