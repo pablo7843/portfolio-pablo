@@ -26,6 +26,8 @@ const { title = 'PC//SEC', lang = 'en', description, image } = Astro.props;
 		<script is:inline>
 			// Always load at the top — don't let the browser restore a scrolled position
 			if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+			// Idioma elegido, para las páginas que no lo llevan en la ruta (/admin y las demás trampas)
+			try { var pfLang = /^\/(es|en)\//.exec(location.pathname); if (pfLang) localStorage.setItem('lang', pfLang[1]); } catch (e) { /* sin almacenamiento */ }
 			// Boot/POST screen: show once per session, skip on reduced motion (pre-paint, no flash)
 			try {
 				var pfSkipBoot = sessionStorage.getItem('pf-booted')

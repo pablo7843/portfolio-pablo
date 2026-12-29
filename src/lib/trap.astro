@@ -5,17 +5,26 @@ import Layout from '../layouts/Layout.astro';
 import Stage from '../components/Stage.astro';
 import { ui } from '../i18n/ui';
 import { db, hash } from './db';
-import { TRAPS } from './traps';
-const lang = /^\s*es|^\s*ca|^\s*gl|^\s*eu/i.test(Astro.request.headers.get('accept-language') ?? '') ? 'es' : 'en', t = (k: string) => (ui[lang] as Record<string, string>)[k];
+import { TRAPS, trapLang } from './traps';
+const asked = Astro.url.searchParams.get('lang'), head = Astro.request.headers, lang = trapLang(asked, head.get('referer'), head.get('accept-language')), other = lang === 'es' ? 'en' : 'es', t = (k: string) => (ui[lang] as Record<string, string>)[k];
 const path = Astro.url.pathname.replace(/\/$/, ''), known = TRAPS.includes(path) ? path : '/admin';
 let rows: [string, number][] = [];
-try { await db('HINCRBY', 'trap', known, 1); rows = (await hash('trap')).map(([k, v]): [string, number] => [k, Number(v)]).sort((a, b) => b[1] - a[1]); } catch { /* sin base de datos: la trampa funciona igual, sin contador */ }
+try { if (!asked) await db('HINCRBY', 'trap', known, 1); /* cambiar de idioma no es otra visita */ rows = (await hash('trap')).map(([k, v]): [string, number] => [k, Number(v)]).sort((a, b) => b[1] - a[1]); } catch { /* sin base de datos: la trampa funciona igual, sin contador */ }
 const total = rows.reduce((n, [, v]) => n + v, 0);
 Astro.response.headers.set('X-Robots-Tag', 'noindex'); Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 <Layout title="Honeypot · PC//SEC" lang={lang}>
   <!-- nivel 4/5: MIEL -->
+  {/* El último idioma elegido en la web manda sobre el del navegador. Se guarda en Layout.astro */}
+  <script is:inline>
+    try {
+      const now = document.documentElement.lang, saved = localStorage.getItem('lang');
+      if (new URLSearchParams(location.search).has('lang')) localStorage.setItem('lang', now);
+      else if (saved !== now && /^(es|en)$/.test(saved)) location.replace(`?lang=${saved}`);
+    } catch { /* sin almacenamiento */ }
+  </script>
   <main class="trap">
+    <a class="lang" href={`?lang=${other}`} lang={other} hreflang={other} rel="nofollow">{other === 'es' ? 'Español' : 'English'}</a>
     <Stage scene="honey" ratio="200/92" class="stage-frame" alt={t('trap.alt')} />
     <h1>{t('trap.title')}</h1>
     <p>{t('trap.text').replace('{path}', known)}</p>
@@ -30,5 +39,6 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex'); Astro.response.headers.se
   h1 { margin: 24px 0 8px; font-size: 1.5rem; line-height: 1.3; color: var(--accent-amber-bright); } p { margin: 8px 0; } code { font: inherit; color: var(--primary-color); overflow-wrap: anywhere; }
   .n b { font-size: 1.8rem; color: var(--accent-amber-bright); } ol { margin: 12px 0; padding: 0; list-style: none; } li { display: grid; grid-template-columns: 9.5em 1fr auto; gap: 10px; align-items: center; text-align: left; } li i { height: 12px; background: var(--accent-amber); } li.me i { background: var(--primary-color); }
   .flag { margin-top: 20px; padding: 10px; border: 3px dashed var(--accent-amber); } .small { font-size: .85rem; color: var(--text-secondary); }
+  .trap .lang { display: block; width: fit-content; margin: 0 0 16px auto; padding: 6px 12px; }
   a { display: inline-block; margin-top: 14px; padding: 10px 16px; color: var(--primary-color); border: 3px solid var(--primary-color); text-decoration: none; } a:is(:hover, :focus-visible) { color: var(--bg-dark); background: var(--primary-color); }
 </style>
