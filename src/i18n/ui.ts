@@ -349,7 +349,7 @@ export const ui = {
     'boss.btn': "JEFE FINAL", 'boss.wake': "ALGO HA DESPERTADO|El jefe final te espera en la sala arcade", 'boss.gold': "JEFE DERROTADO|El encapuchado ahora viste de oro",
     'boss.sub': "Un ransomware quiere cifrar la guarida. Esquiva los candados y recoge las llaves, que curan. Si lo tumbas, el encapuchado se viste de oro en toda la web.",
     'boss.alt': "Minijuego: un ransomware gigante lanza candados. Muévete a los lados con el ratón, el dedo o las flechas para esquivarlos; disparas solo.", 'boss.hint': "// ratón, dedo o ← →: moverse · los disparos salen solos",
-    'crt.names': "MODO HACKER|Monitor normal|Fósforo verde|Fósforo ámbar|Game Boy", 'cat.pet': "Acariciar a Tetris, el gato", 'cat.hello': "¡Miau! Hola, me llamo Tetris.",
+    'crt.names': "MODO HACKER|Monitor normal|Fósforo verde|Fósforo ámbar|Game Boy", 'cat.pet': "Acariciar a Tetris, la gata", 'cat.hello': "¡Miau! Hola, me llamo Tetris.",
     'cv.title': "CV de Pablo Climent", 'cv.hint': "Pulsa el papel para imprimirlo de golpe. El PDF lo puedes descargar ya.",
     'run.sub': "Te persigue la patrulla. Salta muros y vallas, no saltes bajo los drones y recoge llaves: cada una suma 25.",
     'run.alt': "Minijuego: el encapuchado corre por la ciudad. Pulsa, o usa la barra espaciadora, para saltar muros y vallas; no saltes bajo los drones.",

@@ -6,6 +6,7 @@ export const PAL: Record<string, string> = {
   a: '#d8a657', A: '#f0c674', b: '#7a4a22', B: '#472a14', y: '#ffe66d',
   r: '#ff4057', R: '#8f1d2f', c: '#66ccff', C: '#1f5f8f', p: '#a074ff', P: '#4a2f86',
   w: '#f4fff2', s: '#a5b5ab', S: '#5b6c62', m: '#e0a878', x: 'currentColor',
+  q: '#39343f', o: '#e08a34', i: '#ff9fae', g: '#5fd67a',
 };
 
 export const S: Record<string, string[]> = {
@@ -28,15 +29,20 @@ export const S: Record<string, string[]> = {
     '.....kkkkk....', '....kHHHHHkk..', '...kHHHHhhhk..', '...kHHhkkkkk..', '...kHHhknknk..', '...kHHhkkkkk..', '...kHHHhkkk...', '.kkkHHHHHk....', 'kaaakHHHHHk...', 'kaAakHHHhHk...', 'kaaakHHhhmk...', '.kkkkHHHHkk...', '....kJJJJk....', '....kJJJJk....', '....kJJJJk....', '....kJkwwk....', '....kwwkk.....'],
   back: [
     '....kkkkkk....', '...kHHHHHHk...', '..kHHHHHHHHk..', '..kHHHHHHHHk..', '..kHHhhhhHHk..', '..kHHHHHHHHk..', '...kHHHHHHk...', '..kkHHHHHHkk..', '.kHHHHhhHHHHk.', '.kHHHHhhHHHHk.', '.kHkHHhhHHkHk.', '.kmkHHHHHHkmk.', '..k.kJJJJk.k..', '....kJJJJk....', '....kJkkJk....', '....kJkkJk....', '...kwwkkwwk...'],
-  cat: ['k..k......k.', 'kkkk.......k', 'knkn......kk', 'kkkkkkkkkkk.', '.kkkkkkkkk..', '.kkkkkkkkk..', '..k.k..k.k..', '..k.k..k.k..'],
-  cat2: ['k..k......k.', 'kkkk.......k', 'knkn......kk', 'kkkkkkkkkkk.', '.kkkkkkkkk..', '.kkkkkkkkk..', '.k..k..k..k.', 'k..k....k..k'],
-  catsit: ['k.....k..', 'kk...kk..', 'kkkkkkk..', 'knkkknk..', 'kkkkkkk..', '.kkkkk..k', '.kkkkkk.k', '.kkkkkkkk', '.k.k.kkk.'],
+  // Tetris, la gata tricolor: pequeña para las escenas y grande (tetris…) para la que sigue al ratón.
+  cat: ['q..q......q.', 'oqqq.......q', 'onwn......qq', 'wiwqqooqqqq.', '.wwwqoooqq..', '.wwwwwoqww..', '..w.w..q.w..', '..w.w..w.w..'],
+  cat2: ['q..q......q.', 'oqqq.......q', 'onwn......qq', 'wiwqqooqqqq.', '.wwwqoooqq..', '.wwwwwoqww..', '.w..w..q..w.', 'w..w....w..w'],
+  catsit: ['q.....q..', 'qq...qq..', 'oqqoqqq..', 'onwwwnq..', 'wwwiwww..', '.wwwww..q', '.owwwqq.q', '.wwwwoqqq', '.w.w.wow.'],
+  tetris: ['..k....k............', 'kqk..kqk.........kk.', 'kqqkkqqk........kqqk', 'kqooqqqk........kqqk', 'koowwqqk.........kqk', 'kgkwwgkqkkkkkkkkkqqk', 'kwwwwwqwqqqoooqqqqk.', 'kwiwwwwwqqooooqqqqk.', '.kwwwwwwqqqoooqqook.', '..kkwwwwwqqqoqqoook.', '...kwwwwwwwwwwwqqk..', '...kwwkkwwkkwwkkqk..', '...kwk.kwk.kwk.kwk..', '...kk..kk..kk..kk...'],
+  tetris2: ['..k....k............', 'kqk..kqk.........kk.', 'kqqkkqqk........kqqk', 'kqooqqqk........kqqk', 'koowwqqk.........kqk', 'kgkwwgkqkkkkkkkkkqqk', 'kwwwwwqwqqqoooqqqqk.', 'kwiwwwwwqqooooqqqqk.', '.kwwwwwwqqqoooqqook.', '..kkwwwwwqqqoqqoook.', '...kwwwwwwwwwwwqqk..', '..kwwkkwwkkkwwkkqqk.', '..kwk..kwk.kwk..kwk.', '..kk....kk.kk....kk.'],
+  tetrisit: ['.k.......k......', 'kqk.....kqk.....', 'kqqkkkkkqqk.....', 'kqqqooqoqqk.....', 'koqqowoqqqk.....', 'koqowwwqqqk.....', 'kogkwwwgkqk.....', 'kwwwwwwwqwk.....', 'kwwwwiwwwwk.....', '.kwwwwwwwk......', '.kokwwwkkqk..kk.', '.koowwwwoqk.kqqk', '.kwwwwwwoqk.kqqk', '.kwwwwwwwqqkkqqk', '.kwwwwwwwqqqqqk.', '.kwwkwwkooqqqk..', '.kkkkkkkkkkkk...'],
+  tetrisleep: ['............k...k...', '....kkkkkk.kqk.kqk..', '..kkqqoooqkkqqkqqk..', '.kqqqoooqqqkqoowqqk.', 'kqqqqoooqqqkowwwqqk.', 'kqqoqqqqqqwkkkwkkwk.', 'kqoooqqqwwwkwwiwwwk.', 'kqqooqqwwwwwkwwwwk..', '.kkkkkkkkkkkkkkkk...'],
   pumpkin: ['......GG.....', '.....GG......', '..aAaaAaaAa..', '.aAaaaAaaaAa.', 'aAayaaAaayaAa', 'aAyyyaAayyyAa', 'aAaaaaAaaaaAa', 'aAyayyyyyayAa', '.aAyayyyayAa.', '..aAaaAaaAa..'],
   bat: ['x....x.x....x', 'xx...xxx...xx', 'xxxxxxxxxxxxx', '.xxxxxxxxxxx.', '..x..xxx..x..', '......x......'],
   bat2: ['.....x.x.....', '.....xxx.....', '..xxxxxxxxx..', '.xxxxxxxxxxx.', 'xx.x.xxx.x.xx', 'x.....x.....x'],
   tree: ['.......y.......', '......yyy......', '.......G.......', '......GGG......', '.....GGrGG.....', '....GGGGGGG....', '......GGG......', '.....GcGGG.....', '....GGGGGyG....', '...GGGrGGGGG...', '....GGGGGGG....', '...GGyGGGGGG...', '..GGGGGGGcGGG..', '.GGGrGGGGGGGGG.', 'GGGGGGGyGGGGrGG', '......bbb......', '......bbb......', '....RRRRRRR....', '....RRRRRRR....'],
   santa: ['....rrrr...', '..rrrrrrr..', '.rrrrrr.rr.', '.rrrrrr..ww', 'wwwwwwww.ww'],
-  catsleep: ['.........k..k', '..kkkkkk.kkkk', '.kkkkkkkkkSkS', 'kkkkkkkkkkkkk', 'kkkkkkkkkkkk.'],
+  catsleep: ['.........q..q', '..qqooqq.oqqq', '.qqoooqqqwSwS', 'qqqooqqwwwwiw', 'oqqwwwwqwwww.'],
   skull: ['..xxxxxxx..', '.xxxxxxxxx.', 'xxxxxxxxxxx', 'xx..xxx..xx', 'xx..xxx..xx', 'xxxxx.xxxxx', '.xxxx.xxxx.', '..xxxxxxx..', '..x.x.x.x..', '..x.x.x.x..'],
   bug: ['.x.......x.', '..x.xxx.x..', '...xxxxx...', 'x.xx.x.xx.x', '.xxxxxxxxx.', '..xxxxxxx..', '.xxx.x.xxx.', 'x.xxxxxxx.x', '..xxxxxxx..', '.x..xxx..x.'],
   virus: ['.....x.....', '.x..xxx..x.', '..xxxxxxx..', '..xx.x.xx..', '.xxxxxxxxx.', 'xxx..x..xxx', '.xxxxxxxxx.', '..xx...xx..', '..xxxxxxx..', '.x..xxx..x.', '.....x.....'],
