@@ -125,6 +125,18 @@ const art: Draw[] = [
     if (k < 8) { const y = 22 + (n === 2 ? wave(t * 3) : 0); p.c.save(); p.c.beginPath(); p.c.rect(x0, 10, 44, 44); p.c.clip(); p.spr('me', x0 - 1, y, { k: 2 }); if (k > 1) for (let v = 0; v < 44; v += k) for (let u = 0; u < 44; u += k) if ((u + v) / k % (k > 2 ? 2 : 4) === 0) p.r(x0 + u, 10 + v, k, k, px(u, v)); p.c.restore(); }
     if (q > 0.7 && q < 1) p.r(0, 0, W, 74, '#fff6e8'); for (let i = 0; i < 3; i++) { const z = (t * 0.9 + i / 3) % 1; p.r(x0 + 6 + i * 15, 63 + z * 6, 1, 2, z < 0.8 ? '#ff5a4d' : '#7a1420'); }
   },
+  (p, t, W) => { // HarmoniQ: un casete que gira, su ecualizador y la letra pasando
+    const x0 = W - 70, beat = (i: number) => 3 + Math.round(Math.abs(Math.sin(t * 5 + i * 1.7) * Math.sin(t * 2 + i)) * 16);
+    p.r(0, 0, W, 74, '#17112b'); p.dots(0, 0, W, 74, '#2a2048', 4);
+    p.t('HARMONIQ', 6, 8, '#0b0716', 2); p.t('HARMONIQ', 5, 7, '#ffd166', 2);
+    const say = en ? ['SEARCH', 'PLAY 30S', 'SAVE', 'SING!'] : ['BUSCA', 'SUENA 30S', 'GUARDA', 'CANTA!'], n = Math.floor(t / 2) % 4; p.box(5, 23, 46, 12, C.k, '#ff5fa2', '#ff5fa2'); p.t(say[n], 9, 26, '#4ee1c1');
+    for (let i = 0; i < 9; i++) { const h = beat(i), c = ['#ff5fa2', '#ffd166', '#4ee1c1'][i % 3]; p.r(5 + i * 5, 68 - h, 4, h, c); }
+    p.box(x0, 12, 64, 40, '#ff5fa2', '#ffb3d1', '#a3305f'); p.r(x0 + 6, 17, 52, 25, '#f4efff'); p.r(x0 + 9, 20, 46, 3, '#ffd166'); p.r(x0 + 9, 23, 46, 3, '#4ee1c1');
+    p.r(x0 + 22, 30, 20, 8, '#2a2048');
+    for (const cx of [x0 + 17, x0 + 47]) { p.disc(cx, 34, 6, '#0b0716'); for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.094; p.line(cx, 34, cx + Math.round(Math.cos(a) * 4), 34 + Math.round(Math.sin(a) * 4), '#f4efff'); } }
+    p.r(x0 + 14, 45, 36, 7, '#2a2048'); for (const x of [18, 30, 44]) p.r(x0 + x, 47, 3, 3, '#0b0716');
+    for (let i = 0; i < 3; i++) p.r(x0 + 10, 57 + i * 4, 20 + ((i * 17 + Math.floor(t) * 7) % 26), 2, i === Math.floor(t * 1.5) % 3 ? '#f4efff' : '#6d5a9e');
+  },
 ];
 export default function cover(el: HTMLElement): Scene {
   const d = art[Number(el.dataset.n)];
