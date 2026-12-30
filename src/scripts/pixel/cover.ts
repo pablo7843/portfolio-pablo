@@ -125,17 +125,18 @@ const art: Draw[] = [
     if (k < 8) { const y = 22 + (n === 2 ? wave(t * 3) : 0); p.c.save(); p.c.beginPath(); p.c.rect(x0, 10, 44, 44); p.c.clip(); p.spr('me', x0 - 1, y, { k: 2 }); if (k > 1) for (let v = 0; v < 44; v += k) for (let u = 0; u < 44; u += k) if ((u + v) / k % (k > 2 ? 2 : 4) === 0) p.r(x0 + u, 10 + v, k, k, px(u, v)); p.c.restore(); }
     if (q > 0.7 && q < 1) p.r(0, 0, W, 74, '#fff6e8'); for (let i = 0; i < 3; i++) { const z = (t * 0.9 + i / 3) % 1; p.r(x0 + 6 + i * 15, 63 + z * 6, 1, 2, z < 0.8 ? '#ff5a4d' : '#7a1420'); }
   },
-  (p, t, W) => { // HarmoniQ: un casete que gira, su ecualizador y la letra pasando
-    const x0 = W - 70, beat = (i: number) => 3 + Math.round(Math.abs(Math.sin(t * 5 + i * 1.7) * Math.sin(t * 2 + i)) * 16);
+  (p, t, W) => { // HarmoniQ: una gramola con su disco, sus luces y su ecualizador
+    const cx = W - 34, beat = (i: number) => 2 + Math.round(Math.abs(Math.sin(t * 5 + i * 1.7) * Math.sin(t * 2 + i)) * 10);
     p.r(0, 0, W, 74, '#17112b'); p.dots(0, 0, W, 74, '#2a2048', 4);
     p.t('HARMONIQ', 6, 8, '#0b0716', 2); p.t('HARMONIQ', 5, 7, '#ffd166', 2);
-    const say = en ? ['SEARCH', 'PLAY 30S', 'SAVE', 'SING!'] : ['BUSCA', 'SUENA 30S', 'GUARDA', 'CANTA!'], n = Math.floor(t / 2) % 4; p.box(5, 23, 46, 12, C.k, '#ff5fa2', '#ff5fa2'); p.t(say[n], 9, 26, '#4ee1c1');
-    for (let i = 0; i < 9; i++) { const h = beat(i), c = ['#ff5fa2', '#ffd166', '#4ee1c1'][i % 3]; p.r(5 + i * 5, 68 - h, 4, h, c); }
-    p.box(x0, 12, 64, 40, '#ff5fa2', '#ffb3d1', '#a3305f'); p.r(x0 + 6, 17, 52, 25, '#f4efff'); p.r(x0 + 9, 20, 46, 3, '#ffd166'); p.r(x0 + 9, 23, 46, 3, '#4ee1c1');
-    p.r(x0 + 22, 30, 20, 8, '#2a2048');
-    for (const cx of [x0 + 17, x0 + 47]) { p.disc(cx, 34, 6, '#0b0716'); for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.094; p.line(cx, 34, cx + Math.round(Math.cos(a) * 4), 34 + Math.round(Math.sin(a) * 4), '#f4efff'); } }
-    p.r(x0 + 14, 45, 36, 7, '#2a2048'); for (const x of [18, 30, 44]) p.r(x0 + x, 47, 3, 3, '#0b0716');
-    for (let i = 0; i < 3; i++) p.r(x0 + 10, 57 + i * 4, 20 + ((i * 17 + Math.floor(t) * 7) % 26), 2, i === Math.floor(t * 1.5) % 3 ? '#f4efff' : '#6d5a9e');
+    const say = en ? ['JUKEBOX', 'WORLD MAP', 'RECORDS', 'MIXTAPE'] : ['GRAMOLA', 'MAPA', 'VINILOS', 'MIXTAPE'], n = Math.floor(t / 2) % 4; p.box(5, 23, 46, 12, C.k, '#ff5fa2', '#ff5fa2'); p.t(say[n], 9, 26, '#4ee1c1');
+    for (let i = 0; i < 4; i++) { const on = i === n; p.box(5 + i * 12, 44, 10, 16, on ? '#ffd166' : '#f4efff'); p.r(7 + i * 12, 49, 6, 1, '#ff5fa2'); p.r(7 + i * 12, 53, 4, 1, '#6d5a9e'); }
+    const arch = (r: number, c: string) => { p.disc(cx, 32, r, c); p.r(cx - r, 32, r * 2 + 1, 36, c); };
+    arch(27, '#0b0716'); ['#ff5fa2', '#ffd166', '#4ee1c1'].forEach((_, i, c) => arch(25 - i * 3, c[(i + Math.floor(t * 2)) % 3])); arch(16, '#2a2048');
+    p.disc(cx, 30, 11, '#0b0716'); p.disc(cx, 30, 4, '#ff5fa2'); p.r(cx, 30, 1, 1, '#f4efff');
+    for (const s of [0, Math.PI]) { const a = t * 3 + s; p.line(cx + Math.round(Math.cos(a) * 6), 30 + Math.round(Math.sin(a) * 6), cx + Math.round(Math.cos(a) * 9), 30 + Math.round(Math.sin(a) * 9), '#6d5a9e'); }
+    p.r(cx - 14, 45, 29, 18, '#0b0716'); for (let i = 0; i < 7; i++) { const h = beat(i); p.r(cx - 13 + i * 4, 62 - h, 3, h, h > 9 ? '#ffd166' : '#4ee1c1'); }
+    p.r(cx - 29, 66, 59, 5, '#0b0716'); p.r(cx - 28, 67, 57, 3, '#a3305f');
   },
 ];
 export default function cover(el: HTMLElement): Scene {

@@ -52,7 +52,7 @@ Primero los tres principales y luego de más a menos complejo, como en la web:
 | [Bot Discord](https://github.com/pablo7843/discord-bot) | Recordatorios que entienden fechas en español e inglés | Python, Supabase, Docker |
 | [SecDash](https://github.com/pablo7843/SecDash) | Consulta la reputación de IP, dominios, URL y archivos | Node.js, Docker |
 | [Code Security Reviewer](https://github.com/pablo7843/code-security-reviewer) | Busca vulnerabilidades siguiendo el dato, en el navegador ([demo](https://pablo7843.github.io/code-security-reviewer/)) | JavaScript, React, Python |
-| [HarmoniQ](https://github.com/pablo7843/HarmoniQ) | Busca canciones, escucha fragmentos, guarda playlists y lee letras ([demo](https://harmoni-q.vercel.app)) | React, TypeScript, Vite |
+| [HarmoniQ](https://github.com/pablo7843/HarmoniQ) | Gramola en pixel art con los éxitos de cada país, vinilos y cintas para regalar ([demo](https://harmoni-q.vercel.app)) | React, TypeScript, Vite |
 | [Engaña al guardián](https://pcliment.is-a.dev/es/guardian/) | El juego de la IA; su código está en este repositorio | Astro, TypeScript, Groq |
 
 ## Cómo está hecho
