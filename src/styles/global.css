@@ -57,9 +57,9 @@ h1, h2, h3, .brand, .dsr-idnum { font-family: var(--px-head) !important; font-we
 h1, h2 { text-shadow: var(--u) var(--u) 0 var(--shade) !important; }
 .pixicon, .pixphoto { image-rendering: pixelated; }
 /* Marco: borde grueso con las cuatro esquinas comidas */
-.dossier, #terminal-wrapper, .tech-card, .learning-section, .flip-card-front, .flip-card-back, .stat-box, .tl-card, .panel, .cert-panel, .cred-card, .cert-modal-panel, .terminal-form-container, .stage-frame { border: var(--u) solid var(--frame, #1f7a44) !important; clip-path: var(--notch); }
+.dossier, #terminal-wrapper, .tech-card, .learning-section, .flip-card-front, .flip-card-back, .stat-box, .tl-card, .panel, .cert-panel, .cert-modal-panel, .terminal-form-container, .stage-frame { border: var(--u) solid var(--frame, #1f7a44) !important; clip-path: var(--notch); }
 .dossier { --frame: var(--accent-amber); }
-.tech-card, .flip-card-front, .flip-card-back, .tl-card, .cred-card { --frame: color-mix(in srgb, var(--accent) 55%, var(--bg-dark)); }
+.tech-card, .flip-card-front, .flip-card-back, .tl-card { --frame: color-mix(in srgb, var(--accent) 55%, var(--bg-dark)); }
 .stage-on, .stage-on .flip-card-front, .stage-on .flip-card-back, .stage-on .tl-card { --frame: var(--accent); }
 /* Botones de consola: se hunden al pulsar */
 .hero-btn, .dsr-btn, .dsr-sq, .flip-btn, .action-link, .back-btn, .cred-btn, .cf-submit-btn, .t-chips button, .panel button { border-width: 3px !important; border-style: solid !important; transition: none !important; }
@@ -75,4 +75,4 @@ html.light-mode { color-scheme: light; }
 [style*="--neon"] { --accent: var(--neon); }
 html.light-mode [style*="--neon"] { --accent: color-mix(in srgb, var(--neon) 36%, #0b1a12); }
 /* Sobre fondo claro la transparencia deja estos textos sin contraste */
-html.light-mode :is(.dsr-corp-mid, .dsr-log, .tl-org, .terminal-title, .cred-desc, .cred-field dt, .fp-label, .fp-hash, .section-subtitle, .version, .tech-desc) { opacity: 1; }
+html.light-mode :is(.dsr-corp-mid, .dsr-log, .tl-org, .terminal-title, .cred-desc, .section-subtitle, .version, .tech-desc) { opacity: 1; }

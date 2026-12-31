@@ -1,4 +1,6 @@
 ---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import Stage from './Stage.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
@@ -19,10 +21,9 @@ interface Cert {
   issuer: string;
   issued: string;
   duration: string;
-  serial: string;
-  fingerprint: string;
   tags: string[];
   img: string;
+  thumb: string;
   pdf: string;
   accent: string;
 }
@@ -35,15 +36,17 @@ const certs: Cert[] = [
     issuer: t('cert.ia.issuer'),
     issued: t('cert.ia.issued'),
     duration: t('cert.ia.duration'),
-    serial: '0x1A2026',
-    // synthetic-but-stable fingerprint — decorative, evokes an x509 hash
-    fingerprint: 'A1:3F:9C:7E:0B:D4:55:8A:2C:E6:91:74:BD:0F:33:1E:6A:C2:48:90',
     tags: t('cert.ia.tags').split(',').map(s => s.trim()),
     img: '/certs/desarrollo-con-ia.png',
+    thumb: '/certs/desarrollo-con-ia.webp',
     pdf: '/certs/desarrollo-con-ia.pdf',
     accent: '#66ccff',
   },
 ];
+// Huella real del PDF que se descarga, calculada al compilar: cualquiera puede comprobarla
+const sha = (path: string) => createHash('sha256').update(readFileSync(`public${path}`)).digest('hex');
+// Lacre en píxeles: una fila por cada altura del círculo
+const wax = (R: number) => Array.from({ length: R * 2 + 1 }, (_, i) => { const w = Math.round(Math.sqrt(R * R - (i - R) ** 2 + R * 0.6)); return `M${14 - w} ${14 - R + i}h${w * 2 + 1}v1h-${w * 2 + 1}z`; }).join('');
 ---
 
 <section id="certificaciones" class="cert-section">
@@ -59,91 +62,43 @@ const certs: Cert[] = [
 
   <Stage scene="press" ratio="300/96" alt={t('press.alt')} class="stage-frame press" />
 
-  <div class="cert-panel" data-cert-panel>
-    <div class="terminal-topbar">
-      <div class="terminal-dots">
-        <span class="dot red"></span>
-        <span class="dot yellow"></span>
-        <span class="dot green"></span>
+  {certs.map(c => (
+    <article class="cert-panel" data-cert-panel style={`--neon: ${c.accent}`}>
+      <div class="wall">
+        <span class="lamp" aria-hidden="true"></span>
+        <span class="beam" aria-hidden="true"></span>
+        <div class="hang">
+          <button type="button" class="frame" data-cert-open data-img={c.img} data-title={c.cn} aria-label={`${t('cert.btn.view')}: ${c.cn}`}>
+            <img src={c.thumb} width="800" height="618" loading="lazy" decoding="async" alt="" />
+          </button>
+          <svg class="wax" viewBox="0 0 29 38" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="#8f1d2f" d="M7 22h6v15h-2v-2h-2v2h-2zM16 22h6v15h-2v-2h-2v2h-2z" />
+            <path fill="#050a07" d={wax(13)} /><path fill="#8f1d2f" d={wax(12)} /><path fill="#ff4057" d={wax(10)} /><path fill="#c62a40" d={wax(8)} />
+            <path fill="#f4fff2" d="M9 14h2v2h2v2h2v-2h2v-2h2v-2h2v-2h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2z" />
+          </svg>
+        </div>
+        <span class="plate">{t('cert.subject.value')}</span>
       </div>
-      <span class="terminal-title">{t('cert.terminal.title')}</span>
-      <span class="terminal-title dim">openssl</span>
-    </div>
 
-    <!-- ── Verification log (revealed on scroll) ── -->
-    <div class="verify-log" aria-hidden="true">
-      <span class="vl-line vl-cmd">{t('cert.log.cmd')}</span>
-      <span class="vl-line"><span class="vl-arrow">→</span> {t('cert.log.chain')}</span>
-      <span class="vl-line"><span class="vl-arrow">→</span> {t('cert.log.issuer')}: <span class="vl-ok">[OK]</span></span>
-      <span class="vl-line"><span class="vl-arrow">→</span> {t('cert.log.signature')} <span class="vl-ok">✓</span></span>
-      <span class="vl-line vl-result">
-        <span class="vl-badge">[ {certs.length} ]</span> {t('cert.log.done')}<span class="vl-cursor">▋</span>
-      </span>
-    </div>
+      <div class="info">
+        <span class="ok">✓ {t('cert.status.verified')}</span>
+        <h3>{c.cn}</h3>
+        <p class="cred-desc">{c.desc}</p>
+        <dl>
+          {([['issuer', c.issuer], ['issued', c.issued], ['duration', c.duration], ['validity', t('cert.f.validity.value')]] as const).map(([k, v]) => (
+            <div><dt>{t(`cert.f.${k}` as any)}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+        <div class="tags">{c.tags.map(tag => <span>{tag}</span>)}</div>
+        <div class="actions">
+          <button type="button" class="cred-btn main" data-cert-open data-img={c.img} data-title={c.cn}>{t('cert.btn.view')}</button>
+          <a class="cred-btn" href={c.pdf} download target="_blank" rel="noopener">⤓ {t('cert.btn.download')}</a>
+        </div>
+      </div>
 
-    <!-- ── Credential cards ── -->
-    <div class="cert-grid">
-      {certs.map(c => (
-        <article class="cred-card" style={`--neon: ${c.accent}`}>
-          <div class="cred-top">
-            <span class="cred-seal">
-              <span class="seal-ring"><span class="seal-check">✓</span></span>
-              <span class="seal-label">{t('cert.status.verified')}</span>
-            </span>
-            <span class="cred-serial">{t('cert.f.serial')}: {c.serial}</span>
-          </div>
-
-          <h3 class="cred-cn">{c.cn}</h3>
-          <p class="cred-desc">{c.desc}</p>
-
-          <dl class="cred-fields">
-            <div class="cred-field">
-              <dt>{t('cert.f.issuer')}</dt>
-              <dd>{c.issuer}</dd>
-            </div>
-            <div class="cred-field">
-              <dt>{t('cert.f.subject')}</dt>
-              <dd>{t('cert.subject.value')}</dd>
-            </div>
-            <div class="cred-field">
-              <dt>{t('cert.f.issued')}</dt>
-              <dd>{c.issued}</dd>
-            </div>
-            <div class="cred-field">
-              <dt>{t('cert.f.duration')}</dt>
-              <dd>{c.duration}</dd>
-            </div>
-            <div class="cred-field">
-              <dt>{t('cert.f.validity')}</dt>
-              <dd class="cred-infinity">{t('cert.f.validity.value')}</dd>
-            </div>
-          </dl>
-
-          <div class="cred-fingerprint">
-            <span class="fp-label">{t('cert.f.fingerprint')}</span>
-            <code class="fp-hash">{c.fingerprint}</code>
-          </div>
-
-          <div class="cred-tags">
-            {c.tags.map(tag => <span class="cred-tag">{tag}</span>)}
-          </div>
-
-          <div class="cred-actions">
-            <button
-              type="button"
-              class="cred-btn cred-btn-view"
-              data-cert-open
-              data-img={c.img}
-              data-title={c.cn}
-            >{t('cert.btn.view')}</button>
-            <a class="cred-btn cred-btn-dl" href={c.pdf} download target="_blank" rel="noopener">
-              ⤓ {t('cert.btn.download')}
-            </a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </div>
+      <p class="hash"><b>$ sha256sum {c.pdf.split('/').pop()}</b> <code>{sha(c.pdf)}</code></p>
+    </article>
+  ))}
 </section>
 
 <!-- ── Lightbox ── -->
@@ -194,283 +149,55 @@ const certs: Cert[] = [
   .glitch-text span { color: var(--accent-amber); display: inline-block; }
   .section-subtitle { color: var(--text-secondary); font-size: 0.92rem; opacity: 0.95; margin: 0 auto; max-width: 620px; }
 
-  /* ── Panel ── */
-  .cert-panel {
-    position: relative;
-    border: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent);
-    border-radius: 0;
-    overflow: hidden;
-    box-shadow: 0 0 25px rgba(0, 255, 0, 0.07);
-    background-color: #0c0c1a;
+  /* ── Diploma enmarcado en la pared y, al lado, sus datos ── */
+  .cert-panel { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); background: var(--bg-dark-light); }
+  .cert-panel + .cert-panel { margin-top: 26px; }
+  .wall {
+    --brick: #0e2018; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 58px 34px 26px; overflow: hidden;
+    background: repeating-linear-gradient(0deg, transparent 0 20px, var(--brick) 20px 24px), repeating-linear-gradient(90deg, transparent 0 60px, var(--brick) 60px 64px), #0a1710;
+    border-right: 4px solid var(--brick);
   }
-  /* corner registration ticks */
-  .cert-panel::after {
-    content: '';
-    position: absolute;
-    inset: 7px;
-    pointer-events: none;
-    z-index: 3;
-    --tk: color-mix(in srgb, var(--accent-amber) 80%, transparent);
-    background:
-      linear-gradient(var(--tk),var(--tk)) 0 0/8px 2px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 0 0/2px 8px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 100% 0/8px 2px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 100% 0/2px 8px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 0 100%/8px 2px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 0 100%/2px 8px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 100% 100%/8px 2px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 100% 100%/2px 8px no-repeat;
-  }
-  .terminal-topbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background-color: #1a1a2e;
-    padding: 10px 15px;
-    border-bottom: 1px solid rgba(0, 255, 0, 0.15);
-    user-select: none;
-  }
-  .terminal-dots { display: flex; gap: 7px; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .red    { background-color: #ff5f56; }
-  .yellow { background-color: #ffbd2e; }
-  .green  { background-color: #27c93f; }
-  .terminal-title { font-size: 0.78rem; color: var(--primary-color); opacity: 0.9; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .terminal-dots, .dot { flex: none; }
-  .dim { opacity: 0.7; margin-left: auto; }
-  @media (max-width: 420px) { .dim { display: none; } }
+  html.light-mode .wall { --brick: #c5d0bf; background-color: #d3dccd; }
+  .lamp { position: absolute; z-index: 2; top: 18px; left: 50%; width: 112px; height: 12px; margin-left: -56px; background: linear-gradient(#f0c674 0 4px, #d8a657 4px 8px, #7a4a22 8px); }
+  .lamp::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 8px; height: 18px; margin-left: -4px; background: #7a4a22; }
+  .lamp::after { content: ''; position: absolute; left: 12px; right: 12px; top: 100%; height: 4px; background: #ffe66d; }
+  .beam { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); background: repeating-conic-gradient(#ffe66d 0 25%, transparent 0 50%) 0 0 / 8px 8px; opacity: .13; }
+  html.light-mode .beam { opacity: .4; }
+  .hang { position: relative; width: 100%; max-width: 440px; }
+  .frame { position: relative; display: block; width: 100%; padding: 12px; border: 12px solid; border-color: #f0c674 #a87432 #7a4a22 #d8a657; outline: 4px solid #050a07; background: #ece6cf; }
+  .frame img { display: block; width: 100%; height: auto; outline: 4px solid #b5ab8a; }
+  .frame:hover, .frame:focus-visible { outline-color: var(--accent); border-color: #ffe66d #d8a657 #a87432 #f0c674; }
+  .wax { position: absolute; right: -14px; bottom: -26px; width: 87px; height: 114px; pointer-events: none; }
+  .plate { position: relative; padding: 7px 16px 6px; font-size: .86rem; color: #2a1a08; background: linear-gradient(#f0c674 0 4px, #d8a657 4px calc(100% - 4px), #7a4a22 calc(100% - 4px)); outline: 4px solid #050a07; }
 
-  /* ── Verification log ── */
-  .verify-log {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 18px 20px 14px;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    border-bottom: 1px dashed rgba(0,255,0,0.12);
-    color: var(--text-secondary);
-  }
-  .vl-line {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
-  .cert-panel.is-verified .vl-line {
-    animation: vl-in 0.4s ease forwards;
-  }
-  .cert-panel.is-verified .vl-line:nth-child(1) { animation-delay: 0.05s; }
-  .cert-panel.is-verified .vl-line:nth-child(2) { animation-delay: 0.40s; }
-  .cert-panel.is-verified .vl-line:nth-child(3) { animation-delay: 0.75s; }
-  .cert-panel.is-verified .vl-line:nth-child(4) { animation-delay: 1.10s; }
-  .cert-panel.is-verified .vl-line:nth-child(5) { animation-delay: 1.45s; }
-  @keyframes vl-in { to { opacity: 1; transform: translateX(0); } }
+  .info { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 28px 28px 24px; }
+  .ok { align-self: start; padding: 5px 10px 4px; font-size: .8rem; font-weight: bold; letter-spacing: 1px; color: var(--bg-dark); background: var(--primary-color); }
+  h3 { margin: 0; font-size: 1.3rem; text-wrap: balance; color: var(--text-primary); }
+  .cred-desc { margin: -6px 0 0; font-size: .95rem; color: var(--accent); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 2px 0; }
+  dl div { padding: 10px 12px 9px; background: color-mix(in srgb, var(--primary-color) 7%, var(--bg-dark)); }
+  dt { margin-bottom: 4px; font-size: .76rem; color: var(--accent-amber); }
+  dd { margin: 0; font-size: .95rem; line-height: 1.25; color: var(--text-primary); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { padding: 4px 9px 3px; font-size: .78rem; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg-dark)); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .cred-btn { padding: 10px 15px; font: bold .85rem var(--px); color: var(--accent-amber); text-decoration: none; background: none; border-color: var(--accent-amber); }
+  .cred-btn.main { color: var(--bg-dark); background: var(--primary-color); border-color: var(--primary-color); }
+  .cred-btn:hover, .cred-btn:focus-visible { color: var(--bg-dark); background: var(--accent-amber-bright); border-color: var(--accent-amber-bright); outline: none; }
+  .hash { grid-column: 1 / -1; margin: 0; padding: 11px 18px 10px; font-size: .78rem; line-height: 1.5; color: var(--text-secondary); background: var(--bg-dark); border-top: 4px solid color-mix(in srgb, var(--primary-color) 18%, var(--bg-dark)); }
+  .hash b { color: var(--accent-cyan); } .hash code { font-family: var(--px); overflow-wrap: anywhere; }
 
-  .vl-cmd { color: var(--accent-cyan); }
-  .vl-arrow { color: var(--accent-amber); }
-  .vl-ok { color: var(--primary-color); font-weight: bold; text-shadow: 0 0 6px color-mix(in srgb, var(--primary-color) 55%, transparent); }
-  .vl-result { color: var(--primary-color); margin-top: 4px; }
-  .vl-badge { color: var(--accent-amber); font-weight: bold; }
-  .vl-cursor { animation: blink-cur 0.8s step-end infinite; margin-left: 2px; }
-  @keyframes blink-cur { 50% { opacity: 0; } }
-
-  /* ── Credential grid ── */
-  .cert-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 18px;
-    padding: 22px 20px 24px;
+  /* Al llegar: se enciende la lámpara, el cuadro cae en su clavo y el lacre se clava de un golpe */
+  @media (prefers-reduced-motion: no-preference) {
+    .beam, .lamp::after, .hang, .wax { animation-play-state: paused; animation-fill-mode: both; }
+    .beam, .lamp::after { animation-name: lamp-on; animation-duration: .5s; animation-timing-function: step-end; }
+    .hang { transform-origin: 50% -40px; animation-name: hang; animation-duration: 1s; animation-delay: .35s; animation-timing-function: ease-out; }
+    .wax { animation-name: wax; animation-duration: .3s; animation-delay: 1.45s; animation-timing-function: steps(5); }
+    .is-verified :is(.beam, .hang, .wax), .is-verified .lamp::after { animation-play-state: running; }
   }
-
-  .cred-card {
-    position: relative;
-    background: var(--bg-dark-light, #0a140e);
-    border: 1px solid color-mix(in srgb, var(--accent-amber) 22%, transparent);
-    border-left: 3px solid var(--accent);
-    padding: 18px 18px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    overflow: hidden;
-  }
-  /* faint scanline texture */
-  .cred-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent 0 3px,
-      color-mix(in srgb, var(--accent) 4%, transparent) 3px 4px
-    );
-    opacity: 0.5;
-    mix-blend-mode: screen;
-  }
-  .cred-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  html.light-mode .cred-card { background: var(--bg-light-card, #e6e9df); }
-
-  .cred-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* verified seal */
-  .cred-seal {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.62rem;
-    font-weight: bold;
-    letter-spacing: 1px;
-    color: var(--primary-color);
-  }
-  .seal-ring {
-    position: relative;
-    width: 22px;
-    height: 22px;
-    border: 1.5px solid var(--primary-color);
-    border-radius: 50%;
-    box-shadow: 0 0 8px color-mix(in srgb, var(--primary-color) 55%, transparent);
-  }
-  .seal-ring::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border: 1px solid var(--primary-color);
-    border-radius: 50%;
-    opacity: 0.35;
-    animation: seal-pulse 2.4s ease-in-out infinite;
-  }
-  @keyframes seal-pulse { 0%,100% { transform: scale(1); opacity: 0.35; } 50% { transform: scale(1.18); opacity: 0; } }
-  .seal-check {
-    position: absolute;
-    left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 0.7rem;
-    color: var(--primary-color);
-  }
-  .cred-seal { position: relative; }
-  .seal-label { text-shadow: 0 0 6px color-mix(in srgb, var(--primary-color) 40%, transparent); }
-
-  .cred-serial { font-size: 0.62rem; color: var(--text-secondary); opacity: 0.95; }
-
-  .cred-cn {
-    position: relative;
-    z-index: 1;
-    font-size: 1.1rem;
-    color: #fff;
-    margin: 0;
-    line-height: 1.25;
-    letter-spacing: 0.3px;
-  }
-  html.light-mode .cred-cn { color: #111; }
-  .cred-desc {
-    position: relative;
-    z-index: 1;
-    margin: -6px 0 0;
-    font-size: 0.78rem;
-    color: var(--accent);
-    opacity: 0.85;
-  }
-
-  /* x509-style field dump */
-  .cred-fields {
-    position: relative;
-    z-index: 1;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    border-top: 1px solid rgba(0,255,0,0.08);
-    border-bottom: 1px solid rgba(0,255,0,0.08);
-    padding: 10px 0;
-  }
-  .cred-field {
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 10px;
-    font-size: 0.76rem;
-  }
-  .cred-field dt { color: var(--accent-amber); opacity: 0.85; white-space: nowrap; }
-  .cred-field dd { color: var(--text-secondary); margin: 0; }
-  html.light-mode .cred-field dd { color: #444; }
-  .cred-infinity { color: var(--primary-color) !important; }
-
-  .cred-fingerprint {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .fp-label { font-size: 0.64rem; color: var(--accent-amber); opacity: 0.8; letter-spacing: 1px; }
-  .fp-hash {
-    font-size: 0.62rem;
-    color: var(--accent-cyan);
-    word-break: break-all;
-    line-height: 1.4;
-    opacity: 0.85;
-  }
-
-  .cred-tags {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .cred-tag {
-    font-size: 0.62rem;
-    letter-spacing: 0.5px;
-    padding: 2px 8px;
-    color: var(--accent);
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-  }
-
-  .cred-actions {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 2px;
-  }
-  .cred-btn {
-    font-family: var(--px);
-    font-size: 0.78rem;
-    font-weight: bold;
-    padding: 8px 16px;
-    border-radius: 0;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: background 0.2s, color 0.2s, box-shadow 0.2s, border-color 0.2s;
-  }
-  .cred-btn-view {
-    background: transparent;
-    border: 1px solid var(--primary-color);
-    color: var(--primary-color);
-  }
-  .cred-btn-view:hover { background: var(--primary-color); color: #000; box-shadow: 0 0 14px rgba(0,255,0,0.25); }
-  .cred-btn-dl {
-    background: transparent;
-    border: 1px solid color-mix(in srgb, var(--accent-amber) 50%, transparent);
-    color: var(--accent-amber);
-  }
-  .cred-btn-dl:hover { border-color: var(--accent-amber); box-shadow: 0 0 12px color-mix(in srgb, var(--accent-amber) 25%, transparent); }
+  @keyframes lamp-on { 0%, 35%, 60% { visibility: hidden; } 20%, 50%, 100% { visibility: visible; } }
+  @keyframes hang { 0% { transform: translateY(-130%); } 35% { transform: translateY(0) rotate(0); } 50% { transform: rotate(2.4deg); } 68% { transform: rotate(-1.6deg); } 85% { transform: rotate(.8deg); } 100% { transform: none; } }
+  @keyframes wax { 0% { opacity: 0; transform: translateY(-40px) scale(2.4); } 20% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 
   /* ── Lightbox (theater mode — mirrors the terminal modal) ──
      position:fixed !important + z-index !important override the global
@@ -502,7 +229,7 @@ const certs: Cert[] = [
     gap: 10px;
     width: min(92vw, 1040px);
     max-height: 92vh;
-    background: #0c0c1a;
+    background: var(--bg-dark-light);
     border: 2px solid var(--primary-color);
     box-shadow: 0 0 50px rgba(0,255,0,0.25), 0 0 120px rgba(0,255,0,0.08);
     padding: 14px 16px 12px;
@@ -510,7 +237,6 @@ const certs: Cert[] = [
     transition: transform 0.22s ease;
   }
   .cert-modal.open .cert-modal-panel { transform: scale(1); }
-  html.light-mode .cert-modal-panel { background: #f0f0f0; }
 
   /* Lock page scroll while certificate is in theater mode.
      position:fixed + JS-restored offset keeps the exact scroll position
@@ -557,48 +283,28 @@ const certs: Cert[] = [
   .cert-modal-img { width: 100%; height: auto; display: block; }
   .cert-modal-hint { font-family: var(--px); font-size: 0.72rem; color: var(--text-secondary); opacity: 0.7; text-align: center; flex-shrink: 0; }
 
-  /* ── Light mode panel accents (match ContactForm cyan/blue) ── */
-  html.light-mode .cert-panel { background-color: #f0f0f0; border-color: rgba(0,102,204,0.3); }
-  html.light-mode .terminal-topbar { background-color: #e0e0e0; }
-  html.light-mode .cred-btn-view { border-color: var(--primary-color); color: var(--primary-color); }
-  html.light-mode .cred-btn-view:hover { background: var(--primary-color); color: #fff; }
 
   /* ── Responsive ── */
   @media (max-width: 768px) {
     .glitch-text { font-size: 2rem; letter-spacing: 2px; }
   }
-  @media (max-width: 600px) {
-    .cert-grid { grid-template-columns: 1fr; }
-    .cred-field { grid-template-columns: 92px 1fr; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cert-panel.is-verified .vl-line { animation: none; opacity: 1; transform: none; }
-    .seal-ring::after, .vl-cursor { animation: none; }
+  @media (max-width: 820px) {
+    .cert-panel { grid-template-columns: minmax(0, 1fr); }
+    .wall { padding: 54px 22px 24px; border-right: 0; border-bottom: 4px solid var(--brick); }
+    .info { padding: 22px 18px; }
+    .frame { padding: 8px; border-width: 8px; }
+    .wax { right: -8px; width: 58px; height: 76px; }
   }
 </style>
 
 <script is:inline>
   (function () {
     function initCerts() {
-      // ── Reveal verification log when panel scrolls into view ──
-      var panel = document.querySelector('[data-cert-panel]');
-      if (panel && !panel.dataset.bound) {
-        panel.dataset.bound = '1';
-        if ('IntersectionObserver' in window) {
-          var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-              if (e.isIntersecting) {
-                e.target.classList.add('is-verified');
-                io.unobserve(e.target);
-              }
-            });
-          }, { threshold: 0.25 });
-          io.observe(panel);
-        } else {
-          panel.classList.add('is-verified');
-        }
-      }
+      // ── La animación arranca cuando el diploma se ve ──
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-verified'); io.unobserve(e.target); } });
+      }, { threshold: 0.35 });
+      document.querySelectorAll('[data-cert-panel]').forEach(function (p) { io.observe(p); });
 
       // ── Lightbox ──
       var modal   = document.getElementById('cert-modal');
