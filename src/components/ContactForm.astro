@@ -1,5 +1,6 @@
 ---
 import Stage from './Stage.astro';
+import Px from './Px.astro';
 // src/components/ContactForm.astro
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
@@ -32,14 +33,14 @@ const titleParts = cleanTitle.split('_');
     <Stage scene="phishing" ratio="300/116" alt={t('phish.alt')} class="stage-frame phish" />
 
     <div class="terminal-form-container">
-      <div class="terminal-topbar">
-        <div class="terminal-dots">
-          <span class="dot red"></span>
-          <span class="dot yellow"></span>
-          <span class="dot green"></span>
-        </div>
-        <span class="terminal-title">pablo@portfolio:~/contact$</span>
-        <span class="terminal-title dim">bash</span>
+      <div class="cf-bar">
+        <Px name="mail" size={2} />
+        <span class="cf-bar-title">{t('contact.win.title')}</span>
+        <span class="cf-bar-btns" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="cf-to">
+        <span class="cf-to-key">{t('contact.to')}</span>
+        <span class="cf-to-who"><Px name="me" size={2} /><span>Pablo Climent</span><span class="cf-to-note">{t('contact.to.note')}</span></span>
       </div>
 
       <div id="cf-success" class="cf-feedback cf-success" role="alert" aria-live="polite" hidden>
@@ -58,7 +59,7 @@ const titleParts = cleanTitle.split('_');
         <div class="cf-row">
           <div class="cf-group">
             <label class="cf-label" for="cf-name">
-              <span class="prompt">$</span> {t('contact.field.name')}<span class="req">*</span>
+              {t('contact.field.name')}<span class="req">*</span>
             </label>
             <input type="text" id="cf-name" name="name" class="cf-input"
               placeholder={t('contact.field.name.placeholder')}
@@ -69,7 +70,7 @@ const titleParts = cleanTitle.split('_');
 
           <div class="cf-group">
             <label class="cf-label" for="cf-email">
-              <span class="prompt">$</span> {t('contact.field.email')}<span class="req">*</span>
+              {t('contact.field.email')}<span class="req">*</span>
             </label>
             <input type="email" id="cf-email" name="email" class="cf-input"
               placeholder={t('contact.field.email.placeholder')}
@@ -81,7 +82,7 @@ const titleParts = cleanTitle.split('_');
 
         <div class="cf-group">
           <label class="cf-label" for="cf-subject">
-            <span class="prompt">$</span> {t('contact.field.subject')}<span class="req">*</span>
+            {t('contact.field.subject')}<span class="req">*</span>
           </label>
           <input type="text" id="cf-subject" name="subject" class="cf-input"
             placeholder={t('contact.field.subject.placeholder')}
@@ -90,14 +91,15 @@ const titleParts = cleanTitle.split('_');
           <span id="cf-subject-error" class="cf-field-error" role="alert" aria-live="polite"></span>
         </div>
 
-        <div class="cf-group">
+        <div class="cf-group cf-body">
           <label class="cf-label" for="cf-message">
-            <span class="prompt">$</span> {t('contact.field.message')}<span class="req">*</span>
+            {t('contact.field.message')}<span class="req">*</span>
           </label>
           <textarea id="cf-message" name="message" class="cf-input cf-textarea"
             placeholder={t('contact.field.message.placeholder')}
             required minlength="10" maxlength="2000" rows="5"
             aria-describedby="cf-message-error cf-char-count" data-validate="message"></textarea>
+          <Px name="mail" size={8} class="cf-mark" />
           <div class="cf-textarea-footer">
             <span id="cf-message-error" class="cf-field-error" role="alert" aria-live="polite"></span>
             <span id="cf-char-count" class="cf-char-count" aria-live="polite">0 / 2000</span>
@@ -105,13 +107,19 @@ const titleParts = cleanTitle.split('_');
         </div>
 
         <div class="cf-actions">
-          <span class="cf-rate-info">{t('contact.rate.info')}</span>
           <button type="submit" id="cf-submit" class="cf-submit-btn">
+            <Px name="mail" size={2} />
             <span class="cf-btn-text">{t('contact.btn.send')}</span>
             <span class="cf-btn-loading" hidden>
               <span class="cf-blink">▋</span>{t('contact.btn.sending')}
             </span>
           </button>
+          <span class="cf-rate-info">{t('contact.rate.info')}</span>
+        </div>
+
+        <div class="cf-status">
+          <span class="cf-steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span id="cf-state">{t('contact.state').split('|')[0].replace('#', '4')}</span>
         </div>
 
       </form>
@@ -153,147 +161,81 @@ const titleParts = cleanTitle.split('_');
   .glitch-text span { color: var(--accent-amber); display: inline-block; }
   .section-subtitle { color: var(--text-secondary); font-size: 0.92rem; opacity: 0.7; margin: 0; }
 
+  /* ── Programa de correo ── */
   .terminal-form-container {
-    position: relative;
-    border: 1px solid color-mix(in srgb, var(--accent-amber) 35%, transparent);
-    border-radius: 0;
-    overflow: hidden;
-    box-shadow: 0 0 25px rgba(0, 255, 0, 0.07);
-    background-color: #0c0c1a;
-    max-width: 800px;
-    margin: 0 auto;
+    --panel: #0a140e; --field: #050a07; --sep: #16432a; --ink: #b6ffc4; --mute: #6fc58a; --amb: #d8a657; --bad: #ff5c6c; --go: #00ff00; --on: #050a07;
+    position: relative; max-width: 800px; margin: 0 auto; overflow: hidden; background: var(--panel); color: var(--ink);
   }
-
-  /* corner registration ticks */
-  .terminal-form-container::after {
-    content: '';
-    position: absolute;
-    inset: 7px;
-    pointer-events: none;
-    z-index: 3;
-    --tk: color-mix(in srgb, var(--accent-amber) 80%, transparent);
-    background:
-      linear-gradient(var(--tk),var(--tk)) 0 0/8px 2px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 0 0/2px 8px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 100% 0/8px 2px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 100% 0/2px 8px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 0 100%/8px 2px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 0 100%/2px 8px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 100% 100%/8px 2px no-repeat,
-      linear-gradient(var(--tk),var(--tk)) 100% 100%/2px 8px no-repeat;
-  }
-  .terminal-topbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background-color: #1a1a2e;
-    padding: 10px 15px;
-    border-bottom: 1px solid rgba(0, 255, 0, 0.15);
-    user-select: none;
-  }
-  .terminal-dots { display: flex; gap: 7px; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .red    { background-color: #ff5f56; }
-  .yellow { background-color: #ffbd2e; }
-  .green  { background-color: #27c93f; }
-  .terminal-title { font-size: 0.78rem; color: var(--primary-color); opacity: 0.65; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .terminal-dots, .dot { flex: none; }
-  .dim { opacity: 0.25; margin-left: auto; }
-  @media (max-width: 420px) { .dim { display: none; } }
-
-  .cf-feedback {
-    margin: 16px 20px 0;
-    padding: 10px 14px;
-    border-radius: 0;
-    font-size: 0.85rem;
-    border: 1px solid;
-    font-family: var(--px);
-  }
-  .cf-success { background: rgba(0,255,0,0.05); border-color: rgba(0,255,0,0.3); color: var(--primary-color); }
-  .cf-error   { background: rgba(255,68,68,0.06); border-color: rgba(255,68,68,0.3); color: #ff4444; }
+  html.light-mode .terminal-form-container { --panel: #e2e6db; --field: #f7f8f2; --sep: #b5c9b8; --ink: #12301e; --mute: #3f6a4e; --amb: #8a5a14; --bad: #b3202f; --go: #1f7a44; --on: #f7f8f2; }
   [hidden] { display: none !important; }
 
-  .cf-honeypot {
-    position: absolute; width: 1px; height: 1px;
-    overflow: hidden; opacity: 0; pointer-events: none; left: -9999px;
-  }
-  .cf-form {
-    padding: 22px 20px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    position: relative;
-  }
-  .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .cf-group { display: flex; flex-direction: column; gap: 6px; }
-  .cf-label { font-size: 0.78rem; color: var(--primary-color); opacity: 0.8; display: flex; align-items: center; gap: 5px; }
-  .prompt { color: #66ccff; font-weight: bold; }
-  .req    { color: #ff4444; font-size: 0.7rem; }
+  .cf-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 1.05rem; color: #f4fff2; background: #1f7a44; user-select: none; }
+  .cf-bar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cf-bar-btns { display: flex; gap: 6px; margin-left: auto; }
+  .cf-bar-btns i { width: 14px; height: 14px; border: 3px solid #b6ffc4; }
+  .cf-bar-btns i:first-child { border-width: 0 0 3px; }
+  .cf-bar-btns i:last-child { background: #b6ffc4; }
 
-  .cf-input {
-    background: rgba(0,255,0,0.02);
-    border: 1px solid rgba(0,255,0,0.2);
-    border-radius: 0;
-    color: var(--primary-color);
-    font-size: 0.88rem;
-    padding: 9px 12px;
-    font-family: var(--px);
-    outline: none;
-    width: 100%;
-    box-sizing: border-box;
-    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
-    caret-color: var(--primary-color);
-  }
-  .cf-input::placeholder { color: rgba(0,255,0,0.25); }
-  .cf-input:focus { border-color: var(--primary-color); box-shadow: 0 0 8px rgba(0,255,0,0.13); background: rgba(0,255,0,0.04); }
-  .cf-input.is-invalid { border-color: #ff4444; box-shadow: 0 0 6px rgba(255,68,68,0.13); }
-  .cf-input.is-valid   { border-color: rgba(0,255,0,0.55); }
-  .cf-textarea { resize: vertical; min-height: 120px; }
+  .cf-to, .cf-group { display: grid; grid-template-columns: 116px 1fr; border-bottom: 3px solid var(--sep); }
+  .cf-to-key, .cf-label { padding: 12px 14px; font-size: 1.05rem; color: var(--amb); background: var(--field); }
+  .cf-to-key { display: flex; align-items: center; }
+  .cf-to-who { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 8px 14px; font-size: 1.1rem; }
+  .cf-to-note { padding: 3px 8px 2px; font-size: .95rem; color: var(--go); border: 2px solid var(--sep); }
 
-  .cf-textarea-footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .cf-field-error { font-size: 0.74rem; color: #ff4444; min-height: 1em; flex: 1; }
-  .cf-char-count  { font-size: 0.7rem; color: rgba(0,255,0,0.35); white-space: nowrap; flex-shrink: 0; }
+  .cf-feedback { padding: 12px 14px; font-size: 1.05rem; border-bottom: 3px solid var(--sep); }
+  .cf-success { color: var(--on); background: var(--go); }
+  .cf-error { color: var(--bad); background: var(--field); }
 
-  .cf-actions {
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 12px; margin-top: 4px;
-    padding-top: 14px; border-top: 1px solid rgba(0,255,0,0.08);
-  }
-  .cf-rate-info { font-size: 0.72rem; color: rgba(0,255,0,0.35); }
+  .cf-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; left: -9999px; }
+  .cf-form { display: flex; flex-direction: column; position: relative; }
+  .cf-group:focus-within > .cf-label { color: var(--on); background: var(--amb); }
+  .req { color: var(--bad); }
+  .cf-group:focus-within .req { color: inherit; }
 
-  .cf-submit-btn {
-    background: transparent;
-    border: 1px solid var(--primary-color);
-    color: var(--primary-color);
-    padding: 10px 22px;
-    font-family: var(--px);
-    font-size: 0.88rem;
-    font-weight: bold;
-    cursor: pointer;
-    border-radius: 0;
-    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .cf-submit-btn:hover:not(:disabled) { background: var(--primary-color); color: #000; box-shadow: 0 0 14px rgba(0,255,0,0.25); }
-  .cf-submit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .cf-blink { animation: blink-cur 0.75s step-end infinite; }
+  .cf-input { width: 100%; box-sizing: border-box; padding: 12px 14px; font-family: var(--px); font-size: 1.1rem; color: var(--ink); caret-color: var(--amb); background: none; border: 0; outline: none; }
+  .cf-input::placeholder { color: var(--mute); opacity: 1; }
+  .cf-input:placeholder-shown { text-overflow: ellipsis; }
+  .cf-input.is-invalid { background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  .cf-field-error { grid-column: 2; padding: 0 14px 8px; font-size: .95rem; color: var(--bad); }
+  .cf-field-error:empty { display: none; }
+
+  .cf-body { display: block; position: relative; background: var(--field); }
+  .cf-body > .cf-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .cf-textarea { position: relative; z-index: 1; display: block; min-height: 190px; line-height: 1.5; resize: vertical; }
+  .cf-textarea:focus { outline: 3px solid var(--amb); outline-offset: -3px; }
+  .cf-textarea-footer { position: relative; z-index: 1; display: flex; justify-content: space-between; min-height: 30px; }
+  .cf-char-count { margin-left: auto; padding: 0 14px 8px; font-size: .95rem; color: var(--mute); white-space: nowrap; }
+  .cf-char-count.near { color: var(--bad); }
+  /* Sobre de fondo: se enciende cuando el mensaje está listo */
+  .cf-body :global(.cf-mark) { position: absolute; right: 26px; bottom: 44px; color: var(--sep); opacity: .7; pointer-events: none; }
+  .cf-form.ready :global(.cf-mark) { color: var(--amb); }
+
+  .cf-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px; }
+  .cf-rate-info { font-size: .95rem; color: var(--mute); }
+  .cf-submit-btn { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-family: var(--px); font-size: 1.1rem; color: var(--on); background: var(--go); border-color: var(--go); cursor: pointer; }
+  .cf-submit-btn:hover:not(:disabled) { background: var(--amb); border-color: var(--amb); }
+  .cf-submit-btn:focus-visible { outline: 3px solid var(--amb); outline-offset: 3px; }
+  .cf-submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+  .cf-blink { animation: blink-cur .75s step-end infinite; }
   @keyframes blink-cur { 50% { opacity: 0; } }
 
-  html.light-mode .terminal-form-container { background-color: #f0f0f0; border-color: rgba(0,102,204,0.3); }
-  html.light-mode .terminal-topbar         { background-color: #e0e0e0; }
-  html.light-mode .cf-input               { background: rgba(0,102,204,0.03); border-color: rgba(0,102,204,0.25); color: var(--primary-color); }
-  html.light-mode .cf-input::placeholder  { color: rgba(0,102,204,0.35); }
-  html.light-mode .cf-input:focus         { border-color: var(--primary-color); box-shadow: 0 0 8px rgba(0,102,204,0.13); }
-  html.light-mode .cf-input.is-valid      { border-color: rgba(0,102,204,0.5); }
-  html.light-mode .cf-success             { color: #0066cc; border-color: rgba(0,102,204,0.35); background: rgba(0,102,204,0.05); }
-  html.light-mode .cf-rate-info           { color: rgba(0,102,204,0.4); }
-  html.light-mode .cf-char-count          { color: rgba(0,102,204,0.4); }
+  .cf-status { display: flex; align-items: center; gap: 12px; padding: 7px 12px 6px; font-size: .95rem; color: var(--mute); background: var(--field); border-top: 3px solid var(--sep); }
+  .cf-steps { display: flex; gap: 4px; }
+  .cf-steps i { width: 12px; height: 12px; background: var(--sep); }
+  .cf-steps i.on { background: var(--go); }
+  .cf-form.ready .cf-status { color: var(--go); }
 
   @media (max-width: 600px) {
-    .cf-row { grid-template-columns: 1fr; }
     .glitch-text { font-size: 2rem; letter-spacing: 2px; }
-    .cf-actions { flex-direction: column; align-items: flex-start; }
+    .cf-bar { gap: 8px; padding: 8px; font-size: .88rem; }
+    .cf-to, .cf-group { grid-template-columns: 90px 1fr; }
+    .cf-to-key, .cf-label { padding: 12px 8px; }
+    .cf-input:not(.cf-textarea) { padding: 12px 8px; font-size: 1rem; }
+    .cf-to-who { padding: 8px; }
+    .cf-group:not(.cf-body) .cf-field-error { padding: 0 8px 8px; }
+    .cf-submit-btn { width: 100%; justify-content: center; }
   }
+  @media (prefers-reduced-motion: reduce) { .cf-blink { animation: none; } }
 </style>
 
 <!--
@@ -313,6 +255,7 @@ const titleParts = cleanTitle.split('_');
   msgNetwork:      t('contact.error.network'),
   msgDefault:      t('contact.error.default'),
   currentLang:     currentLang,
+  stateText:       t('contact.state'),
 }}>
   // Todos los mensajes vienen de ui.ts via define:vars — sin lógica de idioma aquí
   const MAX_LEN = { name: 60, email: 100, subject: 100, message: 2000 };
@@ -373,8 +316,18 @@ const titleParts = cleanTitle.split('_');
     textarea.addEventListener('input', function () {
       var len = textarea.value.length;
       charCount.textContent = len + ' / 2000';
-      charCount.style.color = len > 1800 ? '#ff4444' : '';
+      charCount.classList.toggle('near', len > 1800);
     });
+
+    // Barra de estado: cuántos campos faltan por rellenar bien
+    var steps = form.querySelectorAll('.cf-steps i'), state = document.getElementById('cf-state'), words = stateText.split('|');
+    function progress() {
+      var left = 0;
+      ['name', 'email', 'subject', 'message'].forEach(function (n, i) { var bad = !!validateField(n, form.elements.namedItem(n).value); if (bad) left++; steps[i].classList.toggle('on', !bad); });
+      form.classList.toggle('ready', !left);
+      state.textContent = left > 1 ? words[0].replace('#', String(left)) : words[left ? 1 : 2];
+    }
+    form.addEventListener('input', progress); progress();
 
     form.querySelectorAll('[data-validate]').forEach(function (el) {
       var input = /** @type {HTMLInputElement | HTMLTextAreaElement} */ (el);
@@ -440,7 +393,7 @@ const titleParts = cleanTitle.split('_');
         if (res.ok) {
           markSent();
           form.reset();
-          charCount.textContent = '0 / 2000';
+          charCount.textContent = '0 / 2000'; charCount.classList.remove('near'); progress();
           form.querySelectorAll('.is-valid').forEach(function (el) { el.classList.remove('is-valid'); });
           successMsg.hidden = false;
           window.dispatchEvent(new CustomEvent('pf', { detail: { type: 'happy' } })); // el encapuchado sonríe
