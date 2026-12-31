@@ -168,6 +168,9 @@ import Stage from './Stage.astro';
     setTimeout(tick, step);
   }
 
+  // Con la intro la página no se desplaza: el salto a #proyectos y demás se hace al acabar
+  function anchor() { var to = document.getElementById(location.hash.slice(1)); if (to) to.scrollIntoView(); }
+
   function done(instant) {
     if (finished) return;
     finished = true;
@@ -178,13 +181,14 @@ import Stage from './Stage.astro';
     if (instant) {
       html.classList.remove('booting');
       html.classList.add('boot-done');
+      anchor();
       return;
     }
     // La intro se deshace píxel a píxel y deja ver la web
     var cv = document.createElement('canvas'), W = 48, H = Math.max(1, Math.round(48 * innerHeight / innerWidth)), cx = cv.getContext('2d');
     cv.className = 'boot-dissolve'; cv.width = W; cv.height = H; cx.fillStyle = '#050a07'; cx.fillRect(0, 0, W, H);
     document.body.appendChild(cv);
-    html.classList.remove('booting'); html.classList.add('boot-done');
+    html.classList.remove('booting'); html.classList.add('boot-done'); anchor();
     var cells = []; for (var c = 0; c < W * H; c++) cells.push(c);
     cells.sort(function () { return Math.random() - .5; });
     (function melt() { for (var n = Math.ceil(W * H / 26); n-- && cells.length;) { var c = cells.pop(); cx.clearRect(c % W, Math.floor(c / W), 1, 1); } if (cells.length) requestAnimationFrame(melt); else cv.remove(); })();

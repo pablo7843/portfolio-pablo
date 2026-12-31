@@ -18,7 +18,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
   import { PAL, S } from '../scripts/pixel/sprites';
   import { sfx } from '../scripts/sfx';
   const cat = document.getElementById('cat') as HTMLButtonElement, cv = cat.querySelector('canvas')!, p = new P(cv.getContext('2d')!), still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
-  const term = document.getElementById('terminal-wrapper')!, input = document.getElementById('command-input') as HTMLInputElement;
+  const term = document.getElementById('terminal-wrapper') /* solo en la portada */, input = document.getElementById('command-input') as HTMLInputElement;
   let off = false; try { off = localStorage.getItem('cat') === 'off'; } catch { /* sin almacenamiento */ }
   const say = document.getElementById('cat-say')!; let talk = 0;
   let x = innerWidth * .7, goal = x, face = -1, pet = 0, idle = 0, keys = 0, called = false, seen = 0, prev = 0, roam = 0, pose = '';
@@ -36,7 +36,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
     // En la portada duerme sobre las cajas: aquí sale cuando bajas
     const out = !off && (scrollY > innerHeight * .7 || keys > 0) && !document.documentElement.classList.contains('booting'); if (cat.hidden === out) { cat.hidden = !out; if (!out && keys) down(); } if (!out) { say.textContent = ''; return; }
     const t = now / 1000, bar = document.getElementById('scroll-bar')!; pet = Math.max(0, pet - dt); talk = Math.max(0, talk - dt);
-    const r = term.getBoundingClientRect(), vis = !term.closest('dialog') && r.top < innerHeight * .5 && r.bottom > innerHeight * .4 && r.bottom < innerHeight + 40; seen = vis && seen >= 0 ? seen + dt : seen;
+    const r = term?.getBoundingClientRect(), vis = !!r && !term!.closest('dialog') && r.top < innerHeight * .5 && r.bottom > innerHeight * .4 && r.bottom < innerHeight + 40; seen = vis && seen >= 0 ? seen + dt : seen;
     if (!still && !keys && vis && document.activeElement !== input && (called || seen > 5)) { called = false; seen = -1; sit(); } else if (called && vis) { called = false; sit(); }
     let s = 'tetrisit';
     if (keys) { keys = Math.max(0, keys - dt); if (!input.value) input.placeholder = 'ñññjjjj77kkkk'.slice(0, Math.floor((9 - keys) * 2.2)); if (!keys || input.value) down(); }

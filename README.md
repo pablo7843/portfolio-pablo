@@ -142,7 +142,7 @@ src/
 public/               CV, certificates, icons and images for sharing
 ```
 
-To add a project: its file goes in `Trabajos.astro`, the texts in `ui.ts` and the cover in `scripts/pixel/cover.ts`.
+To add a project: its file goes in `Trabajos.astro`, the texts in `ui.ts` and the cover in `scripts/pixel/cover.ts`. Featured ones also have their own page: texts in `lib/proyectos.ts`, screenshots in `public/proyectos/` and their URLs in `public/sitemap.xml`.
 
 ## License
 

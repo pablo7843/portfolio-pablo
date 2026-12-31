@@ -24,6 +24,10 @@ import honey from './honey';
 import mural from './mural';
 
 const scenes: Record<string, (el: HTMLElement) => Scene> = { den, rack, floppies, cabinet, map, vault, cover, phishing, city, game, boot, jail, press, arcade, escape, boss, mailroom, printer, court, honey, mural };
+// Escenas de las páginas de proyecto: cada una se descarga solo donde sale
+const lazy: Record<string, () => Promise<(el: HTMLElement) => Scene>> = {
+  horde: () => import('./qriaturas').then(m => m.horde), reveal: () => import('./qriaturas').then(m => m.reveal), duel: () => import('./nexus').then(m => m.duel), parade: () => import('./nexus').then(m => m.parade), watch: () => import('./vigia').then(m => m.default), exit: () => import('./exit').then(m => m.default),
+};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Stage { el: HTMLElement; cv: HTMLCanvasElement; p: P; def: Scene; labels: Map<string, HTMLElement>; items: HTMLElement[]; visible: boolean; dirty: boolean; k: number; s: State }
@@ -33,6 +37,7 @@ let running = false, scrolled = true;
 
 export function mount(el: HTMLElement) {
   const name = el.dataset.scene!, cv = el.querySelector('canvas')!;
+  if (!scenes[name]) { lazy[name]?.().then(make => { scenes[name] = make; mount(el); }); return; }
   const st: Stage = {
     el, cv, p: new P(cv.getContext('2d')!), def: scenes[name](el), k: 1, visible: true, dirty: true,
     labels: new Map([...el.querySelectorAll<HTMLElement>('[data-anchor]')].map(l => [l.dataset.anchor!, l])),

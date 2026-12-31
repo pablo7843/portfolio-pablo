@@ -141,7 +141,7 @@ src/
 public/               CV, certificados, iconos e imágenes para compartir
 ```
 
-Para añadir un proyecto: su ficha va en `Trabajos.astro`, los textos en `ui.ts` y la carátula en `scripts/pixel/cover.ts`.
+Para añadir un proyecto: su ficha va en `Trabajos.astro`, los textos en `ui.ts` y la carátula en `scripts/pixel/cover.ts`. Los destacados tienen además página propia: textos en `lib/proyectos.ts`, capturas en `public/proyectos/` y sus URL en `public/sitemap.xml`.
 
 ## Licencia
 

@@ -1,0 +1,148 @@
+---
+// Página propia de cada proyecto destacado. Los textos están en lib/proyectos.ts.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Extras from '../../components/Extras.astro';
+import Stage from '../../components/Stage.astro';
+import Px from '../../components/Px.astro';
+import { proyectos } from '../../lib/proyectos';
+
+export const getStaticPaths = () => ['es', 'en'].flatMap(lang => proyectos.map(p => ({ params: { lang, proyecto: p.slug }, props: { p } })));
+const { p } = Astro.props, lang = Astro.params.lang === 'es' ? 'es' : 'en', t = p[lang];
+const ui = {
+  es: { home: 'Inicio', back: 'Proyectos', dock: 'Moverse por la web', out: 'VOLVER A LA PORTADA', outSub: 'La guarida, los juegos, la terminal y el resto de proyectos', apk: 'DESCARGAR APK', code: 'VER EL CÓDIGO', problem: 'El problema', does: 'Qué hace', how: 'Cómo está hecho', shots: 'El panel de verdad', limits: 'Lo que no hace', other: 'Otros proyectos', all: 'Ver los 12 proyectos', ask: '¿Quieres algo parecido o tienes una pregunta?', write: 'ESCRÍBEME' },
+  en: { home: 'Home', back: 'Projects', dock: 'Site navigation', out: 'BACK TO THE HOME PAGE', outSub: 'The den, the games, the terminal and the rest of the projects', apk: 'DOWNLOAD APK', code: 'SEE THE CODE', problem: 'The problem', does: 'What it does', how: 'How it is built', shots: 'The real dashboard', limits: 'What it does not do', other: 'Other projects', all: 'See all 12 projects', ask: 'Do you want something similar, or have a question?', write: 'WRITE TO ME' },
+}[lang];
+const site = 'https://pcliment.is-a.dev', url = `${site}/${lang}/${p.slug}/`, img = (s: string) => `/proyectos/${s}.webp`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'SoftwareApplication', '@id': `${url}#app`, name: p.name, url, description: t.desc, inLanguage: lang, operatingSystem: p.os, applicationCategory: p.category, image: `${site}/proyectos/og-${p.slug}.png`, screenshot: p.shots.map(s => site + img(s.src)), ...(p.apk && { downloadUrl: p.apk }), sameAs: p.github, isAccessibleForFree: true, author: { '@type': 'Person', '@id': `${site}/#pablo`, name: 'Pablo Climent Sanfélix', url: `${site}/` } },
+    { '@type': 'BreadcrumbList', itemListElement: [[ui.home, `${site}/${lang}/`], [p.name, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+  ],
+};
+---
+<Layout title={t.title} lang={lang} description={t.desc} image={`/proyectos/og-${p.slug}.png`} schema={schema} intro={false}>
+  <Header currentLang={lang} />
+  <main class="py" style={`--neon: ${p.accent}`}>
+    <nav class="dock" aria-label={ui.dock}>
+      <div>
+        <a class="home" href={`/${lang}/`}><Px name="me" size={2} /><b>◄ {ui.out}</b></a>
+        {proyectos.map(o => <a class="tab" href={`/${lang}/${o.slug}/`} aria-current={o === p ? 'page' : undefined} style={`--neon: ${o.accent}`}>{o.name}</a>)}
+      </div>
+    </nav>
+
+    <div class:list={['live', p.hero]}><Stage scene={p.hero} ratio="317/110" alt={t.hero[0]} /></div>
+    <p class="hint" aria-hidden="true">▲ {t.hero[1]}</p>
+
+    <div class="in top">
+      <div>
+        <h1>{p.name}</h1>
+        <p class="lead">{t.lead}</p>
+        <ul class="tech">{p.tech.map(x => <li>{x}</li>)}</ul>
+        <div class="go">
+          {p.apk && <a class="btn main" href={p.apk}>{ui.apk}</a>}
+          <a class:list={['btn', { main: !p.apk }]} href={p.github} target="_blank" rel="noopener">{ui.code}</a>
+        </div>
+      </div>
+      <ul class="facts">{t.facts.map(f => <li><b>{f.split('|')[0]}</b><span>{f.split('|')[1]}</span></li>)}</ul>
+    </div>
+
+    <section class="in"><h2>{ui.problem}</h2>{t.problem.map(x => <p>{x}</p>)}</section>
+
+    {p.more && t.more && <section class="more">
+      <div class="in">
+        <h2>{t.more[0]}</h2><p>{t.more[1]}</p>
+        {p.more === 'reveal' && <label class="say"><span>{t.more[2]}</span><input id="qr-text" type="text" maxlength="80" value="https://pcliment.is-a.dev" autocomplete="off" spellcheck="false" /></label>}
+      </div>
+      <div class:list={['live', p.more, { in: p.more === 'reveal' }]}><Stage scene={p.more} ratio="317/110" data={{ text: 'https://pcliment.is-a.dev' }} /></div>
+      {p.more !== 'reveal' && <p class="hint" aria-hidden="true">▲ {t.more[2]}</p>}
+    </section>}
+
+    <section class:list={['in', 'does', { wide: p.wide }]}>
+      <div><h2>{ui.does}</h2><ul class="list">{t.does.map(x => <li>{x}</li>)}</ul></div>
+      {!p.wide && <div class="shots">{p.shots.map((s, i) => <figure><picture>{s.anim && <source srcset={img(`${s.src}-quieto`)} media="(prefers-reduced-motion: reduce)" />}<img src={img(s.src)} width={s.w} height={s.h} alt={t.shots[i]} loading="lazy" /></picture><figcaption aria-hidden="true">{t.shots[i]}</figcaption></figure>)}</div>}
+    </section>
+    {p.wide && <section class="in"><h2>{ui.shots}</h2><div class="shots duo">{p.shots.map((s, i) => <figure><picture>{s.anim && <source srcset={img(`${s.src}-quieto`)} media="(prefers-reduced-motion: reduce)" />}<img src={img(s.src)} width={s.w} height={s.h} alt={t.shots[i]} loading="lazy" /></picture><figcaption aria-hidden="true">{t.shots[i]}</figcaption></figure>)}</div></section>}
+    <section class="in"><h2>{ui.how}</h2><div class="how">{t.how.map(([h, x]) => <div><h3>{h}</h3><p>{x}</p></div>)}</div></section>
+    <section class="in"><h2>{ui.limits}</h2><ul class="list no">{t.limits.map(x => <li>{x}</li>)}</ul></section>
+
+    <div class="in"><section class="ask"><p>{ui.ask}</p><a class="btn main" href={`/${lang}/#contact`}>{ui.write}</a></section></div>
+    <nav class="in other" aria-label={ui.other}>
+      <h2>{ui.other}</h2>
+      <div>{proyectos.filter(o => o !== p).map(o => <a href={`/${lang}/${o.slug}/`} style={`--neon: ${o.accent}`}><Stage scene="cover" ratio="132/74" data={{ n: o.art }} /><b>{o.name}</b><span>{o[lang].lead}</span></a>)}</div>
+      <a class="all" href={`/${lang}/#projects`}>{ui.all}</a>
+    </nav>
+
+    <a class="leave" href={`/${lang}/`}><Stage scene="exit" ratio="317/56" /><span><b>◄ {ui.out}</b><small>{ui.outSub}</small></span></a>
+  </main>
+  <Footer />
+  <Extras />
+</Layout>
+
+<script>
+  import { pf } from '../../scripts/probe';
+  const box = document.getElementById('qr-text') as HTMLInputElement | null;
+  const send = () => pf('qr', { text: box!.value || ' ' });
+  if (box) { box.addEventListener('input', send); send(); } // send: el navegador puede devolver lo que ya estaba escrito
+</script>
+
+<style>
+  .py { --accent: var(--neon); --ink: color-mix(in srgb, var(--accent) 60%, #fff); --text: #cfe8d4; width: 100%; padding-top: 84px; font: 1rem/1.65 var(--px); color: var(--text); }
+  :global(html.light-mode) .py { --accent: color-mix(in srgb, var(--neon) 36%, #0b1a12); --ink: var(--accent); --text: #26332a; }
+  .in { box-sizing: border-box; width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 20px; }
+  .py a:focus-visible, .say input:focus-visible { outline: 3px solid var(--accent-cyan); outline-offset: 3px; }
+
+  /* Barra fija: la vuelta a la portada siempre a mano */
+  .dock { position: sticky; top: 0; z-index: 600; margin-bottom: 10px; background: color-mix(in srgb, var(--bg-dark) 96%, transparent); }
+  .dock div { display: flex; align-items: center; gap: 10px; box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 8px 20px; }
+  .dock a { text-decoration: none; font: .95rem/1.2 var(--px); }
+  .home { display: flex; align-items: center; gap: 12px; margin-right: 14px; padding: 5px 16px 5px 8px; color: #050a07; background: #f0c674; box-shadow: 0 4px 0 #7a4a22; } .home:hover { background: #ffe66d; } .home:active { transform: translateY(4px); box-shadow: none; }
+  .home :global(svg) { padding: 2px; background: #050a07; } .home:hover :global(svg) { animation: nod .4s steps(2) infinite; } @keyframes nod { 50% { transform: translateY(-3px); } } .home b { font-weight: bold; }
+  .tab { --c: color-mix(in srgb, var(--neon) 60%, #fff); padding: 8px 12px; color: var(--c); border-bottom: 4px solid color-mix(in srgb, var(--neon) 55%, transparent); } .tab:hover, .tab[aria-current] { color: #050a07; background: var(--c); border-color: var(--neon); }
+  :global(html.light-mode) .tab { --c: color-mix(in srgb, var(--neon) 36%, #0b1a12); } :global(html.light-mode) .tab:is(:hover, [aria-current]) { color: #fff; }
+
+  /* Escenas vivas: se reserva su alto para que nada salte al cargar */
+  .live { overflow: hidden; min-height: 432px; background: #070b18; border-block: 4px solid var(--accent); cursor: crosshair; } .live.horde { background: #7a4dff; min-height: 448px; } .live.duel { min-height: 448px; } .live.parade { min-height: 488px; }
+  .live.reveal { padding: 0; min-height: 0; border: 4px solid var(--accent); max-width: 1080px; }
+  .py .hint { max-width: none; margin: 10px 20px 0; text-align: center; font-size: .85rem; color: var(--text-secondary); }
+
+  .top { display: grid; grid-template-columns: 1.7fr 1fr; gap: 48px; align-items: center; margin-top: 34px; }
+  h1 { margin: 0 0 16px; font-size: clamp(1.7rem, 5vw, 2.7rem); color: var(--ink); text-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 30%, var(--bg-dark)); text-align: left; overflow-wrap: break-word; }
+  .lead { margin: 0 0 20px; font-size: 1.2rem; line-height: 1.55; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .tech { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; } .tech li { padding: 2px 9px; font-size: .85rem; color: var(--ink); border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+  .go { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { padding: 11px 18px; font: bold .95rem/1.2 var(--px); text-decoration: none; color: var(--ink); border: 3px solid var(--accent); }
+  .btn.main, .btn:hover { color: #050a07; background: color-mix(in srgb, var(--accent) 75%, #fff); } :global(html.light-mode) :is(.btn.main, .btn:hover) { color: #fff; background: var(--accent); }
+  .btn:active { transform: translateY(3px); }
+  .facts { display: grid; gap: 12px; }
+  .facts li { padding: 10px 16px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg-dark-light)); } .facts b { display: block; font: 400 1.5rem/1.4 var(--px-head); color: var(--ink); } .facts span { font-size: .9rem; line-height: 1.4; display: block; }
+  section, .other { margin-top: 56px; } section p { max-width: 74ch; margin: 0 0 14px; }
+  h2, h3 { text-shadow: none; } h2 { margin: 0 0 18px; font-size: 1.4rem; color: var(--ink); }
+  .more .in:first-child { margin-bottom: 20px; }
+  .say { display: flex; align-items: center; gap: 12px; margin-top: 18px; } .say span { white-space: nowrap; color: var(--ink); } .say input { flex: 1; min-width: 0; max-width: 560px; height: 46px; box-sizing: border-box; padding: 0 14px; font: 1.05rem var(--px); color: var(--text); background: var(--bg-dark-light); border: 3px solid var(--accent); }
+  .list { display: grid; gap: 10px; max-width: 78ch; } .list li { position: relative; padding-left: 26px; } .list li::before { content: ''; position: absolute; left: 0; top: .5em; width: 10px; height: 10px; background: var(--accent); } .list.no li::before { background: none; border: 2px solid var(--accent); width: 6px; height: 6px; }
+  .does { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: center; } .does.wide { grid-template-columns: 1fr; }
+  img { display: block; box-sizing: border-box; width: 100%; height: auto; border: 4px solid var(--accent); background: #050a07; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } .shots:not(.duo) figure:nth-child(2) { margin-top: 34px; } .shots.duo { grid-template-columns: 1fr 1fr; gap: 18px; }
+  figure { margin: 0; } figcaption { margin-top: 8px; font-size: .85rem; line-height: 1.4; color: var(--text-secondary); }
+  .how { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; } .how div { padding: 18px 20px; border: 3px solid color-mix(in srgb, var(--accent) 40%, var(--bg-dark)); background: var(--bg-dark-light); }
+  h3 { margin: 0 0 10px; font-size: .95rem; color: var(--ink); } .how p { margin: 0; font-size: .95rem; line-height: 1.6; }
+  .ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg-dark-light)); } .ask p { margin: 0; font-size: 1.1rem; }
+  .other div:not(:global(.stage-box, .stage)) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; } .other div a { --accent: var(--neon); padding: 0 0 16px; text-decoration: none; color: var(--text); border: 3px solid color-mix(in srgb, var(--accent) 45%, var(--bg-dark)); background: var(--bg-dark-light); } .other div a:hover { border-color: var(--accent); }
+  :global(html.light-mode) .other div a { --accent: color-mix(in srgb, var(--neon) 36%, #0b1a12); } .other a b { display: block; margin: 14px 18px 6px; font-size: 1.15rem; color: color-mix(in srgb, var(--accent) 60%, #fff); } :global(html.light-mode) .other a b { color: var(--accent); } .other a span { display: block; margin: 0 18px; font-size: .9rem; line-height: 1.5; }
+  .all { display: inline-block; margin-top: 18px; color: var(--accent-amber); }
+
+  /* Salida: el encapuchado entra en su guarida */
+  .leave { position: relative; display: block; min-height: 264px; margin-top: 60px; overflow: hidden; text-decoration: none; border-block: 4px solid #f0c674; }
+  .leave > span { position: absolute; left: max(20px, calc(50% - 540px)); top: 40px; padding: 14px 20px; color: #050a07; background: #f0c674; box-shadow: 0 5px 0 #7a4a22; } .leave b { display: block; font: 1.3rem/1.3 var(--px); font-weight: bold; } .leave small { display: block; margin-top: 4px; font-size: .9rem; } .leave:hover > span { background: #ffe66d; }
+
+  @media (max-width: 860px) { .top, .does { grid-template-columns: 1fr; gap: 30px; } }
+  @media (max-width: 700px) {
+    .live { min-height: 300px; } .live.horde { min-height: 276px; } .live.duel { min-height: 264px; } .live.parade { min-height: 272px; } .leave { min-height: 148px; }
+    .py { padding-top: 98px; } .tab, .leave small { display: none; } .home { margin: 0; } .leave > span { top: 14px; padding: 9px 13px; } .leave b { font-size: 1rem; }
+    .how, .other div:not(:global(.stage-box, .stage)), .shots.duo { grid-template-columns: 1fr; } .shots:not(.duo) { gap: 8px; } .btn { flex: 1 1 100%; box-sizing: border-box; text-align: center; } .say { flex-wrap: wrap; } .say input { flex: 1 1 100%; } figcaption { font-size: .8rem; }
+  }
+</style>

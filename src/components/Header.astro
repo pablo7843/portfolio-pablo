@@ -39,7 +39,7 @@ const { currentLang } = Astro.props;
 
             <!-- Language pill (only language, no theme toggle) -->
             <div class="controls-wrapper">
-                <a href={currentLang === 'es' ? '/en/' : '/es/'} class="lang-toggle" title="Switch Language">
+                <a href={Astro.url.pathname.replace(/^\/(es|en)/, currentLang === 'es' ? '/en' : '/es')} class="lang-toggle" title="Switch Language">
                     <Px name="globe" size={1.5} />
                     <span>{currentLang === 'es' ? 'ES' : 'EN'}</span>
                 </a>

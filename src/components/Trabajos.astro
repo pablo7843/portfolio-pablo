@@ -56,6 +56,7 @@ interface Trabajo {
   inDevelopment?: boolean;
   play?: string;
   demo?: string;
+  page?: string; // página propia: textos en lib/proyectos.ts
 }
 
 // Primero los tres principales (los elige Pablo) y luego de más a menos complejo. El orden se cambia aquí; `art` es su dibujo en cover.ts y floppies.ts.
@@ -69,6 +70,7 @@ const trabajos: Trabajo[] = [
     fact: t('projects.qriatura.fact'),
     tags: ['movil', 'seguridad'],
     github: 'https://github.com/pablo7843/qriatura',
+    page: 'qriatura',
     accent: '#c4f53b',
   },
   {
@@ -80,6 +82,7 @@ const trabajos: Trabajo[] = [
     fact: t('projects.starwarsnexus.fact'),
     tags: ['movil'],
     github: 'https://github.com/pablo7843/StarWarsNexus',
+    page: 'star-wars-nexus',
     accent: '#7F52FF',
   },
   {
@@ -91,6 +94,7 @@ const trabajos: Trabajo[] = [
     fact: t('projects.vigia.fact'),
     tags: ['seguridad', 'herramientas'],
     github: 'https://github.com/pablo7843/vigia',
+    page: 'vigia',
     accent: '#ff8a3d',
   },
   {
@@ -259,6 +263,7 @@ const TOP = 3, tags = ['seguridad', 'web', 'movil', 'juegos', 'herramientas'] as
               <p class="fact"><b>{trabajo.fact.split('|')[0]}</b><span>{trabajo.fact.split('|')[1]}</span></p>
 
               <div class="front-actions">
+                {trabajo.page && <a href={`/${lang}/${trabajo.page}/`} class="flip-btn go" aria-label={`${t('projects.label.page')}: ${trabajo.title}`}>{t('projects.label.page')}</a>}
                 {trabajo.play && <a href={trabajo.play} class="flip-btn go" aria-label={`${t('projects.label.play')}: ${trabajo.title}`}>{t('projects.label.play')}</a>}
                 {trabajo.demo && <a href={trabajo.demo} target="_blank" rel="noopener" class="flip-btn go" aria-label={`${t('projects.label.demo')}: ${trabajo.title}`}>{t('projects.label.demo')}</a>}
                 {!trabajo.inDevelopment && <a href={trabajo.github} target="_blank" rel="noopener" class="flip-btn" aria-label={`${t('projects.label.code')}: ${trabajo.title}`}>{t('projects.label.code')}</a>}
@@ -707,12 +712,13 @@ const TOP = 3, tags = ['seguridad', 'web', 'movil', 'juegos', 'herramientas'] as
   /* ── Responsive ── */
   @media (max-width: 1024px) {
     .trabajos-container { grid-template-columns: repeat(2, 1fr); }
+    .flip-card { height: max(470px, 264px + 25.6vw); } /* crece con el dibujo para no cortar los botones */
   }
 
   @media (max-width: 768px) {
     .glitch-text { font-size: 2rem; letter-spacing: 2px; }
     .trabajos-container { grid-template-columns: 1fr; }
-    .flip-card { height: 470px; }
+    .flip-card { height: max(470px, 264px + 51vw); }
     /* En el móvil se ven los principales y el resto se pide */
     .trabajos-container:not(.all) .flip-card:nth-child(n+4) { display: none; }
     .trabajos-container:not(.all) + .more-btn { display: block; width: 100%; margin-top: 1.5rem; padding: 14px; }

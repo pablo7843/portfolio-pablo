@@ -68,9 +68,9 @@ const list = [['lamp', 'lamp'], ['end', 'police'], ['root', 'key'], ['projects',
   };
   const win = (id: string) => { if (got.includes(id) || !items.has(id)) return; got.push(id); try { localStorage.setItem('ach', JSON.stringify(got)); } catch { /* sin almacenamiento */ } paint(); const l = items.get(id)!; say({ icon: l.querySelector('svg')!, name: l.querySelector('b')!.textContent! }); if (got.length === items.size) wake(); };
   // Jefe final: despierta con los diez logros (o con «sudo jefe» en la terminal)
-  const wake = () => { const b = $('boss-btn'); if (!b.hidden) return; b.hidden = false; const [top, name] = text.boss!.split('|'); say({ icon: icon('boss'), top, name }); pf('alarm'); };
+  const wake = () => { const b = $('boss-btn'); if (!b?.hidden) return; b.hidden = false; const [top, name] = text.boss!.split('|'); say({ icon: icon('boss'), top, name }); pf('alarm'); };
   const wear = () => { document.documentElement.classList.add('gold'); PAL.H = '#e8b030'; PAL.h = '#9a6a16'; };
-  if (store('gold')) wear(); if (got.length === items.size || store('gold')) $('boss-btn').hidden = false;
+  if (store('gold')) wear(); if ($('boss-btn') && (got.length === items.size || store('gold'))) $('boss-btn').hidden = false; // el botón solo está en la portada
   // Modo hacker: código Konami o «modo» en la terminal
   const MODES = ['', 'verde', 'ambar', 'gameboy'], crt = (m: string, quiet = false) => { if (m) document.documentElement.dataset.crt = m; else delete document.documentElement.dataset.crt; try { localStorage.setItem('crt', m); } catch { /* sin almacenamiento */ } if (!quiet) { const [top, ...names] = text.crt!.split('|'); say({ icon: icon('crt'), top, name: names[MODES.indexOf(m)] }); } };
   const saved = store('crt') ?? ''; if (saved && MODES.includes(saved)) crt(saved, true);

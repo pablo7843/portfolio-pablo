@@ -9,14 +9,15 @@ interface Props {
   description?: string;
   image?: string;
   schema?: object;
+  intro?: boolean; // sin intro en las páginas de proyecto: quien llega de un buscador va directo
 }
-const { title = 'PC//SEC', lang = 'en', description, image, schema } = Astro.props;
+const { title = 'PC//SEC', lang = 'en', description, image, schema, intro = true } = Astro.props;
 // Solo las páginas con descripción quieren salir en buscadores: todas viven en /es/ y /en/
 const url = (l: string) => new URL(Astro.url.pathname.replace(/^\/(es|en)(?=\/|$)/, `/${l}`).replace(/\/?$/, '/'), Astro.site).href;
 ---
 <!doctype html>
 <!-- Fragmento 1/4: NO · Has mirado el código fuente, buen comienzo. / You checked the source, good start. -->
-<html lang={lang} class="dark-mode">
+<html lang={lang} class="dark-mode" data-intro={intro ? undefined : 'no'}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -35,7 +36,7 @@ const url = (l: string) => new URL(Astro.url.pathname.replace(/^\/(es|en)(?=\/|$
 			try { var pfLang = /^\/(es|en)\//.exec(location.pathname); if (pfLang) localStorage.setItem('lang', pfLang[1]); } catch (e) { /* sin almacenamiento */ }
 			// Boot/POST screen: show once per session, skip on reduced motion (pre-paint, no flash)
 			try {
-				var pfSkipBoot = sessionStorage.getItem('pf-booted')
+				var pfSkipBoot = document.documentElement.dataset.intro || sessionStorage.getItem('pf-booted')
 					|| window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 				document.documentElement.classList.add(pfSkipBoot ? 'boot-done' : 'booting');
 			} catch (e) {

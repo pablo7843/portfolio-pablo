@@ -24,4 +24,40 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://pcliment.is-a.dev/en/guardian/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcliment.is-a.dev/en/guardian/"/>
   </url>
+  <url>
+    <loc>https://pcliment.is-a.dev/es/qriatura/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://pcliment.is-a.dev/es/qriatura/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcliment.is-a.dev/en/qriatura/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcliment.is-a.dev/en/qriatura/"/>
+  </url>
+  <url>
+    <loc>https://pcliment.is-a.dev/en/qriatura/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://pcliment.is-a.dev/es/qriatura/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcliment.is-a.dev/en/qriatura/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcliment.is-a.dev/en/qriatura/"/>
+  </url>
+  <url>
+    <loc>https://pcliment.is-a.dev/es/star-wars-nexus/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://pcliment.is-a.dev/es/star-wars-nexus/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcliment.is-a.dev/en/star-wars-nexus/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcliment.is-a.dev/en/star-wars-nexus/"/>
+  </url>
+  <url>
+    <loc>https://pcliment.is-a.dev/en/star-wars-nexus/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://pcliment.is-a.dev/es/star-wars-nexus/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcliment.is-a.dev/en/star-wars-nexus/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcliment.is-a.dev/en/star-wars-nexus/"/>
+  </url>
+  <url>
+    <loc>https://pcliment.is-a.dev/es/vigia/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://pcliment.is-a.dev/es/vigia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcliment.is-a.dev/en/vigia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcliment.is-a.dev/en/vigia/"/>
+  </url>
+  <url>
+    <loc>https://pcliment.is-a.dev/en/vigia/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://pcliment.is-a.dev/es/vigia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcliment.is-a.dev/en/vigia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcliment.is-a.dev/en/vigia/"/>
+  </url>
 </urlset>
