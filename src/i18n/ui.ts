@@ -251,7 +251,7 @@ export const ui = {
     'stage.rack.hint': '// pulsa un servidor para sacarlo',
     'stage.floppies.alt': 'Doce disquetes en pixel art sobre una mesa, uno por proyecto, precintados como clasificados. Un hacker los lleva a una lectora.',
     'stage.floppies.hint': '// pulsa una prueba para abrir su ficha · desclasifícala para quitar el precinto',
-    'stage.cabinet.alt': 'Archivador en pixel art: cada cajón es una etapa y guarda un recuerdo.',
+    'stage.cabinet.alt': 'Archivador en pixel art: cada cajón es una etapa y guarda un recuerdo. Un hacker colgado de un cable los abre.',
     'stage.cabinet.hint': '// pulsa un cajón para abrirlo',
     // ── Rastreo ──
     'trace.kicker': '> traceroute --visitante',
@@ -621,7 +621,7 @@ export const ui = {
     'stage.rack.hint': '// click a server to pull it out',
     'stage.floppies.alt': 'Twelve pixel art floppy disks on a table, one per project, sealed as classified. A hacker takes them to a disk reader.',
     'stage.floppies.hint': '// click an exhibit to open its card · declassify it to break the seal',
-    'stage.cabinet.alt': 'Pixel art filing cabinet: each drawer is a stage of my journey and holds a keepsake.',
+    'stage.cabinet.alt': 'Pixel art filing cabinet: each drawer is a stage of my journey and holds a keepsake. A hacker hanging from a cable opens them.',
     'stage.cabinet.hint': '// click a drawer to open it',
     // ── Trace ──
     'trace.kicker': '> traceroute --visitor',
