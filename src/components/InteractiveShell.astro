@@ -153,7 +153,7 @@ import { pf, probe } from '../scripts/probe';
 import { level, solve } from '../scripts/ctf';
 import { caesar, LEVELS, LOG } from '../scripts/levels';
 import { force } from '../scripts/pixel/kit';
-import { near, complete } from '../scripts/shell';
+import { near, complete, age } from '../scripts/shell';
 import { hack } from '../scripts/hack';
 document.addEventListener('DOMContentLoaded', () => {
     const wrapper   = document.getElementById('terminal-wrapper');
@@ -332,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'whoami':  return i18n.whoami;
             case 'date':    return new Date().toString();
             case 'pwd':     return `/home/guest${fileSystem.currentDir === '~' ? '' : '/' + fileSystem.currentDir}`;
-            case 'neofetch':return { me: true, animate: true, rows: [...i18n.neofetch.split('\n').filter(l => l.includes(': ')).map(l => l.split(/: (.*)/s).slice(0, 2)), ['', ['#ff4057', '#e08a34', '#ffe66d', '#2bff6a', '#66ccff', '#a074ff', '#ff9fae', '#f4fff2'].map(c => `\x01${c}\x02██\x03`).join('')]] };
+            case 'neofetch':return { me: true, animate: true, rows: [...i18n.neofetch.replace('{age}', String(age())).split('\n').filter(l => l.includes(': ')).map(l => l.split(/: (.*)/s).slice(0, 2)), ['', ['#ff4057', '#e08a34', '#ffe66d', '#2bff6a', '#66ccff', '#a074ff', '#ff9fae', '#f4fff2'].map(c => `\x01${c}\x02██\x03`).join('')]] };
             case 'tree':    return buildTree();
             case 'grep':    return grepCommand(args);
 

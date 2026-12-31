@@ -1,12 +1,18 @@
-// Conocimientos: un servidor por categoría. El hacker sube por la escalera hasta el que estás leyendo.
+// Conocimientos: un servidor por categoría. El hacker sube y baja por la escalera al ritmo del scroll.
 import { C, damp, wave, type Scene } from './kit';
+import { between, passing } from './scroll';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export default function rack(el: HTMLElement): Scene {
   const L = [...el.querySelectorAll<HTMLElement>('[data-anchor]')], ids = L.map(l => l.dataset.anchor!);
-  const out = ids.map(() => 0); let y = 150;
+  const out = ids.map(() => 0), cards = [...document.querySelectorAll<HTMLElement>('[data-stage-item^="rack:"]')]; let y = 36, still = 0;
   const spots: Record<string, number[]> = {};
   return {
     w: 156, h: 196, spots,
-    draw(p, { t, dt, W, ox, active, hot }) {
+    draw(p, { t, dt, W, ox, active: picked, hot }) {
+      // Al lado de las fichas acompaña a la que lees; encima de ellas (móvil) va según pasa la escena por la pantalla
+      const b = el.getBoundingClientRect(), rects = cards.map(c => c.getBoundingClientRect()), beside = rects[0]?.left >= b.right;
+      const at = Math.max(0, ids.indexOf(picked ?? '')), f = reduced ? at : beside ? between(rects.map(r => r.top + r.height / 2), innerHeight / 2) : passing(ids.length, b.top, b.height, innerHeight);
+      const active = beside || reduced ? picked : ids[Math.round(f)], level = beside && Math.round(f) !== at ? at : f; // al señalar otra ficha, va a por ella
       // Suelo técnico y pared
       p.r(-ox, 0, W, 196, '#07110c'); for (let x = -ox; x < W; x += 16) p.r(x, 0, 1, 180, '#0c1a13'); for (let j = 12; j < 180; j += 24) p.r(-ox, j, W, 1, '#0c1a13');
       p.r(-ox, 180, W, 16, '#12241a'); p.r(-ox, 180, W, 1, C.G); for (let x = -ox - 4; x < W; x += 20) p.r(x, 181, 1, 15, '#0a160f');
@@ -31,7 +37,12 @@ export default function rack(el: HTMLElement): Scene {
       });
       // Escalera y hacker
       for (const x of [134, 146]) p.r(x, 20, 2, 161, C.b); for (let j = 24; j < 178; j += 8) p.r(136, j, 10, 2, C.B);
-      const goal = 30 + Math.max(0, ids.indexOf(active ?? '')) * 30 + 6; const mv = Math.abs(goal - y) > 1; y = damp(y, goal, 3.4, dt); p.spr('back', 134, y + (mv ? wave(t * 9) : 0), { flip: mv && !!wave(t * 6) });
+      const was = y; y = damp(y, 36 + level * 30, 7, dt); const v = (y - was) / (dt || 1), yy = Math.round(y); still = Math.abs(v) > 2 ? 0 : still + dt;
+      if (v > 90) { // bajada larga: se deja caer agarrado a los largueros
+        p.spr('back', 134, yy); for (const x of [133, 148]) for (let j = 0; j < 4; j++) p.r(x + (wave(t * 20 + j) ? 0 : x < 140 ? -2 : 2), yy + 6 - j * 5, 1, 2, j % 2 ? C.A : C.y);
+      } else if (still > 0.7 && !reduced) { // parado: se conecta al servidor
+        const s = Math.round(level) * 30 + 48; p.spr('back', 134, yy); p.line(125, s, 133, yy + 10, C.n); const q = (t * 1.6) % 1; p.r(133 - q * 8, yy + 10 + (s - yy - 10) * q - 1, 2, 2, C.w); p.r(124, s - 1, 2, 3, C.A);
+      } else p.spr('climb', 134, yy, { flip: !!wave(y / 6) }); // brazos y piernas van con lo que trepa, no con el reloj
       // Cable por el suelo y gato
       p.line(-ox, 188, 34, 188, C.G); p.r(34, 182, 1, 6, C.G); p.spr('cat', 8 + Math.sin(t * 0.3) * 14 - 8, 173 + 0, { flip: Math.cos(t * 0.3) > 0 });
     },

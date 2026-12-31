@@ -187,7 +187,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
     letter-spacing: 1.5px;
     font-weight: bold;
   }
-  html.light-mode .dsr-corp { background: color-mix(in srgb, var(--accent-green-deep) 16%, var(--bg-header)); }
+  html.light-mode .dsr-corp { background: color-mix(in srgb, var(--accent-green-deep) 5%, var(--bg-header)); }
   .dsr-corp-id { display: inline-flex; align-items: center; gap: 8px; }
   .dsr-mark { color: var(--accent-amber-bright); flex-shrink: 0; }
   .dsr-corp-mid { opacity: 0.85; letter-spacing: 3px; }
@@ -372,7 +372,7 @@ const ruler = Array.from({ length: 11 }, (_, i) => i);
   }
   .dsr-tick { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .dsr-tick i { width: 1px; height: 6px; background: color-mix(in srgb, var(--accent-amber) 60%, transparent); }
-  .dsr-tick b { font-size: 0.52rem; font-weight: normal; color: color-mix(in srgb, var(--accent-amber) 75%, transparent); }
+  .dsr-tick b { font-size: 0.52rem; font-weight: normal; color: var(--accent-amber); }
 
   /* ── Fingerprint cells (casillas) ── */
   .dsr-bio { margin-bottom: 8px; }

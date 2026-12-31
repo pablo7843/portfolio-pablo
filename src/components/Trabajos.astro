@@ -218,7 +218,7 @@ const trabajos: Trabajo[] = [
                   return (
                     <span class="tech-badge" style={`--neon: ${td.color}; border-color: var(--accent); background: ${td.color}18`}>
                       {td.icon && <img src={td.icon} alt={tech} class="tech-icon" />}
-                      <span class="tech-name" style="color: var(--accent)">{tech}</span>
+                      <span class="tech-name">{tech}</span>
                     </span>
                   );
                 })}
@@ -493,6 +493,7 @@ const trabajos: Trabajo[] = [
   }
 
   .tech-badge {
+    color: var(--accent);
     padding: 3px 9px;
     border-radius: 0;
     border: 1px solid;
@@ -508,6 +509,7 @@ const trabajos: Trabajo[] = [
     height: 13px;
     object-fit: contain;
   }
+  html:not(.light-mode) :is(.tech-badge, .flip-btn:not(:hover)) { color: color-mix(in srgb, var(--accent) 60%, #fff); }
   html:not(.light-mode) .tech-icon[src*='/rust/'] { filter: invert(1); } /* el logo es negro */
 
   .flip-btn {

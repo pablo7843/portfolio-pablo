@@ -26,7 +26,7 @@ const currentYear = new Date().getFullYear();
 
     <div class="footer-section identity">
       <p class="brand">PABLO_CLIMENT <span class="version">v2.0.26</span></p>
-      <p class="copy">© {currentYear} {t('footer.copy')}</p>
+      <p class="copy">© <span data-year>{currentYear}</span> {t('footer.copy')}</p>
     </div>
 
     <div class="footer-section links">
@@ -54,6 +54,11 @@ const currentYear = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<script>
+  // La página se genera al publicar: el año lo pone el navegador
+  document.querySelector('[data-year]')!.textContent = String(new Date().getFullYear());
+</script>
 
 <style>
   .system-footer {
@@ -116,7 +121,7 @@ const currentYear = new Date().getFullYear();
   }
   .version { font-size: 0.7rem; color: var(--accent-amber); opacity: 0.85; }
   .status-label { color: var(--accent-amber); }
-  .copy { font-size: 0.7rem; opacity: 0.5; margin-top: 5px; }
+  .copy { font-size: 0.7rem; opacity: 0.85; margin-top: 5px; }
 
   /* Links */
   .social-grid {
@@ -127,6 +132,7 @@ const currentYear = new Date().getFullYear();
   }
 
   .social-link {
+    padding-block: 2px;
     text-decoration: none;
     color: var(--text-secondary);
     font-size: 0.9rem;

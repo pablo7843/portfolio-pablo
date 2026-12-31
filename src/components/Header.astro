@@ -137,7 +137,7 @@ const { currentLang } = Astro.props;
     .tools { display: flex; gap: 8px; margin-top: 4px; }
     .tool { display: flex; align-items: center; gap: 7px; min-width: 40px; height: 38px; justify-content: center; padding: 0 9px; font: bold .8rem/1 var(--px); color: var(--accent-amber-bright); background: rgba(10, 10, 20, .5); border: 3px solid var(--accent-amber); }
     html.light-mode .tool { color: #7a4a12; background: rgba(255, 255, 255, .6); }
-    .tool:hover, .tool:focus-visible { color: #050a07; background: var(--accent-amber-bright); outline: none; }
+    .tool:hover, .tool:focus-visible { color: var(--bg-dark); background: var(--accent-amber-bright); outline: none; }
     #sfx :global(svg:last-child), #sfx[aria-pressed=true] :global(svg:first-child) { display: none; }
     #sfx[aria-pressed=true] :global(svg:last-child) { display: block; }
 

@@ -17,3 +17,6 @@ export function complete(buf: string, commands: string[], options: (cmd: string)
   let end = matches[0]; for (const w of matches) while (!w.toLowerCase().startsWith(end.toLowerCase())) end = end.slice(0, -1);
   return { value: buf.slice(0, buf.length - cur.length) + end + (matches.length === 1 ? ' ' : ''), matches };
 }
+
+/** Edad de Pablo: suma uno cada 8 de noviembre. */
+export const age = (d = new Date()) => d.getFullYear() - 2003 - +(d.getMonth() < 10 || (d.getMonth() === 10 && d.getDate() < 8));

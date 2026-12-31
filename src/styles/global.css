@@ -19,20 +19,20 @@
 
 html.light-mode {
   /* ── Core (light) — forest green + amber on warm off-white ── */
-  --primary-color: #1f7a44;
+  --primary-color: #19693a;
   --bg-dark: #edefe8;
   --bg-dark-light: #e2e6db;
   --bg-header: #dce0d4;
-  --text-primary: #1f7a44;
+  --text-primary: #19693a;
   --text-secondary: #4a5548;
   --bg-light-card: #e6e9df;
 
   /* ── Accents ── */
-  --accent-amber: #a9701f;
-  --accent-amber-bright: #c4882a;
+  --accent-amber: #7f5112;
+  --accent-amber-bright: #96620f;
   --accent-green: #2e7d4f;
   --accent-green-deep: #1c4a30;
-  --accent-cyan: #2b7fb5;
+  --accent-cyan: #1d628f;
 }
 
 body {
@@ -73,4 +73,6 @@ h1, h2 { text-shadow: var(--u) var(--u) 0 var(--shade) !important; }
 html { color-scheme: dark; }
 html.light-mode { color-scheme: light; }
 [style*="--neon"] { --accent: var(--neon); }
-html.light-mode [style*="--neon"] { --accent: color-mix(in srgb, var(--neon) 52%, #0b1a12); }
+html.light-mode [style*="--neon"] { --accent: color-mix(in srgb, var(--neon) 36%, #0b1a12); }
+/* Sobre fondo claro la transparencia deja estos textos sin contraste */
+html.light-mode :is(.dsr-corp-mid, .dsr-log, .tl-org, .terminal-title, .cred-desc, .cred-field dt, .fp-label, .fp-hash, .section-subtitle, .version, .tech-desc) { opacity: 1; }

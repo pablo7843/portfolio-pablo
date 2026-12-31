@@ -27,6 +27,8 @@ export const S: Record<string, string[]> = {
     '.....kkkkk....', '....kHHHHHkk..', '...kHHHHhhhk..', '...kHHhkkkkk..', '...kHHhknknk..', '...kHHhkkkkk..', '...kHHHhkkk...', '.kkkHHHHHk....', 'kaaakHHHHHk...', 'kaAakHHhHHHkk.', 'kaaakHHHhhHmk.', '.kkkkHHHHkkk..', '....kJJJJk....', '...kJJJJJJk...', '..kJJk.kJJJk..', '.kwwk...kJwwk.', '.kkk.....kkk..'],
   run2: [
     '.....kkkkk....', '....kHHHHHkk..', '...kHHHHhhhk..', '...kHHhkkkkk..', '...kHHhknknk..', '...kHHhkkkkk..', '...kHHHhkkk...', '.kkkHHHHHk....', 'kaaakHHHHHk...', 'kaAakHHHhHk...', 'kaaakHHhhmk...', '.kkkkHHHHkk...', '....kJJJJk....', '....kJJJJk....', '....kJJJJk....', '....kJkwwk....', '....kwwkk.....'],
+  climb: [
+    '....kkkkkk.kkk', '...kHHHHHHkkmk', '..kHHHHHHHHkHk', '..kHHHHHHHHkHk', '..kHHhhhhHHkHk', '..kHHHHHHHHkHk', '...kHHHHHHkHHk', '..kkHHHHHHHHk.', '.kHHHHhhHHHk..', '.kHHHHhhHHHk..', '.kHkHHhhHHk...', '.kmkHHHHHHk...', '..k.kJJJJJk...', '....kJJkJJk...', '....kJkkwwk...', '....kJk.kkk...', '...kwwk.......'],
   back: [
     '....kkkkkk....', '...kHHHHHHk...', '..kHHHHHHHHk..', '..kHHHHHHHHk..', '..kHHhhhhHHk..', '..kHHHHHHHHk..', '...kHHHHHHk...', '..kkHHHHHHkk..', '.kHHHHhhHHHHk.', '.kHHHHhhHHHHk.', '.kHkHHhhHHkHk.', '.kmkHHHHHHkmk.', '..k.kJJJJk.k..', '....kJJJJk....', '....kJkkJk....', '....kJkkJk....', '...kwwkkwwk...'],
   // Tetris, la gata tricolor: pequeña para las escenas y grande (tetris…) para la que sigue al ratón.
