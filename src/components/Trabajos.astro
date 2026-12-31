@@ -185,7 +185,7 @@ const trabajos: Trabajo[] = [
   }</h2>
 
   <div class="trabajos-stage">
-    <Stage scene="floppies" ratio="544/96" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
+    <Stage scene="floppies" ratio="544/100" class="floppy-row" alt={t('stage.floppies.alt')} hint={t('stage.floppies.hint')}
       labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-${String(i + 1).padStart(2, '0')}`, data: { accent: p.accent, card: i, art: p.art } }))} />
   </div>
 
@@ -746,6 +746,7 @@ const trabajos: Trabajo[] = [
 <script>
   import { pf } from '../scripts/probe';
   import { unseal, wipe } from '../scripts/pixel/unseal';
+  import { ICON } from '../scripts/pixel/sprites';
 
   // Pulsar un disquete (o su etiqueta) da la vuelta a su ficha
   const inner = (i: string) => document.getElementById(`card-inner-${i}`)!, accent = (el: Element) => getComputedStyle(el).getPropertyValue('--neon').trim();
@@ -761,7 +762,7 @@ const trabajos: Trabajo[] = [
     await unseal(inner(idx), () => {
       p.textContent = p.dataset.real!; p.classList.remove('censored');
       btn.classList.add('hidden'); $('stamp').classList.add('hidden'); $('dcls-stamp').classList.remove('hidden'); $('github').classList.remove('hidden'); document.getElementById(`play-${idx}`)?.classList.remove('hidden');
-    }, accent(btn), { secret: en ? 'TOP SECRET' : 'ALTO SECRETO', open: btn.dataset.open! });
+    }, accent(btn), { secret: en ? 'TOP SECRET' : 'ALTO SECRETO', open: btn.dataset.open! }, ICON[Number(document.querySelector<HTMLElement>(`.trabajos-stage [data-card="${idx}"]`)!.dataset.art)]);
     $('github').focus({ preventScroll: true });
     pf('declassified', { index: Number(idx) });
   }));

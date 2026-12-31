@@ -80,3 +80,5 @@ export function svgPaths(name: string) {
   S[name].forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = row[x]; if (c === '.') continue; let n = 1; while (row[x + n] === c) n++; by[c] = (by[c] ?? '') + `M${x} ${y}h${n}v1h-${n}z`; x += n - 1; } });
   return { w: Math.max(...S[name].map(r => r.length)), h: S[name].length, paths: Object.entries(by).map(([c, d]) => ({ fill: PAL[c], d })) };
 }
+/** Icono de cada proyecto, por su número de `art`. */
+export const ICON = ['xwing', 'criatura', 'skull', 'bug', 'robot', 'key', 'cat', 'pulpo', 'torre', 'lock', 'foto', 'nota'];
