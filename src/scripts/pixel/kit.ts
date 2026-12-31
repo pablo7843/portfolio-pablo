@@ -97,24 +97,30 @@ export function fireworks(p: P, W: number, x0: number, top: number, t: number) {
   }
 }
 
-/** Cielo, luna o sol y dos capas de ciudad. Lo comparten la portada y el pie. */
+/** Las dos filas de edificios: [alto mínimo, máximo, color, ventanas, cuántas encendidas, nieve]. */
+type Row = [number, number, string, string[], number, string];
+export const ROWS = (light: boolean): Row[] => light
+  ? [[40, 92, '#b9cdbd', ['#dfe9da'], 0.35, '#dfe9ea'], [18, 56, '#93b09b', ['#c8d9c8', '#e8d9a8'], 0.35, SNOW(true)[0]]]
+  : [[40, 92, '#0b1f15', ['#16432a'], 0.35, '#3d5a60'], [18, 56, '#0f2c1d', ['#1f7a44', '#d8a657', '#2b5c40'], 0.3, '#a9c4c8']];
+/** Pinta una fila y devuelve sus edificios [x, y, ancho]. Con loop encaja justo en W, para repetirla al desplazarse. */
+export function buildings(p: P, W: number, ground: number, R: () => number, [min, max, col, win, q, cap]: Row, snow = false, loop = false) {
+  const out: number[][] = [];
+  for (let x = loop ? 0 : -4; x < W;) {
+    let w = 12 + Math.floor(R() * 18); const h = min + Math.floor(R() * (max - min)), y = ground - h; if (loop && x + w > W - 12) w = W - x;
+    out.push([x, y, w]); p.r(x, y, w, h, col); if (R() > 0.6) p.r(x + w / 2, y - 7, 1, 7, col); const attic = R() > 0.7; if (attic) p.r(x + 3, y - 3, w - 6, 3, col);
+    if (snow) for (let i = 0; i < w; i++) { const up = attic && i > 2 && i < w - 3 ? 3 : 0; p.r(x + i, y - up - 1, 1, (x + i) * 5 % 7 < 3 ? 3 : 2, cap); }
+    for (let j = y + 4; j < ground - 4; j += 5) for (let i = x + 3; i < x + w - 3; i += 4) if (R() < q) p.r(i, j, 2, 2, win[Math.floor(R() * win.length)]);
+    x += w + (loop ? 0 : Math.floor(R() * 3));
+  }
+  return out;
+}
+/** Solo el cielo, con sus estrellas. */
+export function heaven(p: P, W: number, ground: number, light: boolean, ph: Phase, R: () => number) {
+  const sky = SKY[ph + (light ? 'L' : '')], bh = Math.ceil(ground / sky.length);
+  sky.forEach((c, i) => { p.r(0, i * bh, W, bh, c); if (i) { p.dots(0, i * bh - 3, W, 3, c); p.dots(0, i * bh - 6, W, 3, c, 4); } });
+  if (!light) for (let i = 0; i < W / (ph === 'night' ? 4 : 9); i++) p.r(R() * W, R() * ground * 0.6, 1, 1, R() > 0.7 ? '#4eae6a' : '#1d4a31');
+}
+/** Cielo y dos capas de ciudad quietas: la portada. */
 export function skyline(W: number, H: number, ground: number, light: boolean, seed = 7, ph: Phase = skyNow().phase, snow = false) {
-  return bake(W, H, p => {
-    const R = rng(seed);
-    const sky = SKY[ph + (light ? 'L' : '')];
-    const bh = Math.ceil(ground / sky.length);
-    sky.forEach((c, i) => { p.r(0, i * bh, W, bh, c); if (i) { p.dots(0, i * bh - 3, W, 3, c); p.dots(0, i * bh - 6, W, 3, c, 4); } });
-    if (!light) for (let i = 0; i < W / (ph === 'night' ? 4 : 9); i++) p.r(R() * W, R() * ground * 0.6, 1, 1, R() > 0.7 ? '#4eae6a' : '#1d4a31');
-    const layer = (min: number, max: number, col: string, win: string[], q: number, cap: string) => {
-      for (let x = -4; x < W;) {
-        const w = 12 + Math.floor(R() * 18), h = min + Math.floor(R() * (max - min)), y = ground - h;
-        p.r(x, y, w, h, col); if (R() > 0.6) p.r(x + w / 2, y - 7, 1, 7, col); const attic = R() > 0.7; if (attic) p.r(x + 3, y - 3, w - 6, 3, col);
-        if (snow) for (let i = 0; i < w; i++) { const up = attic && i > 2 && i < w - 3 ? 3 : 0; p.r(x + i, y - up - 1, 1, (x + i) * 5 % 7 < 3 ? 3 : 2, cap); }
-        for (let j = y + 4; j < ground - 4; j += 5) for (let i = x + 3; i < x + w - 3; i += 4) if (R() < q) p.r(i, j, 2, 2, win[Math.floor(R() * win.length)]);
-        x += w + Math.floor(R() * 3);
-      }
-    };
-    if (light) { layer(40, 92, '#b9cdbd', ['#dfe9da'], 0.35, '#dfe9ea'); layer(18, 56, '#93b09b', ['#c8d9c8', '#e8d9a8'], 0.35, SNOW(true)[0]); }
-    else { layer(40, 92, '#0b1f15', ['#16432a'], 0.35, '#3d5a60'); layer(18, 56, '#0f2c1d', ['#1f7a44', '#d8a657', '#2b5c40'], 0.3, '#a9c4c8'); }
-  });
+  return bake(W, H, p => { const R = rng(seed); heaven(p, W, ground, light, ph, R); for (const row of ROWS(light)) buildings(p, W, ground, R, row, snow); });
 }
