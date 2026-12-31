@@ -135,7 +135,7 @@ import Stage from './Stage.astro';
     { t: 'Boot sequence complete. Launching dossier ...', dim: true },
   ];
 
-  var TOTAL_MS = 6500;        // target boot length (~6.5s, skippable)
+  var TOTAL_MS = 4000;        // target boot length (~4s, skippable); boot.ts sigue el mismo reloj
   var step     = TOTAL_MS / LINES.length;
   window.__bootAt = performance.now(); // reloj de la escena (scripts/pixel/boot.ts)
   var i        = 0;

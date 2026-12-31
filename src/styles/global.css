@@ -78,3 +78,5 @@ html:not(.light-mode) :is(.tl-org, .level-label, .tech-card h3) { color: color-m
 html.light-mode #dsr-clock { color: var(--accent-amber) !important; }
 /* Sobre fondo claro la transparencia deja estos textos sin contraste */
 html.light-mode :is(.dsr-corp-mid, .dsr-log, .tl-org, .terminal-title, .cred-desc, .section-subtitle, .version, .tech-desc) { opacity: 1; }
+/* Movimiento reducido: ningún adorno se queda en bucle */
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

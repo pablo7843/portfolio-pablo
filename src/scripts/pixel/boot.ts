@@ -10,7 +10,7 @@ export default function boot(el: HTMLElement): Scene {
         key = W; sky = skyline(W, h, F, false, 12, 'night');
         wall = bake(W, h, q => { const x0 = D + ox - 48; q.r(x0, 14, W, F - 14, C.k); q.r(x0 + 2, 16, W, F - 16, '#14281e'); for (let y = 16, n = 0; y < F; y += 6, n++) { q.r(x0 + 2, y, W, 1, '#0e1d15'); for (let x = x0 + 2 + (n % 2) * 7; x < W; x += 14) q.r(x, y, 1, 6, '#0e1d15'); } q.r(x0 - 3, 10, W, 6, '#2a4a3a'); q.r(x0 - 3, 10, W, 1, '#4b7d62'); });
       }
-      const q = Math.min(1, (performance.now() - at) / 6400), open = Math.max(0, Math.min(1, (q - 0.76) / 0.1)), hack = Math.max(0, Math.min(1, (q - 0.3) / 0.44)), ok = q > 0.74;
+      const q = Math.min(1, (performance.now() - at) / 3940), open = Math.max(0, Math.min(1, (q - 0.76) / 0.1)), hack = Math.max(0, Math.min(1, (q - 0.3) / 0.44)), ok = q > 0.74;
       p.img(sky, -ox); p.disc(-ox + W * 0.2, 24, 10, '#dfe8c8'); p.disc(-ox + W * 0.2 + 4, 21, 8, '#07120c');
       p.img(wall, -ox); p.r(-ox, F, W, h - F, '#0a140e'); p.r(-ox, F, W, 1, C.G); for (let x = -ox; x < W; x += 18) p.r(x, F + 9, 9, 1, C.a);
       // Helicóptero: el foco siempre llega tarde
