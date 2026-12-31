@@ -546,16 +546,18 @@ document.addEventListener('DOMContentLoaded', () => {
     stage.querySelector('.t-chips').addEventListener('click', press);
 
     // ── Ampliar: la terminal se muda al <dialog> y vuelve, con todo lo escrito ─
+    const hello = document.getElementById('t-hello');
     const label = (text) => { expandBtn.title = text; expandBtn.setAttribute('aria-label', text); };
     const closeModal = () => {
         if (!modal.contains(wrapper)) return;
-        const top = outputEl.scrollTop;
-        stage.prepend(wrapper); stage.style.minHeight = ''; modal.close(); label(expandBtn.dataset.open); outputEl.scrollTop = top;
+        hello.classList.remove('wait', 'boot'); // mover el nodo repetiría el arranque
+        stage.prepend(wrapper); stage.style.minHeight = ''; modal.close(); label(expandBtn.dataset.open);
+        outputEl.scrollTop = ([...outputEl.querySelectorAll('.t-line')].at(-1)?.offsetTop ?? 0) - 8; // al último comando
     };
     expandBtn.addEventListener('click', (e) => {
         e.stopPropagation(); skip?.();
         if (modal.open) { closeModal(); inputEl.focus({ preventScroll: true }); return; }
-        const top = outputEl.scrollTop;
+        const top = outputEl.scrollTop; hello.classList.remove('wait', 'boot');
         stage.style.minHeight = `${stage.offsetHeight}px`; modal.append(wrapper); modal.showModal(); label(expandBtn.dataset.close);
         outputEl.scrollTop = top; inputEl.focus({ preventScroll: true });
     });
@@ -563,7 +565,6 @@ document.addEventListener('DOMContentLoaded', () => {
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     // El arranque se ve al llegar a la terminal, no al cargar la página
-    const hello = document.getElementById('t-hello');
     if (!still) { hello.classList.add('wait'); new IntersectionObserver(([v], o) => { if (v.isIntersecting) { o.disconnect(); hello.classList.replace('wait', 'boot'); } }, { threshold: .5 }).observe(wrapper); }
 
     // La tecla º (a la izquierda del 1) abre la terminal desde cualquier punto de la web
