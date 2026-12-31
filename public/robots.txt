@@ -3,4 +3,6 @@ Allow: /
 Disallow: /caja-fuerte.txt
 Disallow: /admin
 
+Sitemap: https://pcliment.is-a.dev/sitemap.xml
+
 # robots.txt no protege nada, solo lo pide por favor. / robots.txt protects nothing, it just asks nicely.

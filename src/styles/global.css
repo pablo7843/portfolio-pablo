@@ -9,7 +9,7 @@
   --text-primary: #00ff41;
   --text-secondary: #4eae6a;
 
-  /* ── Accents (dossier palette from /image.png) ── */
+  /* ── Accents (dossier palette) ── */
   --accent-amber: #d8a657;        /* labels, corp chrome */
   --accent-amber-bright: #f0c674; /* highlights */
   --accent-green: #46a06a;        /* muted mid-green */
@@ -74,5 +74,7 @@ html { color-scheme: dark; }
 html.light-mode { color-scheme: light; }
 [style*="--neon"] { --accent: var(--neon); }
 html.light-mode [style*="--neon"] { --accent: color-mix(in srgb, var(--neon) 36%, #0b1a12); }
+html:not(.light-mode) :is(.tl-org, .level-label, .tech-card h3) { color: color-mix(in srgb, var(--accent) 75%, #fff) !important; } /* contraste AA en letra pequeña */
+html.light-mode #dsr-clock { color: var(--accent-amber) !important; }
 /* Sobre fondo claro la transparencia deja estos textos sin contraste */
 html.light-mode :is(.dsr-corp-mid, .dsr-log, .tl-org, .terminal-title, .cred-desc, .section-subtitle, .version, .tech-desc) { opacity: 1; }

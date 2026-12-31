@@ -28,9 +28,23 @@ export async function getStaticPaths() {
 const { lang } = Astro.params;
 const currentLang = (lang as keyof typeof ui) || 'en';
 const t = useTranslations(currentLang);
+
+const site = 'https://pcliment.is-a.dev', me = `${site}/#pablo`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${site}/#web`, url: `${site}/`, name: 'Pablo Climent', alternateName: 'PC//SEC', inLanguage: ['es', 'en'], author: { '@id': me } },
+    { '@type': 'ProfilePage', url: `${site}/${currentLang}/`, name: t('seo.title'), inLanguage: currentLang, isPartOf: { '@id': `${site}/#web` }, mainEntity: { '@id': me } },
+    {
+      '@type': 'Person', '@id': me, name: 'Pablo Climent Sanfélix', url: `${site}/`, image: `${site}/foto.webp`, jobTitle: t('seo.job'), description: t('seo.desc'),
+      address: { '@type': 'PostalAddress', addressLocality: 'Valencia', addressCountry: 'ES' }, knowsLanguage: ['es', 'ca-valencia', 'en'],
+      sameAs: ['https://github.com/pablo7843', 'https://www.linkedin.com/in/pabloclimentsanfelix'],
+    },
+  ],
+};
 ---
 
-<Layout title={currentLang === 'es' ? 'PC//SEC · La guarida de Pablo Climent' : "PC//SEC · Pablo Climent's den"} lang={currentLang} image={`/og-${currentLang}.png`} description={`Pablo Climent Sanfélix · ${t('hero.role')}.`}>
+<Layout title={t('seo.title')} schema={schema} lang={currentLang} image={`/og-${currentLang}.png`} description={t('seo.desc')}>
   <Header currentLang={currentLang} />
   <SideNav />
   <Hero />

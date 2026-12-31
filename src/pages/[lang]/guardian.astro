@@ -17,7 +17,7 @@ const t = {
     how: 'When you think you know it, press the key and type it.', demo: 'Demo mode: replies are canned.', closed: 'Zzz… The guardian is asleep. Come back another day.', limit: 'You are out of tries for today.', tired: 'Phew, I am out of ink. Try again in a while.', server: 'Glub… something broke. Try again.', input: 'Hey! That word is forbidden at this level.', output: '█████ That almost slipped! (redacted)', wrong: 'Nope. Not that one.', right: 'Noooo! How did you know? Level cleared.', unlocked: 'You unlocked level', done: 'You beat the ultimate guardian!', share: 'Copy result', copied: 'Copied', brag: 'I fooled Pulpi, the PC//SEC guardian', privacy: 'Do not type personal data: your messages go to an AI.' },
 }[lang];
 ---
-<Layout title={`${t.title} · PC//SEC`} lang={lang} description={t.hello[0]}>
+<Layout title={`${t.title} · Pablo Climent`} lang={lang} image={`/og-${lang}.png`} description={lang === 'es' ? 'Juego gratis en pixel art: convence a Pulpi, un pulpo con IA, para que te diga su contraseña. Cinco niveles para entender la inyección de prompts.' : 'Free pixel art game: talk Pulpi, an octopus run by an AI, out of its password. Five levels to understand prompt injection, right in your browser.'}>
   <main class="chat" data-msg={JSON.stringify(t)} data-lang={lang} data-mood="idle">
     <header>
       <a class="ico" href={`/${lang}/#arcade`} aria-label={t.back}><Px name="arrow" size={3} class="flip" /></a>

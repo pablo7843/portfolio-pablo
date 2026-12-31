@@ -9,7 +9,7 @@ const icon = (p: P, art: number, cx: number, cy: number, col: string) => { const
 export default function floppies(el: HTMLElement): Scene {
   const L = [...el.querySelectorAll<HTMLElement>('[data-anchor]')], small = el.clientWidth < 984, cols = small ? 6 : 12, tight = small ? 44 : 40; // que quepan a 2x en un escritorio normal
   const w = X0 + cols * tight + (small ? 50 : 54), rows = Math.ceil(L.length / cols), h = rows * ROW + 2, art = L.map(l => Number(l.dataset.art)), acc = L.map(l => l.dataset.accent!);
-  const up = L.map(() => 0), torn = L.map((_, i) => document.getElementById(`dcls-stamp-${i}`)?.classList.contains('hidden') === false ? 9 : -1), spots: Record<string, number[]> = {}; // torn: -1 precintado; si no, segundos desde que se rasga
+  const cards = document.querySelectorAll<HTMLElement>('.flip-card'), up = L.map(() => 0), torn = L.map((_, i) => document.getElementById(`dcls-stamp-${i}`)?.classList.contains('hidden') === false ? 9 : -1), spots: Record<string, number[]> = {}; // torn: -1 precintado; si no, segundos desde que se rasga
   let s = -1, still = 0, pin = -1, was = '', top = 0, job: { i: number; carry: boolean } | null = null, disk = -1, load = 0;
   const choose = (i: number) => { if (reduced) { disk = i; load = 9; } else job = { i, carry: false }; };
   L.forEach((l, i) => l.addEventListener('click', () => choose(i)));
@@ -51,6 +51,7 @@ export default function floppies(el: HTMLElement): Scene {
           const k = Math.max(0, (0.75 - q) / 0.15), g = Math.round(k * 7), yy = y + 33 - Math.round(k * 16), txt = en ? 'OPEN' : 'LIBRE'; p.r(x + 5 - g, yy - (g >> 1), 28 + g * 2, 9 + g, '#0c8a3b'); p.frame(x + 5 - g, yy - (g >> 1), 28 + g * 2, 9 + g, '#7dffb0'); p.tc(txt, x + 19, yy + 2, C.w);
           if (q > 0.75 && q < 1.1) for (let j = 0; j < 8; j++) p.r(x + 19 + Math.cos(j * 0.8) * (q - 0.7) * 80, y + 37 + Math.sin(j * 0.8) * (q - 0.7) * 34, 2, 1, j % 2 ? C.n : C.y);
         }
+        if (cards[i]?.hidden) p.r(x - 2, y, DW + 4, 44, '#050a07c0'); // no pasa el filtro
         spots[l.dataset.anchor!] = [x, y, DW, 43];
       });
       // Lectora: monitor encima de la disquetera

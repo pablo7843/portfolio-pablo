@@ -8,8 +8,11 @@ interface Props {
   lang?: string;
   description?: string;
   image?: string;
+  schema?: object;
 }
-const { title = 'PC//SEC', lang = 'en', description, image } = Astro.props;
+const { title = 'PC//SEC', lang = 'en', description, image, schema } = Astro.props;
+// Solo las páginas con descripción quieren salir en buscadores: todas viven en /es/ y /en/
+const url = (l: string) => new URL(Astro.url.pathname.replace(/^\/(es|en)(?=\/|$)/, `/${l}`).replace(/\/?$/, '/'), Astro.site).href;
 ---
 <!doctype html>
 <!-- Fragmento 1/4: NO · Has mirado el código fuente, buen comienzo. / You checked the source, good start. -->
@@ -21,7 +24,9 @@ const { title = 'PC//SEC', lang = 'en', description, image } = Astro.props;
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
-		{description && image && <><meta property="og:type" content="website" /><meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} /><meta property="og:image" content={new URL(image, Astro.site).href} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={title} /><meta name="twitter:card" content="summary_large_image" /></>}
+		{description && image && <><meta property="og:type" content="website" /><meta property="og:url" content={url(lang)} /><meta property="og:image" content={new URL(image, Astro.site).href} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={title} /><meta name="twitter:card" content="summary_large_image" /></>}
+		{description && <><link rel="canonical" href={url(lang)} /><link rel="alternate" hreflang="es" href={url('es')} /><link rel="alternate" hreflang="en" href={url('en')} /><link rel="alternate" hreflang="x-default" href={url('en')} /><meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} /></>}
+		{schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
 		{description && <><meta name="description" content={description} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /></>}
 		<script is:inline>
 			// Always load at the top — don't let the browser restore a scrolled position
@@ -95,7 +100,7 @@ const { title = 'PC//SEC', lang = 'en', description, image } = Astro.props;
 		gap: 10px;
 		padding: 6px 20px;
 		font-family: var(--px);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		color: var(--primary-color, #00ff00);
 		background: color-mix(in srgb, var(--bg-dark, #0a0a14) 80%, transparent);
 		backdrop-filter: blur(6px);

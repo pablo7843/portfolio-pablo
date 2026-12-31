@@ -101,7 +101,7 @@ addEventListener('scroll', () => { scrolled = true; }, { passive: true });
 function follow(st: Stage) {
   if (!st.items.length) return;
   let best: HTMLElement | null = null, dist = innerHeight * 0.55;
-  for (const i of st.items) { const b = i.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - innerHeight / 2); if (d < dist) { dist = d; best = i; } }
+  for (const i of st.items) { const b = i.getBoundingClientRect(); if (!b.height) continue; const d = Math.abs(b.top + b.height / 2 - innerHeight / 2); if (d < dist) { dist = d; best = i; } }
   if (best || !st.s.active) select(st, (best ?? st.items[0]).dataset.stageItem!.split(':')[1]);
 }
 

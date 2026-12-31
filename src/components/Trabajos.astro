@@ -49,6 +49,8 @@ interface Trabajo {
   description: string;
   technologies: string[];
   details: string;
+  fact: string; // «cifra|qué es»
+  tags: string[];
   github: string;
   accent: string;
   inDevelopment?: boolean;
@@ -64,6 +66,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.qriatura.desc'),
     technologies: ['Flutter', 'Android'],
     details: t('projects.qriatura.details'),
+    fact: t('projects.qriatura.fact'),
+    tags: ['movil', 'seguridad'],
     github: 'https://github.com/pablo7843/qriatura',
     accent: '#c4f53b',
   },
@@ -73,6 +77,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.starwarsnexus.desc'),
     technologies: ['Kotlin', 'Android'],
     details: t('projects.starwarsnexus.details'),
+    fact: t('projects.starwarsnexus.fact'),
+    tags: ['movil'],
     github: 'https://github.com/pablo7843/StarWarsNexus',
     accent: '#7F52FF',
   },
@@ -82,6 +88,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.vigia.desc'),
     technologies: ['Rust', 'SQLite', 'Docker'],
     details: t('projects.vigia.details'),
+    fact: t('projects.vigia.fact'),
+    tags: ['seguridad', 'herramientas'],
     github: 'https://github.com/pablo7843/vigia',
     accent: '#ff8a3d',
   },
@@ -91,6 +99,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.byteheist.desc'),
     technologies: ['Rust', 'TypeScript', 'WebAssembly', 'C'],
     details: t('projects.byteheist.details'),
+    fact: t('projects.byteheist.fact'),
+    tags: ['juegos', 'seguridad'],
     github: 'https://github.com/pablo7843/byte-heist',
     demo: 'https://pablo7843.github.io/byte-heist/',
     accent: '#ffe14d',
@@ -101,6 +111,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.pixelator.desc'),
     technologies: ['Blood', 'WebAssembly', 'JavaScript'],
     details: t('projects.pixelator.details'),
+    fact: t('projects.pixelator.fact'),
+    tags: ['web'],
     github: 'https://github.com/pablo7843/pixelator',
     demo: 'https://pablo7843.github.io/pixelator/',
     accent: '#ff5a4d',
@@ -111,6 +123,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.oficinaviva.desc'),
     technologies: ['Rust', 'Tauri'],
     details: t('projects.oficinaviva.details'),
+    fact: t('projects.oficinaviva.fact'),
+    tags: ['herramientas'],
     github: 'https://github.com/pablo7843/oficina-viva',
     demo: 'https://pablo7843.github.io/oficina-viva/',
     accent: '#a074ff',
@@ -121,6 +135,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.shrtnio.desc'),
     technologies: ['Python', 'FastAPI'],
     details: t('projects.shrtnio.details'),
+    fact: t('projects.shrtnio.fact'),
+    tags: ['web'],
     github: 'https://github.com/pablo7843/shrtn.io',
     accent: '#009688',
   },
@@ -130,6 +146,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.botdiscord.desc'),
     technologies: ['Python', 'Supabase', 'Docker'],
     details: t('projects.botdiscord.details'),
+    fact: t('projects.botdiscord.fact'),
+    tags: ['herramientas'],
     github: 'https://github.com/pablo7843/discord-bot',
     accent: '#5865F2',
   },
@@ -139,6 +157,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.secdash.desc'),
     technologies: ['NodeJS', 'Docker'],
     details: t('projects.secdash.details'),
+    fact: t('projects.secdash.fact'),
+    tags: ['web', 'seguridad'],
     github: 'https://github.com/pablo7843/SecDash',
     demo: 'https://pablo7843.github.io/SecDash/',
     accent: '#2496ED',
@@ -149,6 +169,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.codereviewer.desc'),
     technologies: ['React', 'Python', 'Docker'],
     details: t('projects.codereviewer.details'),
+    fact: t('projects.codereviewer.fact'),
+    tags: ['web', 'seguridad'],
     github: 'https://github.com/pablo7843/code-security-reviewer',
     demo: 'https://pablo7843.github.io/code-security-reviewer/',
     accent: '#61DAFB',
@@ -159,6 +181,8 @@ const trabajos: Trabajo[] = [
     description: t('projects.harmoniq.desc'),
     technologies: ['React', 'TypeScript', 'Vite'],
     details: t('projects.harmoniq.details'),
+    fact: t('projects.harmoniq.fact'),
+    tags: ['web'],
     github: 'https://github.com/pablo7843/HarmoniQ',
     demo: 'https://harmoni-q.vercel.app',
     accent: '#ff5fa2',
@@ -169,11 +193,14 @@ const trabajos: Trabajo[] = [
     description: t('projects.guardian.desc'),
     technologies: ['Astro', 'TypeScript', 'Groq'],
     details: t('projects.guardian.details'),
+    fact: t('projects.guardian.fact'),
+    tags: ['juegos', 'seguridad'],
     github: 'https://github.com/pablo7843/portfolio-pablo',
     play: `/${lang}/guardian/`,
     accent: '#ff4057',
   },
 ];
+const TOP = 3, tags = ['seguridad', 'web', 'movil', 'juegos', 'herramientas'] as const;
 ---
 
 <div class="trabajos-wrapper-outer" id="projects">
@@ -189,9 +216,14 @@ const trabajos: Trabajo[] = [
       labels={trabajos.map((p, i) => ({ id: `p${i}`, text: `EV-${String(i + 1).padStart(2, '0')}`, data: { accent: p.accent, card: i, art: p.art } }))} />
   </div>
 
-  <div class="trabajos-container">
+  <div class="filters" role="group" aria-label={t('projects.filter.label')}>
+    <button type="button" data-filter="" aria-pressed="true">{t('projects.filter.todos')} <i>{trabajos.length}</i></button>
+    {tags.map(k => <button type="button" data-filter={k} aria-pressed="false">{t(`projects.filter.${k}`)} <i>{trabajos.filter(p => p.tags.includes(k)).length}</i></button>)}
+  </div>
+
+  <div class="trabajos-container" id="fichas">
     {trabajos.map((trabajo, index) => (
-      <div class="flip-card" data-stage-item={`floppies:p${index}`} style={`--neon: ${trabajo.accent}`}>
+      <div class="flip-card" data-tags={trabajo.tags.join(' ')} data-stage-item={`floppies:p${index}`} style={`--neon: ${trabajo.accent}`}>
         <div class="flip-card-inner" id={`card-inner-${index}`}>
 
           <!-- FRONT -->
@@ -209,7 +241,7 @@ const trabajos: Trabajo[] = [
             </div>
 
             <div class="card-body">
-              <h3>{trabajo.title}</h3>
+              <h3>{trabajo.title}{index < TOP && <span class="top">★ {t('projects.top')}</span>}</h3>
               <p class="descripcion">{trabajo.description}</p>
 
               <div class="tecnologias">
@@ -217,19 +249,21 @@ const trabajos: Trabajo[] = [
                   const td = getTech(tech);
                   return (
                     <span class="tech-badge" style={`--neon: ${td.color}; border-color: var(--accent); background: ${td.color}18`}>
-                      {td.icon && <img src={td.icon} alt={tech} class="tech-icon" />}
+                      {td.icon && <img src={td.icon} alt="" width="13" height="13" loading="lazy" class="tech-icon" />}
                       <span class="tech-name">{tech}</span>
                     </span>
                   );
                 })}
               </div>
 
-              <button
-                class="flip-btn"
-                data-flip={index}
-              >
-                {t('projects.btn.details')} ▶
-              </button>
+              <p class="fact"><b>{trabajo.fact.split('|')[0]}</b><span>{trabajo.fact.split('|')[1]}</span></p>
+
+              <div class="front-actions">
+                {trabajo.play && <a href={trabajo.play} class="flip-btn go" aria-label={`${t('projects.label.play')}: ${trabajo.title}`}>{t('projects.label.play')}</a>}
+                {trabajo.demo && <a href={trabajo.demo} target="_blank" rel="noopener" class="flip-btn go" aria-label={`${t('projects.label.demo')}: ${trabajo.title}`}>{t('projects.label.demo')}</a>}
+                {!trabajo.inDevelopment && <a href={trabajo.github} target="_blank" rel="noopener" class="flip-btn" aria-label={`${t('projects.label.code')}: ${trabajo.title}`}>{t('projects.label.code')}</a>}
+                <button class="flip-btn" data-flip={index} aria-label={`${t('projects.btn.details')}: ${trabajo.title}`}>{t('projects.btn.details')} ▶</button>
+              </div>
             </div>
           </div>
 
@@ -294,6 +328,7 @@ const trabajos: Trabajo[] = [
       </div>
     ))}
   </div>
+  <button type="button" class="more-btn" aria-controls="fichas">{t('projects.more.rest').replace('{n}', String(trabajos.length - TOP))} ▼</button>
 </div>
 
 <style>
@@ -346,7 +381,7 @@ const trabajos: Trabajo[] = [
 
   /* ── Flip card shell ── */
   .flip-card {
-    height: 520px;
+    height: 470px;
     width: 100%;
   }
 
@@ -442,7 +477,7 @@ const trabajos: Trabajo[] = [
     background: rgba(255, 200, 0, 0.12);
     border: 1px solid rgba(255, 200, 0, 0.4);
     color: #ffc800;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     font-weight: bold;
     padding: 4px 8px;
     border-radius: 0;
@@ -489,7 +524,7 @@ const trabajos: Trabajo[] = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-bottom: auto;
+    margin-bottom: 1rem;
   }
 
   .tech-badge {
@@ -500,7 +535,7 @@ const trabajos: Trabajo[] = [
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: bold;
   }
 
@@ -512,15 +547,35 @@ const trabajos: Trabajo[] = [
   html:not(.light-mode) :is(.tech-badge, .flip-btn:not(:hover)) { color: color-mix(in srgb, var(--accent) 60%, #fff); }
   html:not(.light-mode) .tech-icon[src*='/rust/'] { filter: invert(1); } /* el logo es negro */
 
+  .card-body h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .top { flex-shrink: 0; padding: 3px 6px; font: 0.75rem/1.2 var(--px); letter-spacing: 0; color: #050a07; background: #f0c674; }
+
+  /* Un dato de cada proyecto: cifra y qué es */
+  .fact { display: flex; align-items: center; gap: 12px; margin: auto 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .fact b { flex-shrink: 0; font: 400 1.35rem/1.2 var(--px-head); color: color-mix(in srgb, var(--accent) 60%, #fff); }
+  .fact span { font-size: 0.8rem; line-height: 1.35; color: var(--text-primary); }
+  html.light-mode .fact b { color: color-mix(in srgb, var(--accent) 45%, #000); }
+
+  /* Filtros */
+  .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 26px; }
+  .filters button, .more-btn { padding: 8px 12px; font: 0.85rem/1.2 var(--px); color: var(--primary-color); background: transparent; border: 2px solid color-mix(in srgb, var(--primary-color) 55%, transparent); cursor: pointer; }
+  .filters i { font-style: normal; }
+  .filters button:hover, .more-btn:hover, .filters button[aria-pressed=true] { color: var(--bg-dark); background: var(--primary-color); border-color: var(--primary-color); }
+  .flip-card[hidden], .more-btn { display: none; }
+
+  .front-actions { display: flex; gap: 8px; margin-top: 1rem; }
+  .flip-btn.go, .flip-btn.go:hover { color: #050a07 !important; background: color-mix(in srgb, var(--accent) 75%, #fff); }
+  html.light-mode :is(.flip-btn.go, .flip-btn.go:hover) { color: #fff !important; background: var(--accent); }
   .flip-btn {
-    margin-top: 1rem;
-    width: 100%;
-    padding: 10px;
+    flex: 1 1 auto;
+    padding: 10px 6px;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
     font-family: inherit;
     font-size: 0.85rem;
     font-weight: bold;
-    letter-spacing: 1px;
     background: transparent;
     border: 1px solid var(--accent);
     color: var(--accent);
@@ -556,7 +611,7 @@ const trabajos: Trabajo[] = [
   }
 
   .specs-label {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     color: var(--text-secondary, #888);
     letter-spacing: 1px;
     opacity: 0.7;
@@ -657,12 +712,15 @@ const trabajos: Trabajo[] = [
   @media (max-width: 768px) {
     .glitch-text { font-size: 2rem; letter-spacing: 2px; }
     .trabajos-container { grid-template-columns: 1fr; }
-    .flip-card { height: 500px; }
+    .flip-card { height: 470px; }
+    /* En el móvil se ven los principales y el resto se pide */
+    .trabajos-container:not(.all) .flip-card:nth-child(n+4) { display: none; }
+    .trabajos-container:not(.all) + .more-btn { display: block; width: 100%; margin-top: 1.5rem; padding: 14px; }
   }
 
   /* ── Classified / Declassified stamps ── */
   .cls-stamp, .dcls-stamp {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: bold;
     letter-spacing: 2px;
     padding: 5px 10px;
@@ -692,7 +750,7 @@ const trabajos: Trabajo[] = [
   }
 
   .access-denied {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     opacity: 0.7;
     letter-spacing: 1px;
   }
@@ -728,7 +786,7 @@ const trabajos: Trabajo[] = [
     letter-spacing: 0.5px;
   }
   @media (max-width: 420px) { .back-actions :is(.access-btn, .action-link) { flex: 1 1 auto; padding: 10px 8px; letter-spacing: 0; white-space: nowrap; } }
-  .back-btn { white-space: nowrap; }
+  .back-btn, .access-btn, .action-link { flex: 1 1 auto; white-space: nowrap; }
 
   .access-btn:hover:not(:disabled) {
     background: rgba(255, 40, 40, 0.12);
@@ -750,9 +808,16 @@ const trabajos: Trabajo[] = [
 
   // Pulsar un disquete (o su etiqueta) da la vuelta a su ficha
   const inner = (i: string) => document.getElementById(`card-inner-${i}`)!, accent = (el: Element) => getComputedStyle(el).getPropertyValue('--neon').trim();
+  const grid = document.getElementById('fichas')!, cards = [...grid.querySelectorAll<HTMLElement>('.flip-card')], filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const filter = (k: string) => { // al filtrar se ven todas las que coincidan, también en el móvil
+    cards.forEach(c => { c.hidden = !!k && !c.dataset.tags!.split(' ').includes(k); });
+    filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === k))); if (k) grid.classList.add('all'); pf('filter', {});
+  };
+  filters.forEach(b => b.addEventListener('click', () => filter(b.dataset.filter!)));
+  document.querySelector('.more-btn')!.addEventListener('click', () => { grid.classList.add('all'); cards[3].querySelector<HTMLElement>('.flip-btn')!.focus({ preventScroll: true }); });
   const flip = (c: HTMLElement, to: boolean) => { if (c.classList.contains('is-flipped') !== to) wipe(c, () => c.classList.toggle('is-flipped', to), accent(c)); };
   document.querySelectorAll<HTMLElement>('.trabajos-stage [data-card]').forEach(l =>
-    l.addEventListener('click', () => document.querySelectorAll<HTMLElement>('.flip-card-inner').forEach(c => flip(c, c === inner(l.dataset.card!)))));
+    l.addEventListener('click', () => { if (cards[+l.dataset.card!].hidden) filter(''); grid.classList.add('all'); document.querySelectorAll<HTMLElement>('.flip-card-inner').forEach(c => flip(c, c === inner(l.dataset.card!))); }, { capture: true })); // antes de que la escena baje hasta la ficha: puede estar oculta
   document.querySelectorAll<HTMLElement>('[data-flip]').forEach(b => b.addEventListener('click', () => { const c = inner(b.dataset.flip!); flip(c, !c.classList.contains('is-flipped')); }));
 
   document.querySelectorAll<HTMLButtonElement>('.access-btn').forEach(btn => btn.addEventListener('click', async () => {

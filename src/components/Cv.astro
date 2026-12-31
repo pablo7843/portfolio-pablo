@@ -20,7 +20,7 @@ const { href } = Astro.props; const t = useTranslations(getLangFromUrl(Astro.url
   /* Papel continuo: bandas verdes y agujeros a los lados */
   #cv pre { flex: none; margin: auto 0 0; padding: 14px 30px 8px; min-height: 40px; box-sizing: border-box; font: .86rem/20px var(--px); white-space: pre-wrap; overflow-wrap: anywhere; color: #1b3a2a; outline: none;
     background: repeating-linear-gradient(transparent 0 7px, #5b6c62 7px 13px, transparent 13px 20px) 9px 0 / 6px 100% no-repeat, repeating-linear-gradient(transparent 0 7px, #5b6c62 7px 13px, transparent 13px 20px) calc(100% - 9px) 0 / 6px 100% no-repeat, repeating-linear-gradient(#f2f0e0 0 40px, #dcebd6 40px 80px); }
-  @media (max-width: 600px) { #cv h2 { font-size: .85rem; } #cv pre { padding-inline: 21px; font-size: .74rem; } }
+  @media (max-width: 600px) { #cv h2 { font-size: .85rem; } #cv pre { padding-inline: 21px; font-size: 0.75rem; } }
   #cv p { margin: 10px 0 0; text-align: center; font-size: .8rem; color: var(--text-secondary); }
 </style>
 <script>

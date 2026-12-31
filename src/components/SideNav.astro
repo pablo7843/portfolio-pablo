@@ -8,7 +8,7 @@ const ids = ['top', 'about', 'terminal', 'stack', 'projects', 'experience', 'lab
   {ids.map(id => <a href={`#${id}`}><span>{t(`den.${id}` as any)}</span><i></i></a>)}
 </nav>
 <style>
-  .rail { position: fixed !important; right: 5px; top: 50%; translate: 0 -50%; z-index: 900 !important; display: flex; flex-direction: column; font: bold .7rem var(--px); }
+  .rail { position: fixed !important; right: 5px; top: 50%; translate: 0 -50%; z-index: 900 !important; display: flex; flex-direction: column; font: bold 0.75rem var(--px); }
   a { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 7px 4px; text-decoration: none; color: var(--primary-color); }
   span { padding: 3px 7px; background: var(--bg-dark); border: 1px solid color-mix(in srgb, var(--primary-color) 40%, transparent); opacity: 0; translate: 6px 0; transition: opacity .2s, translate .2s; pointer-events: none; }
   i { width: 12px; height: 12px; border: 3px solid var(--accent-amber); }
