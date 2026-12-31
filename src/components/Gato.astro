@@ -36,7 +36,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
     // En la portada duerme sobre las cajas: aquí sale cuando bajas
     const out = !off && (scrollY > innerHeight * .7 || keys > 0) && !document.documentElement.classList.contains('booting'); if (cat.hidden === out) { cat.hidden = !out; if (!out && keys) down(); } if (!out) { say.textContent = ''; return; }
     const t = now / 1000, bar = document.getElementById('scroll-bar')!; pet = Math.max(0, pet - dt); talk = Math.max(0, talk - dt);
-    const r = term.getBoundingClientRect(), vis = r.top < innerHeight * .5 && r.bottom > innerHeight * .4 && r.bottom < innerHeight + 40; seen = vis && seen >= 0 ? seen + dt : seen;
+    const r = term.getBoundingClientRect(), vis = !term.closest('dialog') && r.top < innerHeight * .5 && r.bottom > innerHeight * .4 && r.bottom < innerHeight + 40; seen = vis && seen >= 0 ? seen + dt : seen;
     if (!still && !keys && vis && document.activeElement !== input && (called || seen > 5)) { called = false; seen = -1; sit(); } else if (called && vis) { called = false; sit(); }
     let s = 'tetrisit';
     if (keys) { keys = Math.max(0, keys - dt); if (!input.value) input.placeholder = 'ñññjjjj77kkkk'.slice(0, Math.floor((9 - keys) * 2.2)); if (!keys || input.value) down(); }

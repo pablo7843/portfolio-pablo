@@ -1,12 +1,12 @@
 ---
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import Px from './Px.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const i18nData = {
     lang,
-    welcome:              t('terminal.welcome'),
     whoami:               t('terminal.whoami'),
     sudo:                 t('terminal.sudo'),
     hire:                 t('terminal.hire'),
@@ -34,246 +34,117 @@ const i18nData = {
     errFile:              t('terminal.error.file'),
 };
 
-const expandLabel = lang === 'es' ? 'Ampliar terminal' : 'Expand terminal';
-const closeLabel  = lang === 'es' ? 'Cerrar'           : 'Close';
-const expandedMsg = lang === 'es' ? 'Sesión ampliada. Escribe "help" para comandos.' : 'Session expanded. Type "help" for commands.';
-const chips = ['help', 'neofetch', 'cat Vigia.txt', 'nmap', 'sudo hire pablo', 'play', lang === 'es' ? 'clima' : 'weather', lang === 'es' ? 'modo ambar' : 'mode amber', 'cat', 'ctf', 'hack'];
+const es = lang === 'es';
+const expandLabel = es ? 'Ampliar terminal' : 'Expand terminal';
+const closeLabel  = es ? 'Cerrar'           : 'Close';
+const chips = ['help', 'neofetch', 'ls projects', 'ctf', 'play', 'hack'];
 ---
 
-<!-- Compact terminal -->
 <div class="shell-stage" id="terminal">
 <div id="terminal-wrapper" data-i18n={JSON.stringify(i18nData)}>
     <div class="t-topbar">
         <h2>{t('terminal.header')}</h2>
-        <button id="expand-btn" title={expandLabel} aria-label={expandLabel}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                <polyline points="10,2 14,2 14,6"/>
-                <polyline points="6,14 2,14 2,10"/>
-                <line x1="14" y1="2" x2="9" y2="7"/>
-                <line x1="2" y1="14" x2="7" y2="9"/>
-            </svg>
-        </button>
+        <button type="button" id="expand-btn" title={expandLabel} aria-label={expandLabel} data-open={expandLabel} data-close={closeLabel}><i></i></button>
     </div>
-    <div id="output-area">
-        <p class="prompt-line">
-            <span class="prompt-user" id="prompt-user-line">guest@pablo-sec:~$</span>
-            <span id="initial-message">{i18nData.welcome}</span>
-        </p>
-    </div>
-    <div class="input-line">
-        <span class="prompt-user" id="current-prompt-display">guest@pablo-sec:~$</span>
-        <input type="text" id="command-input" autocomplete="off" aria-label={lang === 'es' ? 'Comando' : 'Command'} />
+    <div class="t-screen">
+        <div id="output-area" role="log">
+            <div class="t-hello" id="t-hello">
+                <Px name="me" size={5} class="t-me" />
+                <div>
+                    <p><b>PC//SEC 2.0</b> · {es ? 'sesión de invitado' : 'guest session'}</p>
+                    <p>{es ? 'conexión cifrada' : 'encrypted connection'} <span class="t-go">[ OK ]</span></p>
+                    <p>{es ? 'gata alimentada' : 'cat fed'} <span class="t-go">[ OK ]</span></p>
+                    <p>{t('terminal.welcome')}</p>
+                    <p class="t-start"><button type="button" class="t-cmd" data-cmd="ls projects">{es ? 'ver mis proyectos' : 'see my projects'}</button><button type="button" class="t-cmd" data-cmd="neofetch">{es ? 'quién soy' : 'who I am'}</button><button type="button" class="t-cmd" data-cmd="ctf">{es ? 'aceptar el reto' : 'take the challenge'}</button></p>
+                </div>
+            </div>
+        </div>
+        <div class="input-line">
+            <span class="prompt-user" id="current-prompt-display">guest@pablo-sec:~$</span>
+            <input type="text" id="command-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label={es ? 'Comando' : 'Command'} />
+        </div>
     </div>
 </div>
 <div class="t-chips"><span>{t('terminal.try')}</span>{chips.map(c => <button type="button" data-cmd={c}>{c}</button>)}</div>
 </div>
 
-<!-- Expanded modal -->
-<div id="terminal-modal" class="t-modal-overlay" aria-hidden="true">
-    <div class="t-modal-panel">
-        <div class="t-modal-topbar">
-            <span class="t-modal-title">Terminal</span>
-            <button id="close-modal-btn" title={closeLabel} aria-label={closeLabel}>✕</button>
-        </div>
-        <div id="modal-output-area">
-            <p class="prompt-line">
-                <span class="prompt-user">guest@pablo-sec:~$</span>
-                <span class="color-info">{expandedMsg}</span>
-            </p>
-        </div>
-        <div class="input-line">
-            <span class="prompt-user" id="modal-prompt-display">guest@pablo-sec:~$</span>
-            <input type="text" id="modal-input" autocomplete="off" aria-label={lang === 'es' ? 'Comando' : 'Command'} />
-        </div>
-    </div>
-</div>
+<!-- Ampliada: la misma terminal se muda aquí dentro -->
+<dialog id="terminal-modal" aria-label="Terminal"></dialog>
 
 <style>
-    /* ── Stage (positions the annotation around the terminal) ── */
-    .shell-stage {
-        position: relative;
-        width: 90%;
-        max-width: 800px;
-        margin: 40px auto;
-    }
+    .shell-stage { position: relative; width: 90%; max-width: 800px; margin: 40px auto; }
 
-    /* ── Compact terminal ── */
+    /* Misma paleta que el formulario de contacto */
     #terminal-wrapper {
-        font-family: var(--px);
-        background-color: #0c0c1a;
-        color: #00ff00;
-        text-shadow: 0 0 5px rgba(0, 255, 0, 0.4);
-        border: 2px solid #00ff00;
-        box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
-        padding: 16px 20px 20px;
-        margin: 0;
-        width: 100%;
-        max-width: 100%;
-        height: 400px;
-        overflow-y: auto;
-        user-select: text;
-        cursor: text;
-        scroll-behavior: smooth;
-        display: flex;
-        flex-direction: column;
+        --panel: #0a140e; --field: #050a07; --sep: #16432a; --ink: #b6ffc4; --mute: #6fc58a; --amb: #d8a657; --bad: #ff5c6c; --go: #00ff00; --on: #050a07; --link: #66ccff;
+        display: flex; flex-direction: column; width: 100%; height: 430px; overflow: hidden;
+        font-family: var(--px); line-height: 1.5; color: var(--ink); background: var(--field); user-select: text;
     }
+    :global(html.light-mode) #terminal-wrapper { --panel: #e2e6db; --field: #f7f8f2; --sep: #b5c9b8; --ink: #12301e; --mute: #3f6a4e; --amb: #8a5a14; --bad: #b3202f; --go: #1f7a44; --on: #f7f8f2; --link: #1c6a9a; }
+
+    .t-topbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding: 8px 12px; color: #f4fff2; background: #1f7a44; user-select: none; }
+    .t-topbar h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 1.05rem/1.4 var(--px) !important; text-shadow: none !important; }
+    #expand-btn { flex-shrink: 0; padding: 5px; background: none; border: 0; }
+    #expand-btn i { position: relative; display: block; width: 16px; height: 16px; border: 3px solid #b6ffc4; border-top-width: 6px; }
+    #expand-btn:hover, #expand-btn:focus-visible { background: #0b4a22; outline: none; }
+    dialog #expand-btn i { border: 0; }
+    dialog #expand-btn i::before { content: '✕'; position: absolute; inset: 0; font: 1.1rem/16px var(--px); text-align: center; color: #f4fff2; }
+
+    .t-screen { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    #output-area { position: relative; flex: 1; overflow: hidden auto; padding: 14px 16px 8px; overflow-wrap: anywhere; scrollbar-color: var(--sep) transparent; }
+    .input-line { display: flex; gap: 8px; flex-shrink: 0; padding: 10px 16px; background: var(--panel); border-top: 3px solid var(--sep); }
+    .input-line .prompt-user { white-space: nowrap; }
+    #command-input { flex: 1; min-width: 0; padding: 0; font: inherit; color: var(--ink); caret-color: var(--amb); background: none; border: 0; outline: none; }
+    .input-line:focus-within { border-top-color: var(--amb); }
+
+    .t-hello { display: flex; align-items: center; gap: 20px; }
+    .t-hello p { margin: 0; }
+    .t-hello b { color: var(--go); }
+    .t-start { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px !important; }
+    .t-hello.wait > * { opacity: 0; }
+    .t-hello.boot > :first-child, .t-hello.boot p { animation: t-in .01s backwards; }
+    .t-hello.boot p:nth-child(1) { animation-delay: .25s; } .t-hello.boot p:nth-child(2) { animation-delay: .6s; } .t-hello.boot p:nth-child(3) { animation-delay: .95s; } .t-hello.boot p:nth-child(4) { animation-delay: 1.3s; } .t-hello.boot p:nth-child(5) { animation-delay: 1.5s; }
+    @keyframes t-in { from { opacity: 0; } }
+
+    /* Lo que escribe el script no lleva el ámbito de Astro: de ahí el :global */
+    #terminal-wrapper :global(.t-line) { margin: 0; white-space: pre-wrap; }
+    #terminal-wrapper :global(.t-res) { margin: 0 0 8px 10px; white-space: pre-wrap; }
+    #terminal-wrapper :global(.t-res.error) { color: var(--bad); }
+    #terminal-wrapper :global(.prompt-user) { color: var(--link); user-select: none; }
+    #terminal-wrapper :global(.t-amb) { color: var(--amb); }
+    #terminal-wrapper :global(.t-go) { color: var(--go); }
+    #terminal-wrapper :global(.t-mute) { color: var(--mute); }
+    #terminal-wrapper :global(.t-rule) { display: block; max-width: 340px; height: 3px; margin: 6px 0; background: var(--sep); }
+    #terminal-wrapper :global(:is(.t-cmd, .t-res a)) { display: inline; padding: 0; font: inherit; text-align: left; color: var(--go); background: none; border: 0; border-bottom: 2px dotted var(--sep); }
+    #terminal-wrapper :global(.t-res a) { color: var(--link); text-decoration: none; }
+    #terminal-wrapper :global(:is(.t-cmd, .t-res a):is(:hover, :focus-visible)) { color: var(--on); background: var(--go); outline: none; }
+    #terminal-wrapper :global(.t-rows) { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; }
+    #terminal-wrapper :global(.t-rows > :nth-child(odd)) { color: var(--amb); }
+    #terminal-wrapper :global(.t-fetch) { display: flex; align-items: flex-start; gap: 24px; padding-top: 6px; }
+    #terminal-wrapper :global(.t-me) { flex-shrink: 0; }
+    #terminal-wrapper :global(.t-hack) { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 
     .t-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font: .76rem var(--px); color: var(--text-secondary); }
-    .t-chips button { padding: 6px 10px; font: inherit; font-weight: bold; color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 7%, transparent); border: 1px solid color-mix(in srgb, var(--primary-color) 45%, transparent); transition: background .2s, color .2s; }
+    .t-chips button { padding: 6px 10px; font: inherit; font-weight: bold; color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 7%, transparent); border: 1px solid color-mix(in srgb, var(--primary-color) 45%, transparent); }
     .t-chips button:hover, .t-chips button:focus-visible { background: var(--primary-color); color: var(--bg-dark); }
 
-    .t-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 8px;
-        flex-shrink: 0;
-    }
-
-    .t-topbar h2 { user-select: none; margin: 0; font: 1rem var(--px) !important; text-shadow: none !important; }
-
-    #expand-btn {
-        background: none;
-        border: 1px solid rgba(0,255,0,0.35);
-        color: #00ff00;
-        border-radius: 0;
-        padding: 4px 6px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        transition: border-color 0.2s, box-shadow 0.2s;
-        flex-shrink: 0;
-    }
-    #expand-btn:hover {
-        border-color: #00ff00;
-        box-shadow: 0 0 8px rgba(0,255,0,0.4);
-    }
-
-    #output-area {
-        flex: 1;
-        overflow-y: auto;
-    }
-
-    /* Lock page scroll while terminal is in theater mode */
-    :global(html:has(body.terminal-theater)),
-    :global(body.terminal-theater) {
-        overflow: hidden;
-        touch-action: none;
-    }
-
-    /* ── Modal overlay ── */
-    .t-modal-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.72);
-        backdrop-filter: blur(5px);
-        z-index: 8000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.22s ease;
-    }
-    .t-modal-overlay.open {
-        opacity: 1;
-        pointer-events: auto;
-    }
-
-    /* ── Modal panel ── */
-    .t-modal-panel {
-        width: min(78vw, 1040px);
-        height: 64vh;
-        min-height: 400px;
-        background: #0c0c1a;
-        border: 2px solid #00ff00;
-        box-shadow: 0 0 50px rgba(0,255,0,0.25), 0 0 120px rgba(0,255,0,0.08);
-        border-radius: 0;
-        display: flex;
-        flex-direction: column;
-        padding: 16px 20px 20px;
-        font-family: var(--px);
-        color: #00ff00;
-        text-shadow: 0 0 5px rgba(0,255,0,0.4);
-        transform: scale(0.93);
-        transition: transform 0.22s ease;
-        overflow: hidden;
-    }
-    .t-modal-overlay.open .t-modal-panel {
-        transform: scale(1);
-    }
-
-    .t-modal-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 10px;
-        flex-shrink: 0;
-        border-bottom: 1px solid rgba(0,255,0,0.2);
-        padding-bottom: 10px;
-    }
-
-    .t-modal-title {
-        font-size: 0.9rem;
-        user-select: none;
-        opacity: 0.85;
-    }
-
-    #close-modal-btn {
-        background: none;
-        border: 1px solid rgba(255,51,51,0.4);
-        color: #ff3333;
-        border-radius: 0;
-        padding: 2px 8px;
-        cursor: pointer;
-        font-family: inherit;
-        font-size: 0.85rem;
-        transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    #close-modal-btn:hover {
-        border-color: #ff3333;
-        box-shadow: 0 0 8px rgba(255,51,51,0.4);
-    }
-
-    #modal-output-area {
-        flex: 1;
-        overflow-y: auto;
-        scroll-behavior: smooth;
-        font-size: 0.95rem;
-    }
-
-    /* ── Shared styles ── */
-    .prompt-user {
-        color: #66ccff;
-        user-select: none;
-        text-shadow: 0 0 5px rgba(102, 204, 255, 0.4);
-    }
-    #prompt-user-line { color: #66ccff; user-select: none; }
-    .input-line { display: flex; gap: 5px; margin-top: 10px; flex-shrink: 0; }
-    .input-line .prompt-user { white-space: nowrap; }
-    #command-input, #modal-input {
-        flex: 1;
-        min-width: 0;
-        background: none;
-        border: none;
-        color: #00ff00;
-        outline: none;
-        caret-color: #00ff00;
-        font-family: inherit;
-        font-size: inherit;
-        user-select: text;
-        text-shadow: 0 0 5px rgba(0, 255, 0, 0.4);
-    }
-    .prompt-line { margin: 0; white-space: pre-wrap; }
-    #output-area p, #modal-output-area p { margin: 0; white-space: pre-wrap; }
-    #initial-message { color: #cccccc; }
-    .color-error { color: #ff3333; text-shadow: 0 0 5px rgba(255, 51, 51, 0.4); }
-    .color-info  { color: #ffff66; text-shadow: 0 0 5px rgba(255, 255, 102, 0.4); }
+    #terminal-modal { width: min(92vw, 1040px); height: min(78vh, 720px); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; background: none; border: 0; }
+    #terminal-modal::backdrop { background: rgba(0, 0, 0, .75); }
+    #terminal-modal #terminal-wrapper { height: 100%; }
+    :global(html:has(#terminal-modal[open])) { overflow: hidden; }
 
     @media (max-width: 768px) {
-        .t-modal-panel { width: 95vw; height: 80vh; }
         #expand-btn { display: none; }
+        #output-area { padding: 12px 10px 6px; font-size: .88rem; }
+        .input-line { padding: 10px; }
+        .t-topbar h2 { font-size: .95rem !important; }
+        .t-hello { align-items: flex-start; gap: 12px; }
+        .t-hello :global(.t-me), #terminal-wrapper :global(.t-fetch .t-me) { width: 48px; height: 48px; }
+        #terminal-wrapper :global(.t-fetch) { flex-direction: column; gap: 10px; }
+        #terminal-wrapper :global(.t-rows) { column-gap: 10px; }
+        #terminal-wrapper :global(.t-res) { margin-left: 0; }
     }
+    @media (prefers-reduced-motion: reduce) { .t-hello.boot * { animation: none; } }
 </style>
 
 <script>
@@ -282,6 +153,8 @@ import { pf, probe } from '../scripts/probe';
 import { level, solve } from '../scripts/ctf';
 import { caesar, LEVELS, LOG } from '../scripts/levels';
 import { force } from '../scripts/pixel/kit';
+import { near, complete } from '../scripts/shell';
+import { hack } from '../scripts/hack';
 document.addEventListener('DOMContentLoaded', () => {
     const wrapper   = document.getElementById('terminal-wrapper');
     const modal     = document.getElementById('terminal-modal');
@@ -290,14 +163,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const i18n = JSON.parse(wrapper.dataset.i18n);
     const isEs = i18n.lang === 'es';
 
-    // Shared state
+    const stage = document.getElementById('terminal'), outputEl = document.getElementById('output-area'), inputEl = document.getElementById('command-input'), expandBtn = document.getElementById('expand-btn');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, mouse = matchMedia('(pointer: fine)').matches;
     let history      = [];
     let historyIndex = -1;
-    let isTyping     = false;
+    let busy         = false; // esperando al servidor o a la animación de «hack»
+    let skip         = null;
+
+    // Marcas dentro del texto: go() es un comando que se pulsa y ink() un color. Las convierte paint()
+    const go  = (cmd, label = cmd) => `\x01${cmd}\x02${label}\x03`;
+    const ink = (cls, text) => `\x01.${cls}\x02${text}\x03`;
+    const pick = (cmd, list) => list.map(o => go(`${cmd} ${o}`, o)).join(' · ');
 
     const fileSystem = {
         "~": {
-            "README.txt": i18n.readme,
+            "README.txt": i18n.readme.replace(/[╔╚].*\n/g, '').replace(/║\s*(.*?)\s*║/g, (_, l) => ink('amb', l)).replace(/^  (.+?)(\s+→)/gm, (_, c, gap) => '  ' + go(c) + gap),
             ".secreto": 'sentzragb 3/4: FVFGRZN\n' + (isEs ? '# Julio César cifraba así, avanzando letras. Aquí son 13: rot13 <texto>' : '# Julius Caesar shifted letters like this. Here it is 13: rot13 <text>'),
             "accesos.log": LOG,
             "projects": {
@@ -318,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 "XSI.txt":             i18n.expXsi,
             },
             "contact": {
-                "formulario.txt": isEs ? "Escríbeme desde el formulario de la web: contact" : "Write to me from the form on this site: contact",
+                "formulario.txt": (isEs ? 'Escríbeme desde el formulario de la web: ' : 'Write to me from the form on this site: ') + go('contact'),
                 "linkedin.txt": "https://www.linkedin.com/in/pabloclimentsanfelix/",
                 "github.txt":   "https://github.com/pablo7843",
             }
@@ -328,35 +208,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const availableCommands = [
         'help','ls','cd','cat','clear','whoami','date','sudo',
-        'neofetch','tree','curl','contact','ping','nmap','hack','grep','base64','pwd','goto','trace','audit','play','clima','weather','modo','mode','rot13','cesar','caesar','ctf','flag','diploma'
+        'neofetch','tree','curl','contact','ping','nmap','hack','grep','base64','pwd','goto','trace','audit','play',...(isEs ? ['clima','modo','cesar'] : ['weather','mode','caesar']),'rot13','ctf','flag','diploma'
     ];
     const sections = ['about','stack','projects','experience','trace','audit','game','arcade','wall','certs','contact'];
-    const goTo = (id) => { closeModal(false); pf('reveal', { id }); if (id === 'top') return scrollTo({ top: 0, behavior: 'smooth' }); document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); };
+    const goTo = (id) => { closeModal(); pf('reveal', { id }); if (id === 'top') return scrollTo({ top: 0, behavior: 'smooth' }); document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); };
 
     const solved = () => { try { return JSON.parse(localStorage.getItem('ctf') ?? '[]').filter(n => n >= 1 && n <= 5); } catch { return []; } };
 
-    const getCurrentDirContent = () =>
-        fileSystem.currentDir === "~"
-            ? fileSystem["~"]
-            : fileSystem["~"][fileSystem.currentDir];
+    const root = fileSystem["~"];
+    const getCurrentDirContent = () => fileSystem.currentDir === "~" ? root : root[fileSystem.currentDir];
+    // Busca en la carpeta actual y, si no está, en todas: así «cat» funciona sin hacer antes «cd»
+    const places   = () => [getCurrentDirContent(), root, ...Object.values(root).filter(d => typeof d === 'object')];
+    const findFile = (name) => places().find(d => Object.hasOwn(d, name) && typeof d[name] === 'string')?.[name];
+    const files    = () => [...new Set(places().flatMap(d => Object.keys(d).filter(n => typeof d[n] === 'string')))];
+    const dirs     = Object.keys(root).filter(n => typeof root[n] === 'object');
+    const plain    = (text) => text.replace(/\x01.*?\x02|\x03/g, '');
+
+    // Opciones de cada comando: salen al escribirlo solo y las completa Tab
+    const skies = isEs ? ['amanecer', 'dia', 'atardecer', 'noche', 'lluvia', 'despejado', 'navidad', 'halloween', 'nochevieja', 'real'] : ['dawn', 'day', 'dusk', 'night', 'rain', 'clear', 'christmas', 'halloween', 'newyear', 'now'];
+    const modes = isEs ? ['verde', 'ambar', 'gameboy', 'normal'] : ['green', 'amber', 'gameboy', 'normal'];
+    const games = isEs ? ['huida', 'phishing', 'voley'] : ['escape', 'phishing', 'volley'];
+    const options = (cmd) => ({ goto: sections, play: games, clima: skies, weather: skies, modo: modes, mode: modes, contact: ['--linkedin', '--github'], ctf: ['1', '2', '3', '4', '5'], cd: dirs, ls: dirs, help: availableCommands, ping: ['pablo'], curl: ['pablo.cv'], sudo: ['hire'], cat: files(), grep: files() })[cmd] ?? [];
+
+    const about = {
+        ls: ['listar archivos: ls [carpeta]', 'list files: ls [folder]'], tree: ['árbol de archivos', 'file tree'], cd: ['cambiar de carpeta: cd <carpeta>', 'change folder: cd <folder>'],
+        cat: ['llamar a Tetris, la gata. Con un archivo, lo lee: cat <archivo>', 'call Tetris the cat. With a file, reads it: cat <file>'], grep: ['buscar en un archivo: grep <texto> <archivo>', 'search a file: grep <text> <file>'], pwd: ['carpeta actual', 'current folder'],
+        neofetch: ['mi ficha técnica', 'my spec sheet'], whoami: ['quién eres', 'who you are'], contact: ['ir al formulario de contacto', 'go to the contact form'], sudo: ['prueba con «sudo hire pablo»', 'try “sudo hire pablo”'],
+        curl: ['mi CV (curl pablo.cv) o pedir algo al servidor: curl [-I] /ruta', 'my CV (curl pablo.cv) or ask the server: curl [-I] /path'], goto: ['ir a una sección', 'jump to a section'], trace: ['rastrear tu conexión', 'trace your connection'], audit: ['auditar esta web', 'audit this website'],
+        clima: ['cambiar el cielo de la portada', ''], weather: ['', 'change the sky of the home scene'], modo: ['monitor antiguo', ''], mode: ['', 'vintage monitor'], play: ['jugar', 'play'],
+        ctf: ['el reto, en cinco niveles', 'the challenge, in five levels'], flag: ['responder a un reto: flag <respuesta>', 'answer a challenge: flag <answer>'], diploma: ['tu diploma, al terminar el reto', 'your diploma, once you finish the challenge'], nmap: ['escanear puertos', 'port scan'], hack: ['no lo pulses', 'do not press it'],
+        base64: ['decodificar: base64 -d <texto>', 'decode: base64 -d <text>'], rot13: ['girar las letras 13 puestos: rot13 <texto>', 'shift letters by 13: rot13 <text>'], cesar: ['descifrar un César: cesar <n> <texto>', ''], caesar: ['', 'undo a Caesar cipher: caesar <n> <text>'],
+        ping: ['comprobar si sigo en pie: ping pablo', 'check I am still up: ping pablo'], clear: ['limpiar la pantalla', 'clear the screen'], date: ['fecha y hora', 'date and time'], help: ['esta ayuda', 'this help'],
+    };
+    const help = () => {
+        const w = (es, en) => isEs ? es : en, line = (...c) => c.map(x => go(x)).join('  ');
+        return { rows: [
+            [w('explorar', 'explore'), line('ls', 'tree', 'cat README.txt', 'cd', 'grep', 'pwd')],
+            [w('sobre mí', 'about me'), line('neofetch', 'curl pablo.cv', 'contact', 'sudo hire pablo', 'whoami')],
+            [w('la web', 'this site'), line('goto', 'trace', 'audit', w('clima', 'weather'), w('modo', 'mode'), 'cat')],
+            [w('jugar', 'play'), line('play', ...games.map(g => 'play ' + g))],
+            ['hacking', line('ctf', 'hack', 'nmap', 'ping pablo', 'curl -I /', 'base64', 'rot13', w('cesar', 'caesar'))],
+            [w('consola', 'console'), line('clear', 'date')],
+            [w('trucos', 'tips'), ink('mute', (mouse ? w('Tab completa · ↑ repite · º la amplía · ', 'Tab completes · ↑ repeats · º expands it · ') : '') + w('help <comando> lo explica', 'help <command> explains it'))],
+        ] };
+    };
 
     function buildTree() {
-        const root    = fileSystem["~"];
         const lines   = ['~'];
         const entries = Object.entries(root).filter(([n]) => n[0] !== '.');
         entries.forEach(([name, val], i) => {
             const last   = i === entries.length - 1;
             const prefix = last ? '└── ' : '├── ';
             if (typeof val === 'object') {
-                lines.push(`${prefix}${name}/`);
+                lines.push(prefix + go(`ls ${name}`, name + '/'));
                 const sub = Object.entries(val);
                 sub.forEach(([sName], j) => {
                     const sLast = j === sub.length - 1;
                     const sPre  = (last ? '    ' : '│   ') + (sLast ? '└── ' : '├── ');
-                    lines.push(`${sPre}${sName}`);
+                    lines.push(sPre + go(`cat ${sName}`, sName));
                 });
             } else {
-                lines.push(`${prefix}${name}`);
+                lines.push(prefix + go(`cat ${name}`, name));
             }
         });
         return lines.join('\n');
@@ -365,49 +277,20 @@ document.addEventListener('DOMContentLoaded', () => {
     function grepCommand(args) {
         if (args.length < 2) return { text: 'Usage: grep <pattern> <file>', class: 'color-error' };
         const [pattern, fileName] = args;
-        const dir = getCurrentDirContent();
-        if (!dir || typeof dir !== 'object' || !(fileName in dir))
+        const content = findFile(fileName);
+        if (content === undefined)
             return { text: `grep: ${fileName}: ${isEs ? 'No existe el archivo' : 'No such file'}`, class: 'color-error' };
-        const content = dir[fileName];
-        if (typeof content !== 'string')
-            return { text: `grep: ${fileName}: ${isEs ? 'Es un directorio' : 'Is a directory'}`, class: 'color-error' };
         try {
             const rx    = new RegExp(pattern, 'i'); // sin «g»: con ella, test() se salta líneas
-            const lines = content.split('\n').filter(l => rx.test(l));
+            const lines = plain(content).split('\n').filter(l => rx.test(l));
             return lines.length ? lines.join('\n') : '';
         } catch {
             return { text: `grep: invalid regex: ${pattern}`, class: 'color-error' };
         }
     }
 
-    const getCompletions = (buf) => {
-        const parts = buf.trim().split(/\s+/);
-        const cur   = parts.length > 1 ? parts.at(-1) : parts[0];
-        const cmd   = parts[0];
-        if (parts.length <= 1) {
-            const m = availableCommands.filter(c => c.startsWith(cur));
-            return m.length === 1 ? { completion: m[0], matches: m } : { completion: cur, matches: m };
-        }
-        if (cmd === 'cd' || cmd === 'cat' || cmd === 'grep') {
-            const dir = getCurrentDirContent();
-            if (!dir) return { completion: cur, matches: [] };
-            const targets = Object.keys(dir).filter(n => (n[0] !== '.' || cur[0] === '.') && (cmd !== 'cd' || typeof dir[n] === 'object'));
-            const m = targets.filter(t => t.startsWith(cur));
-            if (m.length === 1) {
-                const completed = buf.substring(0, buf.lastIndexOf(cur)) + m[0] + (cmd !== 'cd' ? ' ' : '');
-                return { completion: completed, matches: m };
-            }
-            return { completion: cur, matches: m };
-        }
-        return { completion: cur, matches: [] };
-    };
-
-    const updatePrompts = () => {
-        const p = fileSystem.currentDir === "~" ? "~" : fileSystem.currentDir;
-        const label = `guest@pablo-sec:${p}$`;
-        document.getElementById('current-prompt-display').textContent = label;
-        document.getElementById('modal-prompt-display').textContent   = label;
-    };
+    const promptText = () => `guest@pablo-sec:${fileSystem.currentDir}$`;
+    const updatePrompts = () => { document.getElementById('current-prompt-display').textContent = promptText(); };
 
     // curl de verdad, pero solo contra esta misma web
     const fetchPath = async (path, head) => {
@@ -429,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (w === 'halloween') force.party = 'halloween';
         else if (/^(nochevieja|newyear)$/.test(w)) { force.party = 'newyear'; force.phase = 'night'; }
         else if (/^(real|now)$/.test(w)) { delete force.phase; delete force.rain; delete force.party; }
-        else return isEs ? 'La guarida va con tu reloj. Para cambiarla: clima amanecer | dia | atardecer | noche | lluvia | despejado | navidad | halloween | nochevieja | real' : 'The den follows your clock. To change it: weather dawn | day | dusk | night | rain | clear | christmas | halloween | newyear | now';
+        else return isEs ? 'La guarida va con tu reloj. Para cambiarla:\n' + pick('clima', skies) : 'The den follows your clock. To change it:\n' + pick('weather', skies);
         pf('sky'); setTimeout(() => goTo('top'), 500); return isEs ? 'Cielo cambiado. Mira la portada ↑' : 'Sky changed. Look at the home scene ↑';
     };
 
@@ -439,15 +322,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const args  = parts.slice(1);
 
         switch (cmd) {
-            case 'help':
-                return isEs
-                    ? `Comandos disponibles:\n  help       → esta ayuda\n  ls         → listar archivos\n  cd <dir>   → cambiar directorio\n  cat <file> → leer archivo\n  tree       → árbol de archivos\n  grep <p> <f> → buscar en archivo\n  pwd        → directorio actual\n  clear      → limpiar pantalla\n  whoami     → quién eres\n  date       → fecha y hora\n  neofetch   → info del sistema\n  curl pablo.cv → curriculum\n  contact [--linkedin|--github]\n  ping pablo → test de conectividad\n  nmap [target] → escanear puertos\n  base64 -d <str> → decodificar\n  sudo hire pablo → ...\n  goto <sección> → ir a una sección\n  trace      → rastrear tu conexión\n  audit      → auditar esta web\n  play [huida|phishing|voley] → jugar\n  modo <…>   → monitor antiguo\n  cat        → llamar a Tetris, la gata\n  clima <…>  → cambiar el cielo\n  curl [-I] /ruta → pedir algo al servidor\n  ctf [nivel] → el reto, en cinco niveles\n  cesar <n> <texto> → descifrar un César\n  hack       → ...`
-                    : `Available commands:\n  help       → this help\n  ls         → list files\n  cd <dir>   → change directory\n  cat <file> → read file\n  tree       → file tree\n  grep <p> <f> → search in file\n  pwd        → current directory\n  clear      → clear screen\n  whoami     → who you are\n  date       → date and time\n  neofetch   → system info\n  curl pablo.cv → curriculum vitae\n  contact [--linkedin|--github]\n  ping pablo → connectivity test\n  nmap [target] → port scan\n  base64 -d <str> → decode\n  sudo hire pablo → ...\n  goto <section> → jump to a section\n  trace      → trace your connection\n  audit      → audit this website\n  play [escape|phishing|volley] → play\n  mode <…>   → vintage monitor\n  cat        → call Tetris the cat\n  weather <…> → change the sky\n  curl [-I] /path → ask the server\n  ctf [level] → the challenge, in five levels\n  caesar <n> <text> → undo a Caesar cipher\n  hack       → ...`;
+            case 'help': {
+                const name = (args[0] || '').toLowerCase();
+                if (!name) return help();
+                if (!Object.hasOwn(about, name)) return { text: `help: ${name}?`, class: 'color-error' };
+                return `${go(name)}  ${about[name][+!isEs] || about[name][+isEs]}`;
+            }
 
-            case 'whoami':  return { text: i18n.whoami, class: 'color-info' };
+            case 'whoami':  return i18n.whoami;
             case 'date':    return new Date().toString();
-            case 'pwd':     return `/home/guest/${fileSystem.currentDir}`;
-            case 'neofetch':return { text: i18n.neofetch, class: 'color-info' };
+            case 'pwd':     return `/home/guest${fileSystem.currentDir === '~' ? '' : '/' + fileSystem.currentDir}`;
+            case 'neofetch':return { me: true, animate: true, rows: [...i18n.neofetch.split('\n').filter(l => l.includes(': ')).map(l => l.split(/: (.*)/s).slice(0, 2)), ['', ['#ff4057', '#e08a34', '#ffe66d', '#2bff6a', '#66ccff', '#a074ff', '#ff9fae', '#f4fff2'].map(c => `\x01${c}\x02██\x03`).join('')]] };
             case 'tree':    return buildTree();
             case 'grep':    return grepCommand(args);
 
@@ -455,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (/^(jefe|boss)$/i.test(args[0] || '')) { pf('wake'); pf('cabinet', { id: 'boss' }); goTo('game'); return { text: isEs ? 'Permisos de root: has despertado al ransomware antes de tiempo.' : 'Root access: you woke the ransomware up early.', class: 'color-error' }; }
                 if (args.join(' ').toLowerCase() === 'hire pablo') {
                     pf('happy'); pf('win', { id: 'root' });
-                    return { text: i18n.hire, class: 'color-info', animate: true };
+                    return { text: i18n.hire + '\n' + go('contact'), animate: true };
                 }
                 return { text: i18n.sudo, class: 'color-error' };
             }
@@ -472,27 +357,27 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.open(links[args[0]], '_blank');
                     return isEs ? `Abriendo ${args[0].replace('--','')}...` : `Opening ${args[0].replace('--','')}...`;
                 }
-                goTo('contact'); return isEs ? '→ formulario de contacto   (también: contact --linkedin | --github)' : '→ contact form   (also: contact --linkedin | --github)';
+                goTo('contact'); return (isEs ? '→ formulario de contacto. También: ' : '→ contact form. Also: ') + pick('contact', ['--linkedin', '--github']);
             }
 
             case 'ping':
-                if (args[0] === 'pablo') return { text: i18n.ping, class: 'color-info' };
+                if (args[0] === 'pablo') return { text: i18n.ping, animate: true };
                 return { text: `ping: ${args[0] || 'localhost'}: ${isEs ? 'Red inaccesible' : 'Network unreachable'}`, class: 'color-error' };
 
-            case 'nmap':    return { text: i18n.nmap,  class: 'color-info',  animate: true };
+            case 'nmap':    return { text: i18n.nmap.replace(/\bopen\b/g, m => ink('go', m)), animate: true };
             case 'goto':
-                if (!sections.includes(args[0])) return (isEs ? 'Uso: goto ' : 'Usage: goto ') + sections.join(' | ');
+                if (!sections.includes(args[0])) return (isEs ? 'Elige sección: ' : 'Pick a section: ') + pick('goto', sections);
                 goTo(args[0]); return '→ #' + args[0];
             case 'trace':   goTo('trace'); pf('retrace'); return '→ #trace';
             case 'play':
                 if (/^(huida|escape|run|arcade)/i.test(args[0] || '')) { pf('cabinet', { id: 'run' }); goTo('game'); return isEs ? '→ HUIDA.EXE' : '→ ESCAPE.EXE'; }
                 if (/^(phish|correo|mail)/i.test(args[0] || '')) { pf('cabinet', { id: 'phish' }); goTo('game'); return '→ PHISHING.EXE'; }
                 if (/^(v[oó]l+e[iy])/i.test(args[0] || '')) { pf('cabinet', { id: 'volley' }); goTo('game'); return isEs ? '→ VÓLEY.EXE' : '→ VOLLEY.EXE'; }
-                pf('cabinet', { id: 'fw' }); goTo('game'); return isEs ? '→ FIREWALL.EXE  (también: play huida | play phishing | play voley)' : '→ FIREWALL.EXE  (also: play escape | play phishing | play volley)';
+                pf('cabinet', { id: 'fw' }); goTo('game'); return (isEs ? '→ FIREWALL.EXE. También: ' : '→ FIREWALL.EXE. Also: ') + pick('play', games);
             case 'modo':
             case 'mode': {
                 const M = { verde: 'verde', green: 'verde', ambar: 'ambar', 'ámbar': 'ambar', amber: 'ambar', gameboy: 'gameboy', normal: '' }, m = (args[0] || '').toLowerCase();
-                if (!Object.hasOwn(M, m)) return isEs ? 'Uso: modo verde | ambar | gameboy | normal   (o el código Konami: ↑↑↓↓←→←→BA)' : 'Usage: mode green | amber | gameboy | normal   (or the Konami code: ↑↑↓↓←→←→BA)';
+                if (!Object.hasOwn(M, m)) return (isEs ? 'Elige monitor: ' : 'Pick a monitor: ') + pick(cmd, modes) + (isEs ? '\nO el código Konami: ↑↑↓↓←→←→BA' : '\nOr the Konami code: ↑↑↓↓←→←→BA');
                 // Repetir el modo que ya está puesto vuelve al normal (así el botón sirve para ponerlo y quitarlo)
                 const id = M[m] === (document.documentElement.dataset.crt ?? '') ? '' : M[m];
                 pf('crt', { id });
@@ -509,9 +394,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             case 'ctf': {
                 const L = LEVELS[isEs ? 'es' : 'en'], n = Number(args[0]), done = solved();
-                if (L[n - 1]) return { text: `${isEs ? 'NIVEL' : 'LEVEL'} ${n}/5 · ${L[n - 1][0]}\n\n${L[n - 1][1]}\n\n${isEs ? 'Respuesta: flag <lo que hayas encontrado>' : 'Answer: flag <whatever you found>'}`, class: 'color-info' };
+                if (L[n - 1]) return { text: `${isEs ? 'NIVEL' : 'LEVEL'} ${n}/5 · ${L[n - 1][0]}\n\n${L[n - 1][1]}\n\n${isEs ? 'Respuesta: flag <lo que hayas encontrado>' : 'Answer: flag <whatever you found>'}` };
                 const next = [1, 2, 3, 4, 5].find(i => !done.includes(i));
-                return { text: `${isEs ? 'CTF: CAPTURA LA BANDERA' : 'CTF: CAPTURE THE FLAG'}\n\n${L.map((l, i) => `  [${done.includes(i + 1) ? '✓' : ' '}] ${i + 1}  ${l[0]}`).join('\n')}\n\n${next ? (isEs ? `Empieza por aquí: ctf ${next}` : `Start here: ctf ${next}`) : (isEs ? 'Los cinco superados. Tu premio: diploma <tu nombre>' : 'All five beaten. Your prize: diploma <your name>')}`, class: 'color-info' };
+                return { text: `${isEs ? 'CTF: CAPTURA LA BANDERA' : 'CTF: CAPTURE THE FLAG'}\n\n${L.map((l, i) => `  [${done.includes(i + 1) ? '✓' : ' '}] ${i + 1}  ${go(`ctf ${i + 1}`, l[0])}`).join('\n')}\n\n${next ? (isEs ? 'Empieza por aquí: ' : 'Start here: ') + go(`ctf ${next}`) : (isEs ? 'Los cinco superados. Tu premio: diploma <tu nombre>' : 'All five beaten. Your prize: diploma <your name>')}` };
             }
             case 'flag': {
                 if (!args.length) return isEs ? 'Uso: flag <respuesta>. Los retos están en: ctf' : 'Usage: flag <answer>. The challenges are in: ctf';
@@ -521,14 +406,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!n) return isEs ? 'Esa no es. Vuelve a mirar las pistas con ctf.' : 'Not that one. Look at the clues again with ctf.';
                     const all = [...new Set([...solved(), n])].sort(); try { localStorage.setItem('ctf', JSON.stringify(all)); } catch { /* sin almacenamiento */ }
                     const end = all.length === 5; if (end) pf('win', { id: 'ctf' });
-                    return `${m ? m + '\n\n' : ''}✓ ${isEs ? 'Nivel' : 'Level'} ${n} ${isEs ? 'superado' : 'cleared'} (${all.length}/5). ${end ? (isEs ? 'Has terminado el CTF. Tu premio: diploma <tu nombre>' : 'You finished the CTF. Your prize: diploma <your name>') : (isEs ? 'Sigue con: ctf ' : 'Next: ctf ') + [1, 2, 3, 4, 5].find(i => !all.includes(i))}`;
+                    return `${m ? m + '\n\n' : ''}✓ ${isEs ? 'Nivel' : 'Level'} ${n} ${isEs ? 'superado' : 'cleared'} (${all.length}/5). ${end ? (isEs ? 'Has terminado el CTF. Tu premio: diploma <tu nombre>' : 'You finished the CTF. Your prize: diploma <your name>') : (isEs ? 'Sigue con: ' : 'Next: ') + go(`ctf ${[1, 2, 3, 4, 5].find(i => !all.includes(i))}`)}`;
                 }) };
             }
             case 'diploma':
                 if (solved().length < 5) return { text: isEs ? `Te faltan niveles: llevas ${solved().length} de 5. Escribe ctf.` : `Not yet: you have ${solved().length} of 5 levels. Type ctf.`, class: 'color-error' };
-                closeModal(false); pf('diploma', { name: args.join(' ') }); return isEs ? 'Enhorabuena.' : 'Congratulations.';
+                closeModal(); pf('diploma', { name: args.join(' ') }); return isEs ? 'Enhorabuena.' : 'Congratulations.';
             case 'audit':   goTo('audit'); pf('scan');    return '→ #audit';
-            case 'hack':    pf('alarm'); return { text: i18n.hack,  class: 'color-error', animate: true };
+            case 'hack': {
+                if (still) { pf('alarm'); return i18n.hack; }
+                const show = hack(wrapper.querySelector('.t-screen'), i18n.lang); skip = show.skip;
+                return { text: '…', later: show.done.then(() => ink('bad', isEs ? '99% · Acceso denegado.' : '99% · Access denied.') + '\n' + i18n.hack.split('\n\n').pop() + '\n' + ['Byte-Heist.txt', 'Vigia.txt', 'SecDash.txt'].map(f => go('cat ' + f, f)).join('  ')) };
+            }
 
             case 'base64':
                 if (args[0] === '-d' && args[1]) {
@@ -538,14 +427,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 return { text: 'Usage: base64 -d <encoded_string>', class: 'color-error' };
 
             case 'ls': {
-                const dir = getCurrentDirContent();
-                if (typeof dir === 'object')
-                    return Object.keys(dir).filter(k => k[0] !== '.' || /^-\w*a/.test(args[0] || '')).map(k => typeof dir[k] === 'object' ? `[DIR] ${k}` : k).join('    ');
-                return { text: isEs ? 'Error: no es un directorio.' : 'Error: not a directory.', class: 'color-error' };
+                const name = args.find(a => a[0] !== '-')?.replace(/\/$/, ''), dir = !name || name === '.' ? getCurrentDirContent() : name === '~' || name === '..' ? root : root[name];
+                if (typeof dir !== 'object') return { text: i18n.errDir.replace('cd', 'ls').replace('{target}', name), class: 'color-error' };
+                return Object.keys(dir).filter(k => k[0] !== '.' || args.some(a => /^-\w*a/.test(a))).map(k => typeof dir[k] === 'object' ? ink('amb', '▸ ') + go(`ls ${k}`, k + '/') : go(`cat ${k}`, k)).join('    ');
             }
 
             case 'cd': {
-                const target = args[0];
+                const target = args[0]?.replace(/\/$/, '');
                 if (!target || target === '..' || target === '~') { fileSystem.currentDir = '~'; updatePrompts(); return ''; }
                 const obj = fileSystem['~'][target];
                 if (obj && typeof obj === 'object') { fileSystem.currentDir = target; updatePrompts(); return ''; }
@@ -556,141 +444,127 @@ document.addEventListener('DOMContentLoaded', () => {
                 const fileName = args[0];
                 if (!fileName) { pf('cat'); return isEs ? 'Miau. Has llamado a Tetris. Para leer un archivo: cat <archivo> · Para que se vaya: cat fuera' : 'Meow. You called Tetris. To read a file: cat <file> · To send her away: cat away'; }
                 if (/^(fuera|away)$/.test(fileName)) { pf('cat', { off: true }); return isEs ? 'Tetris se ha ido. Escribe «cat» para que vuelva.' : 'Tetris is gone. Type “cat” to call her back.'; }
-                // Busca en la carpeta actual y, si no está, en todas: así «cat» funciona sin hacer antes «cd»
-                const dir = [getCurrentDirContent(), ...Object.values(fileSystem['~'])].find(d => typeof d === 'object' && Object.hasOwn(d, fileName));
-                if (dir) {
-                    const content = dir[fileName];
-                    if (typeof content === 'string') return { text: content, animate: true };
-                }
+                const content = findFile(fileName);
+                if (content !== undefined) return { text: content.replace(/^\[.+\.txt\]$/m, m => ink('amb', m)).replace(/^Tech:/m, m => ink('amb', m)), animate: true };
                 return { text: i18n.errFile.replace('{target}', fileName), class: 'color-error' };
             }
 
             case 'clear': return 'clear';
 
-            default:
-                return { text: `${i18n.errCmd}${cmd}`, class: 'color-error' };
+            default: {
+                const guess = near(cmd, availableCommands);
+                return { text: `${i18n.errCmd}${cmd}\n${guess ? (isEs ? `¿Quisiste decir ${go([guess, ...args].join(' '))}?` : `Did you mean ${go([guess, ...args].join(' '))}?`) : (isEs ? 'La lista completa: ' : 'The full list: ') + go('help')}`, class: 'color-error' };
+            }
         }
     };
 
-    // ── Terminal instance factory ─────────────────────────────────────────────
-    function makeTerminal(outputEl, inputEl) {
-        const typeWrite = (element, text, speed = 8) => {
-            isTyping = true;
-            inputEl.disabled = true;
-            let i = 0;
-            element.textContent = '';
-            function type() {
-                if (i < text.length) {
-                    element.textContent += text.charAt(i++);
-                    outputEl.scrollTop = outputEl.scrollHeight;
-                    setTimeout(type, speed);
-                } else {
-                    isTyping = false;
-                    inputEl.disabled = false;
-                    inputEl.focus({ preventScroll: true });
-                }
-            }
-            type();
-        };
+    // ── Pintar ────────────────────────────────────────────────────────────────
+    // Siempre con nodos de texto, nunca innerHTML: por aquí pasa lo que escribe el visitante
+    const paint = (el, text) => {
+        el.replaceChildren(); let at = 0;
+        for (const m of text.matchAll(/\x01(.*?)\x02(.*?)\x03|(https?:\/\/\S+[\w/]|(?:github\.com|pablo7843\.github\.io)\/[\w./-]*\w)|^[─═]{5,}\n?/gm)) {
+            el.append(text.slice(at, m.index)); at = m.index + m[0].length;
+            const [all, kind, label, url] = m;
+            const n = document.createElement(url ? 'a' : kind && !/^[.#]/.test(kind) ? 'button' : 'span');
+            n.textContent = label ?? url ?? '';
+            if (url) { n.href = url.startsWith('http') ? url : 'https://' + url; n.target = '_blank'; n.rel = 'noopener'; }
+            else if (!kind) n.className = 't-rule';
+            else if (kind[0] === '.') n.className = 't-' + kind.slice(1);
+            else if (kind[0] === '#') n.style.color = kind;
+            else { n.type = 'button'; n.className = 't-cmd'; n.dataset.cmd = kind; n.title = about[kind.split(' ')[0]]?.[+!isEs] ?? ''; }
+            el.append(n);
+        }
+        el.append(text.slice(at));
+    };
+    const me = wrapper.querySelector('.t-me').cloneNode(true);
 
-        const appendOutput = (command, result) => {
-            if (result === 'clear') { outputEl.innerHTML = ''; return; }
-            const path = fileSystem.currentDir === '~' ? '~' : fileSystem.currentDir;
-            const line = document.createElement('p');
-            line.className = 'prompt-line';
-            line.style.whiteSpace = 'pre-wrap';
-            line.style.margin = '0';
-            const promptSpan = document.createElement('span');
-            promptSpan.className = 'prompt-user';
-            promptSpan.textContent = `guest@pablo-sec:${path}$`;
-            line.appendChild(promptSpan);
-            line.appendChild(document.createTextNode(' ' + command));
-            outputEl.appendChild(line);
-            const text     = typeof result === 'string' ? result : result?.text;
-            const cls      = typeof result === 'object' && result?.class ? result.class : '';
-            const animated = typeof result === 'object' && result?.animate;
-            if (text) {
-                const res = document.createElement('p');
-                if (cls) res.classList.add(cls);
-                res.style.marginLeft = '10px';
-                res.style.whiteSpace = 'pre-wrap';
-                res.style.margin = '0 0 0 10px';
-                outputEl.appendChild(res);
-                if (animated) typeWrite(res, text); else res.textContent = text;
-                if (result.later) { isTyping = true; result.later.then(txt => typeWrite(res, txt, 3)); }
+    const appendOutput = (command, result) => {
+        if (result === 'clear') { outputEl.replaceChildren(); return; }
+        const r = typeof result === 'string' ? { text: result } : result ?? {};
+        const line = document.createElement('p'), prompt = document.createElement('span');
+        line.className = 't-line'; prompt.className = 'prompt-user'; prompt.textContent = promptText();
+        line.append(prompt, ' ' + command); outputEl.append(line);
+        // Si la respuesta no cabe, se queda en su principio y no en el final
+        const follow = () => { outputEl.scrollTop = Math.min(outputEl.scrollHeight, line.offsetTop - 8); };
+        if (r.text || r.rows) {
+            const res = document.createElement('div'); res.className = 't-res' + (r.class ? ' error' : '');
+            if (r.rows) {
+                const grid = document.createElement('div'); grid.className = 't-rows';
+                r.rows.flat().forEach(x => { const c = document.createElement('div'); paint(c, x); grid.append(c); });
+                if (r.me) { res.classList.add('t-fetch'); res.append(me.cloneNode(true)); }
+                res.append(grid);
+            } else paint(res, r.text);
+            outputEl.append(res);
+            if (r.animate && !still) { // sale renglón a renglón, como una impresora
+                const n = Math.max(1, Math.round(res.offsetHeight / 24));
+                res.animate({ clipPath: ['inset(0 0 100% 0)', 'inset(0)'] }, { duration: n * 45, easing: `steps(${n})` });
             }
-            outputEl.scrollTop = outputEl.scrollHeight;
-        };
+            if (r.later) { busy = true; r.later.then(text => { busy = false; skip = null; paint(res, text); follow(); }); }
+        }
+        follow();
+    };
 
-        inputEl.addEventListener('keydown', (e) => {
-            if (isTyping) { e.preventDefault(); return; }
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const cmd = inputEl.value.trim();
-                if (!cmd) { appendOutput('', ''); inputEl.value = ''; return; }
-                history.unshift(cmd);
-                historyIndex = -1;
-                appendOutput(cmd, executeCommand(cmd));
-                inputEl.value = '';
-            }
-            if (e.key === 'Tab') {
-                e.preventDefault();
-                const { completion, matches } = getCompletions(inputEl.value);
-                if (matches.length === 1) inputEl.value = completion;
-                else if (matches.length > 1) appendOutput(inputEl.value, matches.join('    '));
-            }
-            if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                if (historyIndex < history.length - 1) inputEl.value = history[++historyIndex];
-            }
-            if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                if (historyIndex > 0) inputEl.value = history[--historyIndex];
-                else { historyIndex = -1; inputEl.value = ''; }
-            }
-        });
-        return (cmd) => { if (!isTyping) { history.unshift(cmd); historyIndex = -1; appendOutput(cmd, executeCommand(cmd)); } };
-    }
+    const run = (cmd) => {
+        if (busy) return;
+        history.unshift(cmd); historyIndex = -1; inputEl.value = '';
+        appendOutput(cmd, executeCommand(cmd));
+    };
 
-    // Init both terminals
-    const run = makeTerminal(
-        document.getElementById('output-area'),
-        document.getElementById('command-input')
-    );
-    makeTerminal(
-        document.getElementById('modal-output-area'),
-        document.getElementById('modal-input')
-    );
-
-    wrapper.addEventListener('click', () => {
-        const sel = window.getSelection();
-        if (!sel || sel.toString().length === 0) {
-            if (!isTyping) document.getElementById('command-input').focus({ preventScroll: true });
+    inputEl.addEventListener('keydown', (e) => {
+        if (busy) { if (e.key !== 'Tab') e.preventDefault(); skip?.(); return; }
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const cmd = inputEl.value.trim();
+            if (cmd) run(cmd); else appendOutput('', '');
+        }
+        if (e.key === 'Tab' && inputEl.value.trim() && !e.shiftKey) { // vacía, Tab sigue sirviendo para salir
+            e.preventDefault();
+            const { value, matches } = complete(inputEl.value, availableCommands, options), typed = inputEl.value;
+            if (matches.length > 1) appendOutput(typed, matches.join('    '));
+            inputEl.value = value;
+        }
+        if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (historyIndex < history.length - 1) inputEl.value = history[++historyIndex];
+        }
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (historyIndex > 0) inputEl.value = history[--historyIndex];
+            else { historyIndex = -1; inputEl.value = ''; }
         }
     });
 
-    // ── Modal open/close ──────────────────────────────────────────────────────
-    document.getElementById('expand-btn').addEventListener('click', () => {
-        modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('terminal-theater');
-        setTimeout(() => document.getElementById('modal-input').focus({ preventScroll: true }), 50);
-    });
-
-    const closeModal = (focus = true) => {
-        modal.classList.remove('open');
-        modal.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('terminal-theater');
-        if (focus) document.getElementById('command-input').focus({ preventScroll: true });
+    // Todo lo que lleva data-cmd se pulsa: la bienvenida, las respuestas y los botones de debajo
+    const press = (e) => {
+        if (skip) return skip();
+        const b = e.target.closest('[data-cmd]');
+        if (b) run(b.dataset.cmd);
+        // En el móvil no se enfoca al pulsar un comando: taparía la respuesta con el teclado
+        if (b ? mouse : !e.target.closest('a, button') && !String(getSelection())) inputEl.focus({ preventScroll: true });
     };
+    wrapper.addEventListener('click', press);
+    stage.querySelector('.t-chips').addEventListener('click', press);
 
-    document.getElementById('close-modal-btn').addEventListener('click', () => closeModal());
-
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
+    // ── Ampliar: la terminal se muda al <dialog> y vuelve, con todo lo escrito ─
+    const label = (text) => { expandBtn.title = text; expandBtn.setAttribute('aria-label', text); };
+    const closeModal = () => {
+        if (!modal.contains(wrapper)) return;
+        const top = outputEl.scrollTop;
+        stage.prepend(wrapper); stage.style.minHeight = ''; modal.close(); label(expandBtn.dataset.open); outputEl.scrollTop = top;
+    };
+    expandBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); skip?.();
+        if (modal.open) { closeModal(); inputEl.focus({ preventScroll: true }); return; }
+        const top = outputEl.scrollTop;
+        stage.style.minHeight = `${stage.offsetHeight}px`; modal.append(wrapper); modal.showModal(); label(expandBtn.dataset.close);
+        outputEl.scrollTop = top; inputEl.focus({ preventScroll: true });
     });
+    for (const ev of ['cancel', 'close']) modal.addEventListener(ev, closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-    document.querySelectorAll('.t-chips [data-cmd]').forEach(b => b.addEventListener('click', () => run(b.dataset.cmd)));
+    // El arranque se ve al llegar a la terminal, no al cargar la página
+    const hello = document.getElementById('t-hello');
+    if (!still) { hello.classList.add('wait'); new IntersectionObserver(([v], o) => { if (v.isIntersecting) { o.disconnect(); hello.classList.replace('wait', 'boot'); } }, { threshold: .5 }).observe(wrapper); }
 
     // La tecla º (a la izquierda del 1) abre la terminal desde cualquier punto de la web
     document.addEventListener('keydown', (e) => {
@@ -698,13 +572,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const typing = e.target.matches?.('input, textarea') && !(e.target.id === 'command-input' && !e.target.value);
         if (typing) return;
         e.preventDefault();
-        document.getElementById('expand-btn').click();
+        expandBtn.click();
     });
 
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
-    });
-
-    document.getElementById('command-input').focus({ preventScroll: true });
+    inputEl.focus({ preventScroll: true });
 });
 </script>

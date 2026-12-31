@@ -57,7 +57,7 @@ h1, h2, h3, .brand, .dsr-idnum { font-family: var(--px-head) !important; font-we
 h1, h2 { text-shadow: var(--u) var(--u) 0 var(--shade) !important; }
 .pixicon, .pixphoto { image-rendering: pixelated; }
 /* Marco: borde grueso con las cuatro esquinas comidas */
-.dossier, #terminal-wrapper, .t-modal-panel, .tech-card, .learning-section, .flip-card-front, .flip-card-back, .stat-box, .tl-card, .panel, .cert-panel, .cred-card, .cert-modal-panel, .terminal-form-container, .stage-frame { border: var(--u) solid var(--frame, #1f7a44) !important; clip-path: var(--notch); }
+.dossier, #terminal-wrapper, .tech-card, .learning-section, .flip-card-front, .flip-card-back, .stat-box, .tl-card, .panel, .cert-panel, .cred-card, .cert-modal-panel, .terminal-form-container, .stage-frame { border: var(--u) solid var(--frame, #1f7a44) !important; clip-path: var(--notch); }
 .dossier { --frame: var(--accent-amber); }
 .tech-card, .flip-card-front, .flip-card-back, .tl-card, .cred-card { --frame: color-mix(in srgb, var(--accent) 55%, var(--bg-dark)); }
 .stage-on, .stage-on .flip-card-front, .stage-on .flip-card-back, .stage-on .tl-card { --frame: var(--accent); }
